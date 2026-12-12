@@ -28,3 +28,9 @@ proptest.workspace = true
 rstest.workspace = true
 rstest-bdd.workspace = true
 rstest-bdd-macros.workspace = true
+chumsky = { version = "0.13.0", default-features = false, features = ["std"] }
+logos = "0.16.2"
+hex = "0.4.3"
+pretty_assertions.workspace = true
+serde.workspace = true
+serde_json.workspace = true
