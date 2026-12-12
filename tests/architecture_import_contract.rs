@@ -177,7 +177,7 @@ fn sources(root: &Dir, path: &Utf8Path) -> Result<BTreeMap<String, String>, Erro
         let child = path.join(&name);
         if entry.file_type()?.is_dir() {
             output.extend(sources(root, &child)?);
-        } else if child.extension() == Some("rs") && name != "tests.rs" {
+        } else if child.extension() == Some("rs") {
             output.insert(child.as_str().to_owned(), root.read_to_string(&child)?);
         }
     }
@@ -256,4 +256,29 @@ fn accepts_adapter_and_exempts_unit_tests() {
             "unexpected violation for {source}"
         );
     }
+}
+
+#[rstest]
+#[case("use serde::Serialize;", true)]
+#[case("#![cfg(test)] use serde::Serialize;", false)]
+fn module_configuration_controls_import_checks(
+    #[case] source: &str,
+    #[case] forbidden: bool,
+) -> Result<(), Error> {
+    let temp = tempfile::tempdir()?;
+    let root = Dir::open_ambient_dir(
+        Utf8Path::from_path(temp.path()).ok_or("fixture path")?,
+        ambient_authority(),
+    )?;
+    root.write("tests.rs", source)?;
+    let files = sources(&root, Utf8Path::new("."))?;
+    let aliases = Aliases::from([("serde".into(), "serde".into())]);
+    let mut findings = BTreeSet::new();
+    for text in files.values() {
+        findings.extend(evaluate("cabochon-lapidary", "scene", &aliases, text)?);
+    }
+    if findings.is_empty() == forbidden {
+        return Err(format!("unexpected diagnostics for {source}: {findings:?}").into());
+    }
+    Ok(())
 }

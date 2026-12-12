@@ -5,7 +5,13 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: IN PROGRESS
+Status: BLOCKED
+
+EP-M3 calls for accepting ADR 0009. Its supporting evidence includes
+cross-target rendering, which decision T1 assigns to the subsequent Burin plan.
+The proposed sequencing change is to keep the production proofs here and record
+ADR acceptance with the Burin evidence. Pending that decision, the ADR stays
+proposed and both acceptance gates remain open.
 
 The 2026-12-12 maintainer decision consolidates the implementation assigned to
 PR #134, #137–140 and #148–151 into one pull request. The original approved
@@ -295,6 +301,12 @@ plan, and `T` a decision made for this task-level plan.
   winding, selection and damage. The integrated run reports 28 verified. The
   proof inventory does not imply token correspondence. Keep the production
   refinement gate and ADR 0009 open.
+- [x] 2026-12-12. Reproduce the fractional clip and production module
+  omissions from the [whole-plan assessment][assessment]. Exercise the public
+  resolver and the file collector. Add an executable topmost-hit example.
+- [ ] Reconcile the [proof assessment][proof] with production code. The
+  bounded parser, composed mapping and five kernel correspondence checks remain
+  open. Extend the generated scene and resolution oracles.
 - [ ] EP-M3: Verus proofs, formal CI workflow, and ADR 0009 accepted.
 
 ## Surprises & discoveries
@@ -686,7 +698,7 @@ outcomes and the boundaries; seeded fault `wrapping_mul` must fail.
 `floor(c × e / 2^16)` with an `i128` intermediate and an arithmetic right shift
 (never `/`, which truncates towards zero), never overflows for any `c` and any
 in-domain `e`, and satisfies `r × 2^16 ≤ c × e < (r + 1) × 2^16`. Method: Kani
-with the CaDiCaL solver and a per-harness timeout; measured times recorded in
+with Z3 4.16.0 and a per-harness timeout. The CaDiCaL timeout is recorded in
 `Artefacts and notes`. Monotonicity is left to Verus. Non-vacuity: covers for
 negative, zero, and positive coefficients; seeded fault `/` must break the
 floor identity for negative products.
@@ -1554,3 +1566,6 @@ record deviations in `Decision log`.
 - 2026-12-12: recorded the signed transform implementation and solver
   experiment. The next work must connect production bounds to the theorem and
   continue the scene model.
+
+[assessment]: https://github.com/leynos/cabochon/pull/134#issuecomment-7659937504
+[proof]: https://github.com/leynos/cabochon/pull/134#issuecomment-7659864576

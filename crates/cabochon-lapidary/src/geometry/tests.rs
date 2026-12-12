@@ -1,5 +1,7 @@
 //! Check the complete coefficient range against Euclidean division.
 
+#![cfg(test)]
+
 use proptest::prelude::*;
 use rstest::rstest;
 

@@ -5,7 +5,6 @@ use crate::{Emu, LengthOutOfRange};
 
 #[cfg(kani)]
 mod kani;
-#[cfg(test)]
 mod tests;
 
 /// A coordinate escaped the scene domain or an interval was empty.
@@ -167,6 +166,31 @@ impl Transform {
         tx: Emu::ZERO,
         ty: Emu::ZERO,
     };
+
+    /// Round only the upper edge of each axis-aligned clip outwards.
+    /// A half-unit strip starting at zero still contains column zero.
+    pub(crate) fn clip_corner(self, point: Point, rect: Rect) -> Result<Point, GeometryOutOfRange> {
+        let mut mapped = self.apply(point)?;
+        let aligned = self.xy == Fixed16::ZERO && self.yx == Fixed16::ZERO;
+        let swapped = self.xx == Fixed16::ZERO && self.yy == Fixed16::ZERO;
+        let upper = |c: Fixed16, high: bool| {
+            if high {
+                c.to_bits() > 0
+            } else {
+                c.to_bits() < 0
+            }
+        };
+        if aligned || swapped {
+            let raise = |value: Emu, a: Fixed16, b: Fixed16| {
+                let is_max = upper(a, point.x == rect.max.x) || upper(b, point.y == rect.max.y);
+                let fraction = (a.product(point.x) + b.product(point.y)) & 0xffff;
+                Emu::from_emu(value.to_emu() + i64::from(is_max && fraction != 0))
+            };
+            mapped.x = raise(mapped.x, self.xx, self.xy)?;
+            mapped.y = raise(mapped.y, self.yx, self.yy)?;
+        }
+        Ok(mapped)
+    }
 
     /// Map a point onto the integer lattice.
     ///

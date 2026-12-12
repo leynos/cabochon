@@ -1,6 +1,5 @@
 //! Exact physical coordinates and conversions.
 
-#[cfg(test)]
 mod tests;
 
 #[cfg(kani)]

@@ -289,3 +289,46 @@ fn hidden_curve_is_not_subdivided(
         "unbounded subdivision"
     );
 }
+
+#[rstest]
+#[case(1, 32_768, 1)]
+#[case(3, 32_768, 2)]
+#[case(2, 32_768, 1)]
+#[case(1, 131_072, 2)]
+fn scaled_clip_keeps_its_half_open_extent(
+    #[from(page)] fixture_page: Result<Scene, cabochon_lapidary::GeometryOutOfRange>,
+    #[case] width: i32,
+    #[case] scale: i32,
+    #[case] end: i32,
+) {
+    let mut page = fixture_page.expect("fixture page");
+    let mut child = Scene::blank(page.page.media);
+    child.root.children.push(target(1));
+    page.root.children.push(Node::Subscene(Subscene {
+        id: NodeId(1),
+        layer: LayerId(0),
+        origin: OpaqueOrigin(vec![42]),
+        scene: Arc::new(child),
+        transform: Transform {
+            xx: Fixed16::from_bits(scale),
+            ..Transform::IDENTITY
+        },
+        clip: Some(Rect::new(Point::ORIGIN, point(width, 4)).expect("clip")),
+    }));
+    let snapshot = resolve(&page, &MonospaceTextLayout).expect("resolve");
+    assert_eq!(
+        snapshot.hit_test(point(end - 1, 1)).map(|hit| hit.region),
+        Some(HitRegionId(1)),
+        "last covered column"
+    );
+    assert_eq!(
+        snapshot.hit_test(point(end, 1)),
+        None,
+        "exclusive right edge"
+    );
+    assert_eq!(
+        snapshot.hit_test(point(0, 4)),
+        None,
+        "exclusive bottom edge"
+    );
+}
