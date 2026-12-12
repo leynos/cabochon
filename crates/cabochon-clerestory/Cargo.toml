@@ -1,0 +1,31 @@
+[package]
+name = "cabochon-clerestory"
+version = "0.1.0"
+publish = false
+rust-version = "1.95"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cabochon-escutcheon = { path = "../cabochon-escutcheon", version = "0.1.0" }
+cabochon-lapidary = { path = "../cabochon-lapidary", version = "0.1.0" }
+metrics = "0.24.3"
+tracing.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+cabochon-substrate-testkit = { path = "../cabochon-substrate-testkit", version = "0.1.0" }
+metrics-util = { version = "0.20.1", default-features = false, features = ["debugging"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["registry"] }
+rstest.workspace = true
+rstest-bdd.workspace = true
+rstest-bdd-macros.workspace = true
+pretty_assertions.workspace = true
+googletest.workspace = true
+proptest.workspace = true
+insta.workspace = true
+proptest-state-machine = "0.9.0"

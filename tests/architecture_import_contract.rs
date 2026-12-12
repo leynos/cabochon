@@ -22,6 +22,13 @@ type Error = Box<dyn std::error::Error>;
 
 /// The Lapidary model is free of serialization and proof-specific types.
 fn permitted(package: &str, module: &str, external: &str) -> bool {
+    if package == "cabochon-clerestory" {
+        return match external {
+            "cabochon-lapidary" | "cabochon-escutcheon" | "thiserror" => true,
+            "metrics" | "tracing" => module == "observe",
+            _ => false,
+        };
+    }
     if package == "cabochon-escutcheon" {
         return resource_dependency(module, external);
     }
@@ -70,6 +77,15 @@ struct Inspector<'a> {
 }
 
 impl Inspector<'_> {
+    /// Check imports and qualified paths without restricting local bindings.
+    fn adapter(&mut self, ident: &syn::Ident) {
+        let policy = self.package == "cabochon-clerestory" && self.module != "shell";
+        if policy && ident == "headless" {
+            self.issues
+                .insert("keep the reference shell outside application policy".to_owned());
+        }
+    }
+
     /// Translate a source identifier using the actual Cargo dependency name.
     fn first(&mut self, ident: &syn::Ident) {
         let name = ident.to_string();
@@ -105,12 +121,23 @@ impl<'ast> Visit<'ast> for Inspector<'_> {
         self.testing = prior;
     }
 
+    fn visit_use_tree(&mut self, tree: &'ast UseTree) {
+        match tree {
+            UseTree::Path(v) => self.adapter(&v.ident),
+            UseTree::Name(v) => self.adapter(&v.ident),
+            UseTree::Rename(v) => self.adapter(&v.ident),
+            _ => {}
+        }
+        visit::visit_use_tree(self, tree);
+    }
+
     fn visit_item_use(&mut self, item: &'ast syn::ItemUse) {
         for attr in &item.attrs {
             self.visit_attribute(attr);
         }
         if !self.testing {
             self.roots(&item.tree);
+            self.visit_use_tree(&item.tree);
         }
     }
 
@@ -119,6 +146,9 @@ impl<'ast> Visit<'ast> for Inspector<'_> {
         // Import trees are handled separately, including single-segment uses.
         let qualified = path.leading_colon.is_some() || path.segments.len() > 1;
         if !self.testing && qualified {
+            for segment in &path.segments {
+                self.adapter(&segment.ident);
+            }
             if let Some(first) = path.segments.first() {
                 self.first(&first.ident);
             }
@@ -330,4 +360,14 @@ fn resource_dependency(module: &str, external: &str) -> bool {
         "metrics" | "tracing" => root == "observe",
         _ => false,
     }
+}
+
+#[rstest]
+#[case("use crate::shell::headless::HeadlessShell;")]
+#[case("use crate::shell::{headless as host, HostShell};")]
+#[case("fn probe() { crate::shell::headless::start(); }")]
+fn isolate_headless(#[case] source: &str) {
+    let issues =
+        evaluate("cabochon-clerestory", "session", &Aliases::new(), source).expect("valid probe");
+    assert!(!issues.is_empty(), "accepted adapter dependency {source}");
 }
