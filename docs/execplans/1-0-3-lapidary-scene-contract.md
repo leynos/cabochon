@@ -5,7 +5,10 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: IN PROGRESS
+Status: BLOCKED
+
+The approved delivery boundary conflicts with the published stack structure.
+See the 2026-12-12 whole-plan assessment and reconciliation below.
 
 The reviewer approved this plan on 2026-11-04. The pull request that carries
 the plan does not implement it. Once that pull request has merged, implement on
@@ -125,6 +128,17 @@ plan, and `T` a decision made for this task-level plan.
   (decision T10). No handwritten Kani invocation that sidesteps the
   repository's Cargo configuration is introduced.
 
+  As of 2026-12-12, the development standard selects LLVM, parallel rustc
+  frontend threads, and `mold` on Linux. Cranelift is disabled and opt-in only,
+  under review on 2027-05-14, per the
+  [Concordat estate ADR](https://github.com/leynos/concordat/blob/main/docs/adrs/adr-0004-cranelift-is-not-part-of-the-rust-build-standard.md).
+  The 2026-11-04 probe establishes that the then-current configuration worked
+  with `kani exec`. This plan does not change the backend. Standard development
+  gates use the estate LLVM default. `make kani` remains the verification entry
+  point and delegates to the pinned `prover-tools kani exec` with the
+  repository's current Cargo configuration. Revisit Cranelift-specific
+  acceptance steps only through an approved plan revision.
+
 ## Tolerances (exception triggers)
 
 - Scope: a milestone needs more than 3,000 net added lines of Rust (excluding
@@ -225,12 +239,32 @@ plan, and `T` a decision made for this task-level plan.
 - [x] (2026-11-04) #206 resolved by `rust-prover-tools`
   [#217](https://github.com/leynos/rust-prover-tools/pull/217); reran the
   S-KANI scenario against `main`, which verified a harness with Cranelift
-  configured, so Cranelift stays.
+  configured. This records the historical probe. The current estate backend
+  state is reconciled under C13 above.
 - [x] (2026-11-04) Reviewer approval of this plan.
 - [x] (2026-12-12) Introduce the workspace, proof tool pins, lint and
   dependency checks, behavioural fixture and checked unit constructors.
+- [x] (2026-12-12) Reconcile delivery and proof evidence. The whole-plan
+  assessment for
+  [PR #134](https://github.com/leynos/cabochon/pull/134#issuecomment-7650756638)
+  confirms the gate is blocked. Stack #136 assigns geometry and scene work
+  across #137–140 and #148–151, while approved decision T8 requires one PR per
+  task plan. T8 and the approved plan boundaries remain unchanged. Keep this
+  plan blocked until a maintainer approves a revised split or consolidation. No
+  milestone is complete. In the seeded negative control,
+  `Self::scaled(value, 914_400)` was replaced with
+  `Self::from_emu(value.wrapping_mul(914_400))`. On 1ee3a2f, `make kani`
+  detected the removed guard with the excessive-coordinate check at
+  `kani.rs:16`, so the negative control passed
+  ([evidence](https://github.com/leynos/cabochon/pull/134#issuecomment-7650791917)).
+  The rational-oracle parser property
+  (`decimal_lengths_match_rational_oracle`) is present in
+  `crates/cabochon-lapidary/src/units/tests.rs`. The parser proof and remaining
+  production proof obligations remain open.
 - [ ] EP-M0a: workspace, prover tooling, guards, and spikes.
-- [ ] EP-M0b: Kani route and `OB-KANI-COMPAT`, with Cranelift retained.
+- [ ] EP-M0b: Kani route and `OB-KANI-COMPAT`, with Cranelift retained in
+  the original approved scope. This item is blocked pending an approved
+  reconciliation with the current estate backend state under C13.
 - [ ] EP-M1: scene model and scene documents.
 - [ ] EP-M2: resolution, device mapping, hit testing, damage, and
   accessibility nodes.
@@ -433,6 +467,9 @@ Decisions made for this task-level plan:
   reviewer's direction on 2026-10-23 to review and merge these plans first and
   implement each in its own pull request. Milestones remain commit-level
   plateaus within that pull request. Date: 2026-10-23.
+- Decision T8 remains in force as of 2026-12-12. See the [dated Progress
+  entry](#progress) for the live conflict and required maintainer approval. The
+  approved boundary remains unchanged.
 - Decision T9: ADR numbers are reserved by this decomposition: 0009 for this
   plan, 0010 for the 1.0.2 plan, 0011 for the 1.0.4 plan, 0012 for the 1.0.1
   plan, and 0013 for this plan's Cranelift decision if EP-M0b's contingency

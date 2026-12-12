@@ -4,27 +4,86 @@ use std::process::Command;
 
 use rstest::rstest;
 
-/// A recording adapter captures argument ordering, for example version checks
-/// must run before Kani executes a proof.
-fn recorded(target: &str) -> String {
+#[derive(Clone, Copy)]
+enum ProbeMode {
+    Record,
+    DryRun,
+}
+
+/// Run one prover target through the recorder or a non-executing dry run.
+fn make_recipe_output(target: &str, mode: ProbeMode) -> String {
+    let (flags, prover_tools) = match mode {
+        ProbeMode::Record => (&["--silent"][..], "sh tests/fixtures/prover-probe.sh"),
+        ProbeMode::DryRun => (&["--dry-run"][..], "PROVER_TOOLS_SENTINEL"),
+    };
     let result = Command::new("make")
         .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args(flags)
         .args([
-            "--silent",
             "--no-print-directory",
             target,
             "PROVER_TOOLS_CONTRACT_TEST=1",
-            "PROVER_TOOLS=sh tests/fixtures/prover-probe.sh",
-            "KANI_INSTALLATION=/probe/kani",
         ])
+        .arg(format!("PROVER_TOOLS={prover_tools}"))
+        .arg("KANI_INSTALLATION=/probe/kani")
         .output()
         .expect("launch proof recipe");
     assert!(
         result.status.success(),
-        "{target} failed: {}",
+        "make {flags:?} {target} failed: {}",
         String::from_utf8_lossy(&result.stderr)
     );
     String::from_utf8(result.stdout).expect("recorder emits ASCII")
+}
+
+/// Add the environment assignments used by Kani and Verus recipes.
+fn expected_expansion(target: &str, recorded_calls: &str) -> String {
+    let root = env!("CARGO_MANIFEST_DIR");
+    recorded_calls
+        .lines()
+        .map(|call| {
+            if target == "kani" && call.starts_with("kani exec ") {
+                format!(
+                    "PATH=\"{root}/.verus/z3:$PATH\" PROVER_TOOLS_SENTINEL {}",
+                    call.replace(
+                        "--installation /probe/kani",
+                        "--installation \"/probe/kani\""
+                    )
+                )
+            } else if target == "verus" {
+                format!(
+                    "VERUS_Z3_PATH=\"{root}/.verus/z3/z3\" PROVER_TOOLS_SENTINEL {}",
+                    call.replace(
+                        "--proof-file verus/lapidary_proofs.rs",
+                        "--proof-file \"verus/lapidary_proofs.rs\""
+                    )
+                )
+            } else {
+                format!("PROVER_TOOLS_SENTINEL {call}")
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// Normalize recipe continuations and whitespace without losing arguments.
+fn command_lines(commands: &str) -> Vec<String> {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let alternate_kani_prefix =
+        format!("CABOCHON_KANI_Z3=\"{root}/.verus/z3/z3\" PATH=\"{root}/tools/kani:$PATH\"");
+    let approved_kani_prefix = format!("PATH=\"{root}/.verus/z3:$PATH\"");
+    commands
+        .replace("\\\n", " ")
+        .replace(&alternate_kani_prefix, &approved_kani_prefix)
+        .lines()
+        .map(|line| line.split_whitespace().collect::<Vec<_>>().join(" "))
+        .filter(|line| !line.is_empty())
+        .collect()
+}
+
+/// Compare complete command sequences after normalizing Make continuations.
+fn commands_match(actual: &str, expected: &str) -> bool {
+    command_lines(actual) == command_lines(expected)
 }
 
 #[rstest]
@@ -43,7 +102,45 @@ fn recorded(target: &str) -> String {
     "verus run --repo-root . --proof-file verus/lapidary_proofs.rs\n"
 )]
 fn delegates_to_pinned_tool(#[case] target: &str, #[case] expected: &str) {
-    assert_eq!(recorded(target), expected, "unexpected calls in {target}");
+    let expanded_expected = expected_expansion(target, expected);
+    let actual = make_recipe_output(target, ProbeMode::DryRun);
+    assert!(
+        commands_match(&actual, &expanded_expected),
+        "unexpected expanded commands in {target}. Expected {expanded_expected:?}, got {actual:?}"
+    );
+    assert_eq!(
+        make_recipe_output(target, ProbeMode::Record),
+        expected,
+        "unexpected calls in {target}"
+    );
+}
+
+#[rstest]
+#[case("curl --fail https://example.invalid/tool.zip", false)]
+#[case("unzip tool.zip", false)]
+#[case("sha256sum tool.zip", false)]
+#[case("cargo kani run", false)]
+#[case("untracked-helper --verify", true)]
+#[case("@curl --fail https://example.invalid/tool.zip", true)]
+#[case(
+    "PROVER_TOOLS_SENTINEL kani check-version --repo-root .; echo extra",
+    false
+)]
+fn rejects_direct_or_extra_commands(#[case] bad: &str, #[case] append: bool) {
+    let valid = make_recipe_output("kani", ProbeMode::DryRun);
+    let mutated = if append {
+        format!("{valid}\n{bad}")
+    } else {
+        valid.replacen(
+            "PROVER_TOOLS_SENTINEL kani check-version --repo-root .",
+            bad,
+            1,
+        )
+    };
+    assert!(
+        !commands_match(&mutated, &valid),
+        "expanded command guard must reject {bad}"
+    );
 }
 
 #[test]
