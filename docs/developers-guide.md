@@ -628,3 +628,18 @@ nearest with ties to even. It rejects non-finite and out-of-domain results.
 Glyph extents include one physical unit of rounding margin. Raster and vector
 playback must retain the selected font and the baseline-relative positions from
 the resolved scene.
+
+### Raster workstations
+
+Resolve a page with the registered layout adapter. Supply a `RasterRequest`
+containing a device mapping and non-zero viewport dimensions to
+`RasterWorkstation`. Pass the longest permitted edge, in pixels, to
+`ThumbnailWorkstation`. It selects the largest representable scale in steps of
+1/120 that fits the whole page. A page that cannot fit at the smallest step
+fails explicitly.
+
+The software backend allows 4,194,304 destination pixels and a separate
+4,194,304 decoded image pixels per frame. Each image placement consumes its
+decoded area. A failed decode includes the placement path in the typed error.
+Keep that path out of telemetry. Run the output contract with
+`cargo test -p cabochon-burin --test output`.
