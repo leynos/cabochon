@@ -1,6 +1,7 @@
 //! One bounded project request per process. Project state lives in the coordinator.
 mod editors;
 mod embed;
+mod evaluate;
 mod notes;
 mod page;
 mod window;
@@ -166,31 +167,51 @@ fn run() -> Result<()> {
     }
     let mut session = Session {
         store: LocalStore::open(root.to_str().ok_or(Error::Invalid)?)?,
-        writable: mode_name.is_empty(),
+        writable: mode_name.is_empty() || mode_name == "evaluate",
     };
     let mut output = std::io::stdout().lock();
     match mode_name {
-        "desktop" | "hosted" => {
-            let open = serde_json::from_slice(&input(128 * 1024)?).map_err(|_| Error::Invalid)?;
-            let result = window::run(session, open, mode_name == "desktop")?;
-            writeln!(output, "{result}")?;
-        }
+        "desktop" | "hosted" => show_window(session, mode_name, &mut output)?,
+        "evaluate" => measure(&mut session, &mut output)?,
         "export" => output.write_all(session.store.snapshot()?.export())?,
         "import" => session.store.install(&input(16 * 1024 * 1024)?, || true)?,
         "" | "read-only" | "pdf" | "accessibility" => {
-            let request =
-                serde_json::from_slice(&input(128 * 1024)?).map_err(|_| Error::Invalid)?;
-            let value = session.execute(request)?;
-            if matches!(mode_name, "pdf" | "accessibility") {
-                output.write_all(&page::export(&value, mode_name == "accessibility")?)?;
-            } else {
-                writeln!(output, "{value}")?;
-            }
+            present(&mut session, mode_name, &mut output)?;
         }
         _ => return Err(Error::Invalid),
     }
     Ok(())
 }
+/// Relay the final native inspection after closing the session.
+fn show_window(session: Session, mode: &str, output: &mut impl Write) -> Result<()> {
+    let result = window::run(session, request()?, mode == "desktop")?;
+    writeln!(output, "{result}")?;
+    Ok(())
+}
+
+/// Emit only the fixed, aggregate measurement fields.
+fn measure(session: &mut Session, output: &mut impl Write) -> Result<()> {
+    let totals = evaluate::run(session, request()?)?;
+    writeln!(output, "{}", serde_json::json!(totals))?;
+    Ok(())
+}
+
+/// Decode one bounded request at the application boundary.
+fn request<T: serde::de::DeserializeOwned>() -> Result<T> {
+    serde_json::from_slice(&input(128 * 1024)?).map_err(|_| Error::Invalid)
+}
+
+/// Write only a complete projection or a complete inspection result.
+fn present(session: &mut Session, mode_name: &str, output: &mut impl Write) -> Result<()> {
+    let value = session.execute(request()?)?;
+    if matches!(mode_name, "pdf" | "accessibility") {
+        output.write_all(&page::export(&value, mode_name == "accessibility")?)?;
+    } else {
+        writeln!(output, "{value}")?;
+    }
+    Ok(())
+}
+
 fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,

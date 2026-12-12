@@ -89,6 +89,8 @@ pub fn view(p: &Project, id: Key, head: Revision, intent: &str) -> Result<Option
 }
 
 impl Focus {
+    /// Operation context for aggregate switch counts, never a metric label.
+    pub(crate) fn context(&self) -> &str { &self.editor }
     /// Validate provider identity before interpreting any operation.
     pub fn open(self, session: &mut Session) -> Result<Value> {
         let component = provider(&self.editor).ok_or(Error::Missing)?;

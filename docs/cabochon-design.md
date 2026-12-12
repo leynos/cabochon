@@ -981,3 +981,10 @@ straight-alpha images in one Lapidary scene. Reject height overflow before
 device output. Window edits publish through the same command processor as
 direct edits. Reapply provider exclusions on every projection. Keep JSON
 escaping in the single-line inspector independent of the stored source.
+
+### Proving-ground decision
+
+[ADR 0018](adrs/adr-0018-narrow-live-tools.md) limits live tools to an explicit
+address-based formula exercise. The
+[workflow comparison](knowledge-workflows.md) distinguishes observed continuity
+from an outstanding human evaluation.

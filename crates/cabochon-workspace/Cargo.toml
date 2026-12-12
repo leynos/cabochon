@@ -11,6 +11,8 @@ publish = false
 workspace = true
 
 [dependencies]
+metrics="0.24.3"
+metrics-util = {version="0.20.1",default-features=false,features=["debugging"]}
 cabochon-clerestory = { path = "../cabochon-clerestory", version = "0.1.0" }
 cabochon-clerestory-hosted = { path = "../cabochon-clerestory-hosted", version = "0.1.0" }
 cabochon-escutcheon = { path = "../cabochon-escutcheon", version = "0.1.0" }

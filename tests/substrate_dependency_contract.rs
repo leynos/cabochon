@@ -246,6 +246,8 @@ fn workspace_edges() -> BTreeSet<&'static str> {
         "cabochon-fonts",
         "sha2",
         "png",
+        "metrics",
+        "metrics-util",
         "cabochon-store",
         "cabochon-enfilade",
         "serde",

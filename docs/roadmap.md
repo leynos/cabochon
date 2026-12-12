@@ -274,16 +274,18 @@ architecturally interesting. Its evidence decides whether later slices deepen
 the workspace or revisit the product premise. See `terms-of-reference.md` §§5-7
 and `cabochon-design.md` §9.2.
 
-- [ ] 3.3.1. Define representative note, dataframe, diagram, and bitmap
+- [x] 3.3.1. Define representative note, dataframe, diagram, and bitmap
   workflows for evaluation.
   - Requires step 3.2.
   - Compare semantic continuity, application switching, and recovery with an
     established Obsidian workflow.
-- [ ] 3.3.2. Instrument task completion, context switches, stale embeds, and
+- [x] 3.3.2. Instrument task completion, context switches, stale embeds, and
   provider failures without collecting document content.
   - Requires 3.3.1.
   - Success: evaluation data answers whether Cabochon's continuity claim holds.
 - [ ] 3.3.3. Record the proving-ground outcome and scope decision.
+  - [ADR 0018](adrs/adr-0018-narrow-live-tools.md) narrows the engineering
+    exercise. Individual comparative evidence remains open.
   - Requires 3.3.2.
   - Success: an ADR accepts, narrows, or rejects the next vertical slice based
     on observed individual value.

@@ -145,6 +145,7 @@ fn workspace(module: &str, external: &str) -> bool {
             module == "window"
         }
         "cabochon-burin" | "cabochon-fonts" => matches!(module, "window" | "page"),
+        "metrics" | "metrics-util" => module == "evaluate",
         "hex" => module == "wire",
         "thiserror" => module == "main",
         _ => true,
