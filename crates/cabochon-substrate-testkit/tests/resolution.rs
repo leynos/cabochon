@@ -291,19 +291,25 @@ fn hidden_curve_is_not_subdivided(
 }
 
 #[rstest]
-#[case(1, 32_768, 1)]
-#[case(3, 32_768, 2)]
-#[case(2, 32_768, 1)]
-#[case(1, 131_072, 2)]
+#[case(1, (32_768, 0), 1)]
+#[case(1, (32_768, 1), 1)]
+#[case(1, (32_768, -1), 1)]
+#[case(3, (32_768, 0), 2)]
+#[case(2, (32_768, 0), 1)]
+#[case(1, (131_072, 0), 2)]
 fn scaled_clip_keeps_its_half_open_extent(
     #[from(page)] fixture_page: Result<Scene, cabochon_lapidary::GeometryOutOfRange>,
     #[case] width: i32,
-    #[case] scale: i32,
+    #[case] coefficients: (i32, i32),
     #[case] end: i32,
 ) {
+    let (scale, shear) = coefficients;
     let mut page = fixture_page.expect("fixture page");
     let mut child = Scene::blank(page.page.media);
-    child.root.children.push(target(1));
+    child
+        .root
+        .children
+        .extend([target(1), paint::label(2, "A")]);
     page.root.children.push(Node::Subscene(Subscene {
         id: NodeId(1),
         layer: LayerId(0),
@@ -311,23 +317,25 @@ fn scaled_clip_keeps_its_half_open_extent(
         scene: Arc::new(child),
         transform: Transform {
             xx: Fixed16::from_bits(scale),
+            xy: Fixed16::from_bits(shear * 65_536),
             ..Transform::IDENTITY
         },
         clip: Some(Rect::new(Point::ORIGIN, point(width, 4)).expect("clip")),
     }));
     let snapshot = resolve(&page, &MonospaceTextLayout).expect("resolve");
+    let inside = point(shear + end - 1, 1);
+    let outside = point(shear + end, 1);
+    let clip = &snapshot.items().first().expect("retained label").clip;
+    assert!(clip.contains(inside), "paint lost the final column");
+    assert!(!clip.contains(outside), "paint exceeded the right edge");
     assert_eq!(
-        snapshot.hit_test(point(end - 1, 1)).map(|hit| hit.region),
+        snapshot.hit_test(inside).map(|hit| hit.region),
         Some(HitRegionId(1)),
         "last covered column"
     );
+    assert_eq!(snapshot.hit_test(outside), None, "exclusive right edge");
     assert_eq!(
-        snapshot.hit_test(point(end, 1)),
-        None,
-        "exclusive right edge"
-    );
-    assert_eq!(
-        snapshot.hit_test(point(0, 4)),
+        snapshot.hit_test(point(4 * shear, 4)),
         None,
         "exclusive bottom edge"
     );

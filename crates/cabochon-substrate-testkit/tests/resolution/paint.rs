@@ -63,7 +63,7 @@ const INK: Colour = Colour {
 };
 
 /// A short label above a non-zero baseline.
-fn label(id: u32, text: &str) -> Node {
+pub(super) fn label(id: u32, text: &str) -> Node {
     Node::Text(TextNode {
         id: NodeId(id),
         layer: LayerId(0),
