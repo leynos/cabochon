@@ -157,28 +157,24 @@ fn independent_origins_keep_axes_separate(#[case] steps: u32, #[case] origin: Po
         Ok(scene_point),
         "inverse must preserve both independently shifted axes"
     );
+    // Quantize once after translating each axis, even for a negative offset.
+    let quantize = |value: Emu, start: Emu, factor: u32, denominator: i128| {
+        let delta = i128::from(value.to_emu()) - i128::from(start.to_emu());
+        i32::try_from((delta * i128::from(factor) * 256).div_euclid(denominator))
+            .expect("small fixture coordinate")
+    };
+    let expected = |factor, denominator| BackendPoint {
+        x: quantize(scene_point.x, origin.x, factor, denominator),
+        y: quantize(scene_point.y, origin.y, factor, denominator),
+    };
     assert_eq!(
         device.to_backend_units(scene_point),
-        Ok(BackendPoint {
-            x: ((i128::from(scene_point.x.to_emu() - origin.x.to_emu()) * i128::from(steps) * 256)
-                .div_euclid(1_143_000))
-            .try_into()
-            .expect("small backend coordinate"),
-            y: ((i128::from(scene_point.y.to_emu() - origin.y.to_emu()) * i128::from(steps) * 256)
-                .div_euclid(1_143_000))
-            .try_into()
-            .expect("small backend coordinate"),
-        }),
+        Ok(expected(steps, 1_143_000)),
         "backend units must use the matching origin"
     );
-    let page_x = (i128::from(scene_point.x.to_emu() - origin.x.to_emu()) * 256).div_euclid(12_700);
-    let page_y = (i128::from(scene_point.y.to_emu() - origin.y.to_emu()) * 256).div_euclid(12_700);
     assert_eq!(
         page.to_page_units(scene_point),
-        Ok(BackendPoint {
-            x: i32::try_from(page_x).expect("small page x"),
-            y: i32::try_from(page_y).expect("small page y")
-        }),
+        Ok(expected(1, 12_700)),
         "page units must use the matching origin"
     );
     let bounds = Rect::new(

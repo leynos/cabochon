@@ -397,7 +397,10 @@ integration checks under `tests/` share the locked Cargo metadata reader in
 `tests/architecture/rules.rs`. They compare direct production and build edges
 by package name, verify lint inheritance and check feature declarations. Only
 policy tests may consume the reader. The lint probes compile isolated positive
-and negative controls with the same Clippy policy.
+and negative controls with the same Clippy policy. Use the workspace’s
+`googletest` matchers for installer output in the root integration tests.
+Propagate assertion failures alongside fixture errors so the failing command
+and unexpected output remain visible.
 
 Run `make install-kani` and `make install-verus` to provision the versions under
 `tools/` with the revision in `tools/rust-prover-tools/REF`. Run `make kani`

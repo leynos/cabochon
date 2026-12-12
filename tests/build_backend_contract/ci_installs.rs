@@ -58,20 +58,15 @@ fn msrv_job_is_binding_without_environment(job: &Value) -> bool {
     is_binding(job) && job.get("env").is_none()
 }
 
-/// Reports absent, reordered, non-binding or incorrectly routed MSRV checks.
-fn msrv_problems(text: &str) -> Result<Vec<String>, String> {
-    let workflow: Value = serde_norway::from_str(text).map_err(|error| error.to_string())?;
-    let Some(job) = workflow.get("jobs").and_then(|jobs| jobs.get("msrv")) else {
-        return Ok(vec!["CI must have a binding msrv job".to_owned()]);
-    };
-    let job_steps = steps(&workflow, "msrv")?;
+/// Check that checkout and installation bind the compiler used by the check.
+fn msrv_steps_are_valid(job_steps: &[Value]) -> bool {
     let checkout = action_step(
         job_steps,
         "actions/checkout@900f2210b1d28bbbd0bd22d17926b9e224e8f231",
     );
     let install = named_step(job_steps, "Install MSRV toolchain");
     let check = named_step(job_steps, "Check MSRV");
-    let ordered_steps = match (checkout, install, check) {
+    match (checkout, install, check) {
         (
             Some((checkout_at, checkout_step)),
             Some((install_at, install_step)),
@@ -85,8 +80,17 @@ fn msrv_problems(text: &str) -> Result<Vec<String>, String> {
                 && msrv_check_is_valid(check_step)
         }
         _ => false,
+    }
+}
+
+/// Reports absent, reordered, non-binding or incorrectly routed MSRV checks.
+fn msrv_problems(text: &str) -> Result<Vec<String>, String> {
+    let workflow: Value = serde_norway::from_str(text).map_err(|error| error.to_string())?;
+    let Some(job) = workflow.get("jobs").and_then(|jobs| jobs.get("msrv")) else {
+        return Ok(vec!["CI must have a binding msrv job".to_owned()]);
     };
-    if msrv_job_is_binding_without_environment(job) && ordered_steps {
+    let job_steps = steps(&workflow, "msrv")?;
+    if msrv_job_is_binding_without_environment(job) && msrv_steps_are_valid(job_steps) {
         Ok(Vec::new())
     } else {
         Ok(vec![
@@ -232,14 +236,19 @@ fn installer_input_problems(steps: &[Value]) -> Vec<String> {
     {
         problems.push("mdtablefix must install the pinned 0.6.1 binary".to_owned());
     }
-    if let Some((_, markdown)) = action_step(steps, MARKDOWNLINT_ACTION) {
-        if field(markdown, "with", "globs") != Some("**/*.md") {
-            problems.push("Markdown lint must use the canonical glob".to_owned());
-        }
-    } else {
-        problems.push("pinned Markdown lint action is missing".to_owned());
-    }
     problems
+}
+
+/// Diagnose a missing action separately from a narrowed file selection.
+fn markdown_problems(steps: &[Value]) -> Vec<String> {
+    let Some((_, markdown)) = action_step(steps, MARKDOWNLINT_ACTION) else {
+        return vec!["pinned Markdown lint action is missing".to_owned()];
+    };
+    if field(markdown, "with", "globs") == Some("**/*.md") {
+        Vec::new()
+    } else {
+        vec!["Markdown lint must use the canonical glob".to_owned()]
+    }
 }
 
 /// Keeps auxiliary Cargo tools on the binary-only path before their consumers.
@@ -303,6 +312,7 @@ fn ci_install_problems(text: &str) -> Result<Vec<String>, String> {
     let steps = steps(&workflow, "build-test")?;
     let mut problems = install_order_problems(steps);
     problems.extend(installer_input_problems(steps));
+    problems.extend(markdown_problems(steps));
     problems.extend(binary_tool_problems(steps));
     problems.extend(spelling_problems(steps));
     Ok(problems)
@@ -356,7 +366,7 @@ fn ci_installers_precede_their_consumers() {
 )]
 fn ci_install_mutations_are_detected(#[case] old: &str, #[case] new: &str) {
     let mutated = CI.replacen(&expand_live(old), &expand_live(new), 1);
-    assert_ne!(mutated, CI);
+    assert_ne!(mutated, CI, "installer fixture must actually change CI");
     let problems = ci_install_problems(&mutated).expect("read mutated CI workflow");
     assert_ne!(
         problems,

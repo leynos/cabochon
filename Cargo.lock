@@ -96,6 +96,7 @@ dependencies = [
  "camino",
  "cap-std",
  "cargo_metadata",
+ "googletest",
  "proc-macro2",
  "proptest",
  "public-api",
