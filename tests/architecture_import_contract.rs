@@ -60,6 +60,24 @@ impl Inspector<'_> {
         }
     }
 
+    /// Record forbidden floating-point lint expectations outside adapters.
+    fn inspect_float_expectation(&mut self, attr: &Attribute) {
+        if !attr.path().is_ident("expect") {
+            return;
+        }
+        let syn::Meta::List(meta) = &attr.meta else {
+            return;
+        };
+        for token in meta.tokens.clone() {
+            if let proc_macro2::TokenTree::Ident(name) = token
+                && forbidden_float(&name.to_string())
+            {
+                self.issues
+                    .insert(format!("move {name} to an explicit float boundary"));
+            }
+        }
+    }
+
     /// A grouped import can name several independent external crates.
     fn roots(&mut self, tree: &UseTree) {
         match tree {
@@ -102,25 +120,21 @@ impl<'ast> Visit<'ast> for Inspector<'_> {
     }
 
     fn visit_attribute(&mut self, attr: &'ast Attribute) {
-        if attr.path().is_ident("cfg") && attr.parse_args::<syn::Ident>().is_ok_and(|v| v == "test")
-        {
+        if is_test_configuration(attr) {
             self.testing = true;
         }
-        if self.testing || !attr.path().is_ident("expect") {
-            return;
-        }
-        let syn::Meta::List(meta) = &attr.meta else {
-            return;
-        };
-        for token in meta.tokens.clone() {
-            if let proc_macro2::TokenTree::Ident(name) = token
-                && forbidden_float(&name.to_string())
-            {
-                self.issues
-                    .insert(format!("move {name} to an explicit float boundary"));
-            }
+        if !self.testing {
+            self.inspect_float_expectation(attr);
         }
     }
+}
+
+/// Identify an attribute that excludes its item from production checks.
+fn is_test_configuration(attr: &Attribute) -> bool {
+    attr.path().is_ident("cfg")
+        && attr
+            .parse_args::<syn::Ident>()
+            .is_ok_and(|value| value == "test")
 }
 
 /// The scene model never owns floating-point conversions.

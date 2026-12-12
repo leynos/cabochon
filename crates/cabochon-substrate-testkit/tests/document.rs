@@ -266,6 +266,80 @@ fn canonical_exchange() {
 }
 
 #[rstest]
+fn print_boxes_survive_exchange_with_strict_nesting() {
+    let mut scene = sample(16, 1, "print").expect("fixture");
+    let point = |raw| Emu::from_emu(raw).expect("small print coordinate");
+    let trim = Rect::new(
+        Point {
+            x: point(20_000),
+            y: point(30_000),
+        },
+        Point {
+            x: point(80_000),
+            y: point(90_000),
+        },
+    )
+    .expect("trim inside bleed");
+    let bleed = Rect::new(
+        Point {
+            x: point(10_000),
+            y: point(15_000),
+        },
+        Point {
+            x: point(100_000),
+            y: point(110_000),
+        },
+    )
+    .expect("bleed inside media");
+    scene.output_intent = OutputIntent::Print(PrintIntent { trim, bleed });
+    assert_ne!(trim, bleed, "fixture must distinguish the print boxes");
+    assert_ne!(
+        bleed, scene.page.media,
+        "fixture must distinguish media from bleed"
+    );
+    let encoded = SceneDocument::encode(&scene).expect("encode nested print boxes");
+    let trim_at = encoded
+        .find("[[20000,30000],[80000,90000]]")
+        .expect("encoded trim box");
+    let bleed_at = encoded
+        .find("[[10000,15000],[100000,110000]]")
+        .expect("encoded bleed box");
+    assert!(
+        trim_at < bleed_at,
+        "trim must precede bleed in the wire format"
+    );
+    let decoded = SceneDocument::decode(&encoded).expect("decode nested print boxes");
+    assert_eq!(
+        decoded.output_intent, scene.output_intent,
+        "print boxes or order changed"
+    );
+    assert_eq!(decoded, scene, "print scene changed during exchange");
+}
+
+#[rstest]
+fn independent_layer_policies_survive_exchange() {
+    let mut scene = sample(1, 1, "visibility").expect("fixture");
+    let first = scene.layers.get_mut(0).expect("default layer");
+    first.visible = false;
+    first.printable = false;
+    let second = scene.layers.get_mut(1).expect("ink layer");
+    second.visible = true;
+    second.printable = true;
+    assert_ne!(
+        scene.layers.first().expect("default layer").visible,
+        scene.layers.get(1).expect("ink layer").visible,
+        "fixture needs opposite visibility"
+    );
+    let encoded = SceneDocument::encode(&scene).expect("encode visibility policies");
+    let decoded = SceneDocument::decode(&encoded).expect("decode visibility policies");
+    assert_eq!(
+        decoded.layers, scene.layers,
+        "layer visibility or printability changed"
+    );
+    assert_eq!(decoded, scene, "layer scene changed during exchange");
+}
+
+#[rstest]
 #[case(r#""width":12700"#, r#""width":140737488355329"#)]
 #[case(r#""Cubic":[[12700,12700]"#, r#""Cubic":[[-140737488355329,12700]"#)]
 fn reject_out_of_range_drawing_values(#[case] before: &str, #[case] after: &str) {

@@ -9,6 +9,8 @@ set.
   the exchange format for scene authors.
 - [User guide](users-guide.md) explains how to use the generated project and
   its public build and test commands.
+- [Migration guide for v0.2.0](v0-2-0-migration-guide.md) covers optional
+  scene exchange in the next minor release.
 - [Developer guide](developers-guide.md) explains the local workflow and
   implementation tooling for contributors.
 - [Repository layout](repository-layout.md) explains the generated project's

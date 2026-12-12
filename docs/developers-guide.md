@@ -474,6 +474,20 @@ resolution. A shared child can reuse its parent's identifiers. All placements
 contribute to the
 [expansion limits](cabochon-design.md#83-lapidary-virtual-device-interface).
 
+### Exchanging a scene
+
+Use `cabochon_lapidary::SceneDocument` as the sole interchange API.
+`SceneDocument::encode` validates the source. `SceneDocument::decode` checks
+the version before decoding the page and validates the expanded tree and
+references before returning a `Scene`.
+
+Keep Serde derives and base64 conversions in the private `document::wire`
+records. Keep JSON parsing and writing inside `document`. Add fields to the
+wire records and convert them at this boundary. Leave domain types free of
+Serde derives. Check the [version 1 format](lapidary-scene-document-v1.md) and
+the [design](cabochon-design.md#83-lapidary-virtual-device-interface) before
+extending the format.
+
 ## Mapping a scene
 
 Use `DeviceMapping::scene_to_device` for exact display positions and
@@ -486,6 +500,20 @@ if conversion fails. The
 rounding and precision limits.
 
 ## Exercising text geometry
+
+Lapidary owns the
+[`TextLayout` port](cabochon-design.md#83-lapidary-virtual-device-interface).
+Supply one adapter per resolution. A Burin adapter implements `layout` to
+position glyphs and caret stops in physical coordinates relative to the
+baseline. Each glyph names its face with a `FontKey` and its source cluster
+with a UTF-8 byte offset. Implement `font_data` to return the same bytes and
+collection index throughout that resolution.
+
+Call `ShapedRun::retain_fonts` with the original text and the shared `FontSet`.
+It checks offsets and retains each used face once. Discard the partial scene
+and font set on failure.
+
+### Testing without a font engine
 
 Use `MonospaceTextLayout` from the substrate test kit in integration tests.
 Each extended grapheme advances one em. Runs above 65,536 cells fail before

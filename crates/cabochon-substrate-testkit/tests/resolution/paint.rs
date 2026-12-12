@@ -330,3 +330,30 @@ fn scaled_ink_includes_last_cell(
         "positive scale clipped last column"
     );
 }
+
+#[rstest]
+fn print_exclusions_stop_at_the_end_of_a_group(
+    #[from(page)] fixture_page: Result<Scene, cabochon_lapidary::GeometryOutOfRange>,
+) {
+    let mut scene = fixture_page.expect("fixture page");
+    scene.layers.push(cabochon_lapidary::scene::LayerSpec {
+        id: LayerId(1),
+        name: "screen guides".into(),
+        visible: true,
+        printable: false,
+    });
+    let mut guides = Group::new(NodeId(1), LayerId(1));
+    guides.children.push(label(2, "inside guide group"));
+    let mut guide = label(3, "standalone guide");
+    if let Node::Text(text) = &mut guide {
+        text.layer = LayerId(1);
+    }
+    scene.root.children = vec![Node::Group(guides), guide, label(4, "body")];
+    let screen = harness(&scene).expect("resolve visible labels");
+    let policies: Vec<_> = screen.items().iter().map(|item| item.printable).collect();
+    assert_eq!(
+        policies,
+        vec![false, false, true],
+        "print exclusions must cover descendants and leave siblings unchanged"
+    );
+}
