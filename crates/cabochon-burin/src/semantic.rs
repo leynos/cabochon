@@ -110,6 +110,8 @@ pub struct ClipboardPayload {
     pub geometry: Vec<u8>,
     /// Full page at the requested device scale.
     pub png: Vec<u8>,
+    /// Tagged vector alternative.
+    pub pdf: Vec<u8>,
 }
 
 /// Prepare data without publishing to the system clipboard.
@@ -145,6 +147,7 @@ impl Workstation for ClipboardWorkstation {
             Ok(ClipboardPayload {
                 geometry: wire::geometry(scene.media())?,
                 png,
+                pdf: crate::backend::krilla::render(scene, WorkstationKind::Clipboard)?,
             })
         })
     }

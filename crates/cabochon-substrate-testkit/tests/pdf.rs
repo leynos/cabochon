@@ -144,3 +144,10 @@ fn fractional_positions_and_visual_order() -> Result<(), Error> {
     }
     Ok(())
 }
+#[path = "pdf/export.rs"]
+mod export;
+
+#[path = "pdf/parity.rs"]
+mod parity;
+#[path = "../../cabochon-burin/examples/render_all/sample.rs"]
+mod sample;

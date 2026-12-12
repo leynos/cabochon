@@ -116,6 +116,30 @@ pub(crate) fn ratio(value: cabochon_lapidary::Fixed16) -> f64 {
 )]
 pub(crate) fn channel(value: u16) -> f32 { f32::from(value) / f32::from(u16::MAX) }
 
+/// Convert an exact physical delta within the PDF page domain (1/72 inch).
+/// At 14,400 points the single-precision spacing remains below 0.001 pt.
+#[expect(
+    clippy::float_arithmetic,
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    reason = "The checked delta fits exactly in double precision and is bounded before narrowing"
+)]
+pub(crate) fn points(value: Emu, origin: Emu) -> Option<f32> {
+    let delta = value.to_emu() - origin.to_emu();
+    let pt = delta as f64 / 12_700.0;
+    (pt.abs() <= 14_400.).then_some(pt as f32)
+}
+
+/// Preserve 16.16 coefficients exactly or decline the placement.
+#[expect(
+    clippy::float_arithmetic,
+    clippy::cast_precision_loss,
+    reason = "Only accept integer numerators within the exact 24-bit range"
+)]
+pub(crate) fn coefficient(value: cabochon_lapidary::Fixed16) -> Option<f32> {
+    let bits = value.to_bits();
+    (bits.unsigned_abs() <= 1 << 24).then_some(bits as f32 / 65536.)
+}
 #[cfg(test)]
 mod tests {
     //! Cover the domain edges and independently check integer half units.

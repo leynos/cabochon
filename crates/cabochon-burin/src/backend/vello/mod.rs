@@ -245,3 +245,8 @@ pub(crate) fn paint(
     painter.ctx.render(&mut pixels, &mut painter.resources);
     Ok(Frame { pixels, target })
 }
+
+/// Undo Vello's native word packing without assuming a host byte order.
+pub(crate) const fn rgba(pixel: u32) -> [u8; 4] {
+    vello_cpu::color::PremulRgba8::from_u32(pixel).to_u8_array()
+}

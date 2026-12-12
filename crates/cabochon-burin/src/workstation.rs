@@ -35,6 +35,10 @@ pub enum WorkstationKind {
     HitMap,
     /// Transfer geometry and preview.
     Clipboard,
+    /// Portable tagged document.
+    Pdf,
+    /// Validated hard-copy preparation.
+    Print,
 }
 
 /// Output failure with no source strings or image bytes in diagnostics.

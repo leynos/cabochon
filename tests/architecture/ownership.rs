@@ -30,6 +30,7 @@ const RULES: [(&str, &[Row]); 8] = [
             ("cabochon-lapidary", &[]),
             ("fearless_simd", &["backend/vello"]),
             ("fontique", &["text"]),
+            ("krilla", &["backend/krilla"]),
             ("metrics", &["observe"]),
             ("monotony", &["observe"]),
             ("parley", &["text"]),
