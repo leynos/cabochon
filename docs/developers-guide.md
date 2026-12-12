@@ -29,9 +29,28 @@ step runs the same tests `make test` runs except the doctests, which
 `cargo test --doc --workspace --all-features`. The repository used to carry an
 `act-validation.yml` workflow that ran `make test WITH_ACT=1`, but nothing reads
 `WITH_ACT` and no test is gated on Act, so that workflow ran the whole suite a
-second time and was removed. The crate declares no features, so `make test`'s
-`--all-features` selects the same tests as the coverage run's default.
-`tests/workflow_suite_contract.rs` holds the split.
+second time and was removed. No workspace package declares features, so
+`make test`'s `--all-features` selects the same tests as the coverage run's
+default. `tests/workflow_suite_contract.rs` holds the split.
+
+`.config/nextest.toml` configures a `render` test group with at most two tests
+running at once. No tests are assigned to that group yet. The default profile
+gives slow tests a 60-second period and terminates them after five such periods.
+
+## Lapidary length units
+
+`cabochon-lapidary` provides the device-independent `Emu` scene coordinate. Use
+`from_emu`, `from_inches`, `from_millimetres`, `from_points` or
+`from_reference_pixels` to construct one, then `to_emu` to retrieve its integer
+coordinate. Each constructor checks the inclusive coordinate limit and returns
+`LengthOutOfRange` when the value cannot be represented.
+
+`Emu::parse` accepts signed decimal values with the case-sensitive suffixes
+`pt`, `mm`, `in` and `px`, plus integer values with the `emu` suffix. It
+rejects malformed values, fractional EMU and coordinates outside the same limit
+through `LengthParseError`. Display uses the canonical `<integer>emu` form. The
+integer geometry and fixed-point choices are recorded in
+[ADR 0009](adrs/adr-0009-use-integer-geometry-and-fixed-point-transforms.md).
 
 ## Rust version support
 
@@ -91,8 +110,8 @@ unclassifiable target. Make uses that result both for the flags it assigns and
 for the linker preflight. The helper is not a general Cargo argument parser;
 other local scripts should call Make targets rather than source these files. CI
 provisions the same prerequisites through the pinned `setup-rust` action.
-`rustup` lists the installed LLVM and Cranelift components without their
-`-preview` suffixes; the preflight accounts for those display names.
+`rustup` lists the installed LLVM tools as `llvm-tools`. The preflight accounts
+for the missing `-preview` suffix.
 
 ### GitHub token for tool installs
 
@@ -263,22 +282,22 @@ coverage action's indirect test route.
 
 ### Cranelift
 
-The estate standard is LLVM, which is the default backend here; review is due
-14 May 2027 under the
+The development builds use LLVM. Experiments showed no benefit from Cranelift
+for Cabochon. The toolchain manifest, installer, build preflight and Whitaker
+CI require no Cranelift component. See the
 [estate ADR](https://github.com/leynos/concordat/blob/main/docs/adrs/adr-0004-cranelift-is-not-part-of-the-rust-build-standard.md).
-The `[profile.dev] codegen-backend = "cranelift"` selection in
-`.cargo/config.toml` is commented out, so Cranelift is disabled. Uncommenting
-it is a persistent opt-in that also needs `tests/build_backend_contract.rs`
-updated; Cranelift does not unwind, so no test may rely on a caught panic under
-it, and an inherited `CARGO_PROFILE_DEV_CODEGEN_BACKEND` can still select it.
-The `[unstable] codegen-backend` key and the component stay, and the nightly
-still reads that key from `.cargo/config.toml`. Stable Cargo rejects the
-nightly-only profile key even for a release-profile build, so an opt-in that
-restores the key makes it refuse the repository root; with the selection
-disabled the repository does not assert either outcome there. The release
-workflow therefore keeps running stable Cargo or `cross` from the checkout's
-parent directory with `--manifest-path` pointing into the checkout: Cargo
-discovers configuration from its working directory, yet still builds this
+
+A local experiment requires installing the component separately. Enabling the
+commented `[profile.dev]` selection changes the build contract checked by
+`tests/build_backend_contract.rs`. An inherited
+`CARGO_PROFILE_DEV_CODEGEN_BACKEND` can also override the default. The
+`[unstable] codegen-backend` key remains in `.cargo/config.toml`. Stable Cargo
+rejects the nightly-only profile key even for a release-profile build, so an
+opt-in that restores the key makes it refuse the repository root; with the
+selection disabled the repository does not assert either outcome there. The
+release workflow therefore keeps running stable Cargo or `cross` from the
+checkout's parent directory with `--manifest-path` pointing into the checkout:
+Cargo discovers configuration from its working directory, yet still builds this
 manifest. Its empty `RUSTFLAGS` keeps the development frontend and linker out.
 `tests/stable_cargo_config.rs` builds the real release binary from the parent
 working directory with the absolute manifest path. The full suite must pass
@@ -369,17 +388,37 @@ baseline's only writer. When adding a workflow, keep CodeScene, `cs-coverage`,
 and the token out of it unless it is the publisher; the library names the
 clause a change breaks.
 
+## Workspace and proof tools
+
+The root package retains its greeting and Rust 1.85 minimum. Members under
+`crates/` inherit the workspace lint tables. Keep the geometry crate
+independent of the runtime. Share fixtures through integration tests only. The
+integration checks under `tests/` share the locked Cargo metadata reader in
+`tests/architecture/rules.rs`. They compare direct production and build edges
+by package name, verify lint inheritance and check feature declarations. Only
+policy tests may consume the reader. The lint probes compile isolated positive
+and negative controls with the same Clippy policy. Use the workspace’s
+`googletest` matchers for installer output in the root integration tests.
+Propagate assertion failures alongside fixture errors so the failing command
+and unexpected output remain visible.
+
+Run `make install-kani` and `make install-verus` to provision the versions under
+`tools/` with the revision in `tools/rust-prover-tools/REF`. Run `make kani`
+for Lapidary harnesses and `make verus` for the standalone proof entry point.
+These checks run separately from development builds. Kani uses its own nightly
+and model checker. Both installers provision the pinned Z3 solver. The Kani
+recipe prepends `tools/kani` to the child process search path. Its `z3`
+launcher selects `smt.bv.solver=2` for signed bit-vector proofs and forwards
+all solver arguments to the pinned binary via `CABOCHON_KANI_Z3`. Verus uses
+its release toolchain and an explicit solver path. Neither check establishes
+host linker or rendering behaviour.
+
 ## Lint baseline
 
-`Cargo.toml`'s `[lints.clippy]`, `[lints.rust]`, and `[lints.rustdoc]` tables
-apply the selected Concordat Rust baseline at revision
-`902d034d9da8e7ca33a0d4032770519dd1609de2`, with the measured local extension
-`missing_docs_in_private_items = "deny"`. Cabochon is a single crate rather
-than a workspace, so the tables sit directly under `[lints]` in the root
-manifest rather than under `[workspace.lints]` with per-member
-`workspace = true` inheritance. `Cargo.toml` is authoritative for the exact
-entries and levels; this section explains intent rather than duplicating the
-list.
+The root manifest's `[workspace.lints]` tables apply the Concordat Rust
+baseline at revision `902d034d9da8e7ca33a0d4032770519dd1609de2` with
+`missing_docs_in_private_items = "deny"`. Each package inherits them through
+`[lints]` with `workspace = true`.
 
 - Fix violations at source. Reserve a reasoned `#[expect]` for a proven
   macro-expansion artefact or genuine floating-point arithmetic; never use
@@ -427,3 +466,119 @@ change what the lint reports). CI installs the same pinned versions with the
 `install-yaml-lint` action of `leynos/shared-actions` before it runs
 `make lint`. The `YAMLLINT` and `ACTIONLINT` variables name the commands when
 they are not on `PATH`.
+
+## Constructing a Lapidary scene
+
+Start with `cabochon_lapidary::scene::Scene::blank` and a non-empty media
+rectangle. Allocate a distinct node identifier for each child, including groups
+and placements. The default layer and root both use zero in separate
+namespaces. Call `Scene::validate` after editing and before exchange or
+resolution. A shared child can reuse its parent's identifiers. All placements
+contribute to the
+[expansion limits](cabochon-design.md#83-lapidary-virtual-device-interface).
+
+### Exchanging a scene
+
+Use `cabochon_lapidary::SceneDocument` as the sole interchange API.
+`SceneDocument::encode` validates the source. `SceneDocument::decode` checks
+the version before decoding the page and validates the expanded tree and
+references before returning a `Scene`.
+
+Keep Serde derives and base64 conversions in the private `document::wire`
+records. Keep JSON parsing and writing inside `document`. Add fields to the
+wire records and convert them at this boundary. Leave domain types free of
+Serde derives. Check the [version 1 format](lapidary-scene-document-v1.md) and
+the [design](cabochon-design.md#83-lapidary-virtual-device-interface) before
+extending the format.
+
+## Mapping a scene
+
+Use `DeviceMapping::scene_to_device` for exact display positions and
+`device_to_scene` for input. Use `snap_out` to obtain half-open device
+coverage. Apply `PixelRect::dilated_by_one` once when antialiasing requires a
+margin. Submit points to the renderer through `to_backend_units` on a display or
+`PageMapping::to_page_units` for page output. Propagate `GeometryOutOfRange`
+if conversion fails. The
+[design](cabochon-design.md#83-lapidary-virtual-device-interface) defines the
+rounding and precision limits.
+
+## Exercising text geometry
+
+Lapidary owns the
+[`TextLayout` port](cabochon-design.md#83-lapidary-virtual-device-interface).
+Supply one adapter per resolution. A Burin adapter implements `layout` to
+position glyphs and caret stops in physical coordinates relative to the
+baseline. Each glyph names its face with a `FontKey` and its source cluster
+with a UTF-8 byte offset. Implement `font_data` to return the same bytes and
+collection index throughout that resolution.
+
+Call `ShapedRun::retain_fonts` with the original text and the shared `FontSet`.
+It checks offsets and retains each used face once. Discard the partial scene
+and font set on failure.
+
+### Testing without a font engine
+
+Use `MonospaceTextLayout` from the substrate test kit in integration tests.
+Each extended grapheme advances one em. Runs above 65,536 cells fail before
+allocating another glyph. The adapter uses `unicode-segmentation` and reverses
+whole cells in right-to-left runs. Its synthetic face has no renderable font
+outlines. Run `cargo test -p cabochon-substrate-testkit --test text` for the
+geometry and failure cases.
+
+## Resolving a retained scene
+
+Pass a validated source and a layout service to `cabochon_lapidary::resolve`.
+An error discards the partial output. Use `items()` in back-to-front order,
+using each item's transform and full clip. The outer page selects printable
+layers for print and visible layers otherwise. Embedded pages introduce a fresh
+namespace and another clip. Glyph and hit vertex budgets each allow 262,144
+entries across all instances.
+
+Use `hit_test` for delivery and `hit_test_all` for front-to-back selection.
+Accessibility nodes use the same item extents. `damage` compares equal paint
+prefixes and disjoint suffixes and includes both changed middles. Snap each
+region outwards and add the explicit antialiasing margin at the device. Run
+`cargo test -p cabochon-substrate-testkit --test resolution` for examples.
+
+## Formal verification scope
+
+The [formal workflow](../.github/workflows/formal.yml) runs on manual dispatch
+and Mondays at 04:17 UTC. It installs the pinned tools and runs `make kani` and
+`make verus` with a one-hour job timeout. It uses the development linker for
+build scripts. The verification toolchains control the checked code.
+
+- Kani checks bounded unit construction, scaling and device projection. The
+  division checks split the parameter space as documented in the
+  [Lapidary plan](execplans/1-0-3-lapidary-scene-contract.md). The
+  configuration test checks the supported Cargo backend positions and compiler
+  routing.
+- Verus verifies the mathematical transform and snapping lemmas,
+  [winding](../verus/lapidary_winding.rs), and
+  [selection and damage](../verus/lapidary_scan.rs). The closed contour model
+  adds a vertex by replacing the closing edge. The reverse scan proves the
+  greatest eligible index. The damage lemma assumes coverage implies
+  containment in the supplied bound and proves equality of the ordered paint
+  sequence outside both changed middles.
+- The `proc-macro2` check rejects trusted proof shortcuts by identifier inside
+  token groups. It does not establish that the abstract functions and Rust
+  implementations coincide. Keep the independent public-boundary tests.
+  Production refinement, completeness of raster coverage and cross-target
+  rendering remain separate obligations.
+
+## Checking adapter and public type boundaries
+
+The [import test](../tests/architecture_import_contract.rs) reads the workspace
+through a directory capability and parses Rust modules with `syn`. Cargo
+metadata maps aliases to package names. Lapidary can name Serde, JSON and
+base64 only under `document`. Paths in macro token streams and derive arguments
+are outside this check. The package dependency test checks every
+non-development edge separately.
+
+The [public interface test](../tests/public_api_contract.rs) uses
+`rustdoc-json` with the repository nightly and `public-api` to inspect
+qualified type paths, including aliases. It allows Lapidary and the standard
+library. The fixture must expose two deliberate serialization leaks. The child
+build uses an isolated target directory with instrumentation flags cleared and
+offline Cargo resolution. Nextest runs one such check at a time. On a clean
+machine, let Cargo fetch the locked workspace dependencies before running the
+tests offline.

@@ -20,7 +20,35 @@ pkg-url = "https://github.com/leynos/cabochon/releases/download/v{ version }/cab
 pkg-fmt = "bin"
 disabled-strategies = ["quick-install", "compile"]
 
-[lints.clippy]
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+license = "ISC"
+repository = "https://github.com/leynos/cabochon"
+
+[workspace.dependencies]
+unicode-segmentation = "1.14.0"
+png = "0.18.1"
+sha2 = "0.11.0"
+base64 = "0.22.1"
+insta = "1.44.3"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["raw_value"] }
+googletest = "0.14.4"
+pretty_assertions = "1.4.1"
+rstest-bdd = "0.6.0"
+rstest-bdd-macros = "0.6.0"
+proptest = "1.11"
+rstest = "0.26.1"
+thiserror = "2.0.17"
+
+[lints]
+workspace = true
+
+[workspace.lints.clippy]
 pedantic = { level = "warn", priority = -1 }
 
 # 1. hygiene
@@ -84,13 +112,14 @@ missing_panics_doc                  = "deny"
 error_impl_error                    = "deny"
 result_large_err                    = "deny"
 
-[lints.rust]
+[workspace.lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
 unknown_lints                       = "deny"
 renamed_and_removed_lints           = "deny"
 unsafe_code                         = "forbid"
 missing_docs                        = "deny"
 
-[lints.rustdoc]
+[workspace.lints.rustdoc]
 missing_crate_level_docs            = "deny"
 broken_intra_doc_links              = "deny"
 private_intra_doc_links             = "deny"
@@ -100,6 +129,13 @@ invalid_codeblock_attributes        = "deny"
 unescaped_backticks                 = "deny"
 
 [dev-dependencies]
+googletest.workspace = true
+proc-macro2 = "1.0.107"
+syn = { version = "3.0.3", features = ["full","visit"] }
+public-api = { version = "0.53.1", default-features = false }
+rustdoc-json = "0.9.11"
+tempfile = "3.27.0"
+cargo_metadata = "0.23.1"
 camino = "1.2.5"
 cap-std = { version = "4.0.2", features = ["fs_utf8"] }
 proptest = "1.11"

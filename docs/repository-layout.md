@@ -29,6 +29,9 @@ compact and omits build output such as `target/`.
 │   ├── repository-layout.md
 │   ├── users-guide.md
 │   └── ...
+├── crates/
+│   ├── cabochon-lapidary/
+│   └── cabochon-substrate-testkit/
 ├── scripts/
 │   ├── check-build-tools.sh
 │   ├── clang-pinned-mold.sh
@@ -55,6 +58,15 @@ compact and omits build output such as `target/`.
 
 ## Path responsibilities
 
+- `crates/cabochon-lapidary/` owns device-independent geometry for presentation
+  authors and output adapters, including the text layout port and resolved face
+  data. The resolver owns clipping, hit geometry, paint order, accessibility
+  and damage. It cannot depend on a provider or host.
+- `crates/cabochon-substrate-testkit/` owns cross-crate fixtures for integration
+  tests only. Its monospace adapter supplies synthetic glyph geometry.
+  Production, build and unit-test code cannot import it.
+- `verus/` contains the geometry proof entry point and the winding and selection
+  models. Tool revisions under `tools/` govern separate Kani and Verus checks.
 - `.cargo/config.toml`: Configures the default LLVM development backend,
   parallel frontend, and Linux linker. Cranelift is disabled and opt-in only,
   under review on 14 May 2027

@@ -1,0 +1,21 @@
+[package]
+name = "cabochon-lapidary"
+version = "0.1.0"
+publish = false
+rust-version = "1.85"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+base64.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+rstest.workspace = true

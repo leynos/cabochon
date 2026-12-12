@@ -3,6 +3,31 @@
 This guide explains how to use the generated Cabochon project after rendering
 it from the template.
 
+## Exchange a Lapidary scene
+
+Use `cabochon_lapidary::SceneDocument` to exchange a page between workspace
+components. For example, export a square page and read it back.
+
+```rust
+use cabochon_lapidary::{Emu, Point, Rect, SceneDocument, scene::Scene};
+
+fn round_trip() -> Result<Scene, Box<dyn std::error::Error>> {
+    let side = Emu::from_points(72)?;
+    let page = Rect::new(Point::ORIGIN, Point { x: side, y: side })?;
+    let encoded = SceneDocument::encode(&Scene::blank(page))?;
+    Ok(SceneDocument::decode(&encoded)?)
+}
+```
+
+Handle `SceneEncodeError::Invalid` by correcting the source scene.
+`SceneEncodeError::Serialization` indicates a writer failure. On import,
+`SceneDocument::decode` rejects inputs over 128 MiB with
+`SceneDecodeError::TooLarge`. It reads the envelope first and reports
+`UnsupportedVersion` for an unknown version. Check the
+[version 1 format](lapidary-scene-document-v1.md) for `Malformed` input. For
+`Invalid`, correct the references or dimensions identified by the underlying
+scene error. Save application data separately from this exchange format.
+
 ## Generated Tooling
 
 Generated projects use the Rust 2024 edition and require Rust 1.85 or later,
