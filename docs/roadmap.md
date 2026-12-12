@@ -75,6 +75,8 @@ hosted runtime from becoming disposable scaffolding. See `cabochon-design.md`
   - Requires 1.1.1 and 1.1.2.
   - Document every new abstraction's ownership and reuse policy in
     `cabochon-design.md` and `repository-layout.md` before implementation.
+  - The Enfilade graph checks publication and undo in memory. Runtime
+    authorization, durable recovery and portal mediation remain open.
   - Success: `make check-fmt`, `make lint`, and `make test` exercise the same
     workspace structure used by later slices.
 
