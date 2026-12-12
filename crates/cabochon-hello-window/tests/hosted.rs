@@ -92,6 +92,27 @@ fn desktop_actions() -> Result<(), Error> {
     Ok(())
 }
 
+#[cfg(target_os = "linux")]
+#[rstest]
+#[cfg_attr(not(coverage), ignore = "needs Python; run make test-hosted")]
+fn accessibility_action_diagnostics() -> Result<(), Error> {
+    let script = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../scripts/test_check_accessibility.py"
+    );
+    let output = Command::new("/usr/bin/python3")
+        .args(["-I", script])
+        .output()?;
+    assert_eq!(
+        output.status.success(),
+        true,
+        "accessibility diagnostic regressions failed, stdout: {}, stderr: {}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    Ok(())
+}
+
 /// Native keyboard and pointer delivery must reach the same editor and
 /// command route as replay. Export provides a durable, observable result.
 #[rstest]
