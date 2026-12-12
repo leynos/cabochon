@@ -146,6 +146,20 @@ pub enum Node {
     Subscene(Subscene),
 }
 
+impl Node {
+    /// Visibility policy for this placement in its enclosing scene.
+    pub(crate) const fn layer(&self) -> LayerId {
+        match self {
+            Self::Group(group) => group.layer,
+            Self::Subscene(child) => child.layer,
+            Self::Shape(shape) => shape.layer,
+            Self::Image(image) => image.layer,
+            Self::Text(text) => text.layer,
+            Self::HitRegion(region) => region.layer,
+        }
+    }
+}
+
 /// Physical page extent.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct PageGeometry {
