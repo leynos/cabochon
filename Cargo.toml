@@ -129,6 +129,7 @@ invalid_codeblock_attributes        = "deny"
 unescaped_backticks                 = "deny"
 
 [dev-dependencies]
+googletest.workspace = true
 proc-macro2 = "1.0.107"
 syn = { version = "3.0.3", features = ["full","visit"] }
 public-api = { version = "0.53.1", default-features = false }
