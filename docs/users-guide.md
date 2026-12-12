@@ -286,3 +286,17 @@ preview supports a single 720 by 960 logical pixel page. Shorten content that
 exceeds the page height before exporting. Use the direct command for large
 drafts. A focused read returns the full source even when it does not fit the
 preview.
+
+### Measure continuity on a disposable project
+
+The optional `evaluate` command applies real requests, including edits, and
+returns counts only. For example, on an empty project this request checks that
+the tree is empty.
+
+```sh
+echo '[{"request":{"op":"tree"},"check":{"pointer":"","equals":[]}}]' | "$workspace" "$other" evaluate
+```
+
+Results depend on the selected directory. The example reports a missed task if
+the tree already contains notes. See
+[knowledge workflows](knowledge-workflows.md) for the four-task exercise.

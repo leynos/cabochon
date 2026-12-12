@@ -407,3 +407,26 @@ diagram exposed a single-line input limitation. Escaping only the inspector
 draft preserved both literal backslashes and newlines. Full-page output
 presents diagram edges as labelled adjacency lists. Manual desktop and
 individual assessment remain separate.
+
+## EP-M3c Measure the proving ground
+
+For 3.3 run four workflows on a disposable project. Move a linked note, revise
+a typed amount, repair a diagram and annotate a pixel. Count a task only after
+the independent reader observes its expected value. Include a disabled
+provider, a stale pin and a recovery read. Count application switches from
+consecutive operations. Use a local metrics recorder with a fixed allowlist.
+Return counts only. Check that private text, paths, names and identifiers do
+not appear in the report.
+
+Compare with the documented Obsidian routes for internal links, Bases, Mermaid
+and embedded image files. Separate documentation evidence from observed use.
+Limit any positive decision to demonstrated continuity and record the human
+evaluation gap. Run focused process tests, the common gates and the evaluation
+on the fixture before recording the outcome.
+
+The automated run matched all four endpoints with eight context changes. A
+pinned view remained stale during the injected failure sequence. Two provider
+failures and one refusal were observable. The restored pixel and placement
+identities matched. No established Obsidian vault or participant observation
+was available. ADR 0018 narrows the engineering scope. Human comparative
+evidence remains open.

@@ -313,3 +313,6 @@ mod editors;
 
 #[path = "notes/pages.rs"]
 mod pages;
+
+#[path = "notes/evaluation.rs"]
+mod evaluation;

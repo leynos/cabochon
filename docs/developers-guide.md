@@ -919,3 +919,11 @@ text for notes and diagrams and a serialized edit for frames and bitmaps. Run
 `make test-hosted` for private Weston and Xvfb checks. Cover both a disabled
 provider and an unknown provider. Compare a direct read after each desktop edit
 with the reported committed head.
+
+### Local evaluation
+
+The explicit evaluation command owns a scoped metrics recorder and filters its
+snapshot to six fixed counter names. Keep application names, object identities
+and content out of metric labels. The workflow test compares the complete JSON
+response against the expected non-zero counts. See
+[knowledge workflows](knowledge-workflows.md) for the collection method.
