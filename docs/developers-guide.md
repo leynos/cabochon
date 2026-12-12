@@ -369,17 +369,32 @@ baseline's only writer. When adding a workflow, keep CodeScene, `cs-coverage`,
 and the token out of it unless it is the publisher; the library names the
 clause a change breaks.
 
+## Workspace and proof tools
+
+The root package retains its greeting and Rust 1.85 minimum. Members under
+`crates/` inherit the workspace lint tables. Keep the geometry crate
+independent of the runtime. Share fixtures through integration tests only. The
+integration checks under `tests/` share the locked Cargo metadata reader in
+`tests/architecture/rules.rs`. They compare direct production and build edges
+by package name, verify lint inheritance and check feature declarations. Only
+policy tests may consume the reader. The lint probes compile isolated positive
+and negative controls with the same Clippy policy.
+
+Run `make install-kani` and `make install-verus` to provision the versions under
+`tools/` with the revision in `tools/rust-prover-tools/REF`. Run `make kani`
+for Lapidary harnesses and `make verus` for the standalone proof entry point.
+These checks run separately from development builds. Kani uses its own nightly
+and model checker. Both installers provision the pinned Z3 solver. The Kani
+recipe puts its directory first on the child process search path. Verus uses
+its release toolchain and an explicit solver path. Neither check establishes
+host linker or rendering behaviour.
+
 ## Lint baseline
 
-`Cargo.toml`'s `[lints.clippy]`, `[lints.rust]`, and `[lints.rustdoc]` tables
-apply the selected Concordat Rust baseline at revision
-`902d034d9da8e7ca33a0d4032770519dd1609de2`, with the measured local extension
-`missing_docs_in_private_items = "deny"`. Cabochon is a single crate rather
-than a workspace, so the tables sit directly under `[lints]` in the root
-manifest rather than under `[workspace.lints]` with per-member
-`workspace = true` inheritance. `Cargo.toml` is authoritative for the exact
-entries and levels; this section explains intent rather than duplicating the
-list.
+The root manifest's `[workspace.lints]` tables apply the Concordat Rust
+baseline at revision `902d034d9da8e7ca33a0d4032770519dd1609de2` with
+`missing_docs_in_private_items = "deny"`. Each package inherits them through
+`[lints]` with `workspace = true`.
 
 - Fix violations at source. Reserve a reasoned `#[expect]` for a proven
   macro-expansion artefact or genuine floating-point arithmetic; never use
