@@ -529,3 +529,12 @@ and Chumsky on static declarations of up to 4096 bytes, `hex` for the shared
 identity tokens and Serde JSON to reopen placement records. Authoring
 dependencies stay in the runtime's development dependencies. The behavioural
 case rebinds a Rust object twice, preserving its document placement.
+
+## Exercising text geometry
+
+Use `MonospaceTextLayout` from the substrate test kit in integration tests.
+Each extended grapheme advances one em. Runs above 65,536 cells fail before
+allocating another glyph. The adapter uses `unicode-segmentation` and reverses
+whole cells in right-to-left runs. Its synthetic face has no renderable font
+outlines. Run `cargo test -p cabochon-substrate-testkit --test text` for the
+geometry and failure cases.

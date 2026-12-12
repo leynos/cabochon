@@ -207,6 +207,7 @@ dependencies = [
  "rstest-bdd",
  "rstest-bdd-macros",
  "sha2",
+ "unicode-segmentation",
 ]
 
 [[package]]
