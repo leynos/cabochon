@@ -229,6 +229,12 @@ accessibility extraction, printing, or export. Converting a presentation never
 creates a new semantic object unless the user explicitly duplicates or derives
 one.
 
+[ADR 0014](adrs/adr-0014-separate-object-identity-from-presentation.md) defines
+lifetime, revision ancestry, collision and restoration policy, copying and
+derivation. Each placement records a source and presentation definition
+independently. Changing one placement revises its container. Undo publishes a
+fresh revision so an obsolete edit cannot become valid again.
+
 The core conceptual contracts are:
 
 ```rust,no_run
@@ -594,7 +600,7 @@ libraries only emit events and metrics.
 | ------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Product scope                              | Decided: prove the hosted runtime before a full desktop                | [ADR 0001](adrs/adr-0001-adopt-a-runtime-first-product-scope.md).                                                  |
 | Runtime versus full-desktop boundary       | Decided: one runtime contract supports hosted and shell modes          | [ADR 0002](adrs/adr-0002-keep-the-hosted-runtime-independent-of-the-shell.md).                                     |
-| Object identity versus presentation        | Decided: identity is stable across presentations and applications      | Record as an ADR with persistence consequences.                                                                    |
+| Object identity versus presentation        | Decided: identity is stable across presentations and applications      | [ADR 0014](adrs/adr-0014-separate-object-identity-from-presentation.md).                                           |
 | Tool discovery versus capability grant     | Decided: discovery never grants authority                              | [ADR 0003](adrs/adr-0003-separate-discovery-authority-and-mutation.md).                                            |
 | Initial document types                     | Decided: notes, dataframes, Mermaid diagrams, and bitmap images        | Enforce through roadmap scope.                                                                                     |
 | Developer authoring paths                  | Boundary decided; accessible path open                                 | [ADR 0004](adrs/adr-0004-require-interoperable-authoring-paths.md); use spikes to choose the accessible path.      |
