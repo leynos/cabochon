@@ -27,7 +27,9 @@ impl Workstation for RasterWorkstation {
         scene: &ResolvedScene,
         request: &RasterRequest,
     ) -> Result<Vec<u8>, RenderError> {
-        vello::render(scene, *request, WorkstationKind::Raster)?.encode()
+        crate::observe::observe(WorkstationKind::Raster, || {
+            vello::render(scene, *request, WorkstationKind::Raster)?.encode()
+        })
     }
 }
 
@@ -39,11 +41,13 @@ impl Workstation for ThumbnailWorkstation {
     type Request = u16;
     type Output = Vec<u8>;
     fn render(&self, scene: &ResolvedScene, edge: &u16) -> Result<Vec<u8>, RenderError> {
-        let request = thumbnail(scene, *edge).ok_or(RenderError::ResourceLimit {
-            workstation: WorkstationKind::Thumbnail,
-            node: None,
-        })?;
-        vello::render(scene, request, WorkstationKind::Thumbnail)?.encode()
+        crate::observe::observe(WorkstationKind::Thumbnail, || {
+            let request = thumbnail(scene, *edge).ok_or(RenderError::ResourceLimit {
+                workstation: WorkstationKind::Thumbnail,
+                node: None,
+            })?;
+            vello::render(scene, request, WorkstationKind::Thumbnail)?.encode()
+        })
     }
 }
 

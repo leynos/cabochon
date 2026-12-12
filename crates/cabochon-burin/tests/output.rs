@@ -351,6 +351,8 @@ fn reject_unrepresentable_clip(
     .map_err(|e| e.to_string())?;
     Ok(())
 }
+#[path = "output/failure.rs"]
+mod failure;
 #[path = "output/interactive.rs"]
 mod interactive;
 #[path = "output/semantic.rs"]

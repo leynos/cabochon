@@ -20,7 +20,9 @@ impl Workstation for AccessibilityWorkstation {
     type Output = Vec<u8>;
     type Request = ();
     fn render(&self, scene: &ResolvedScene, (): &()) -> Result<Vec<u8>, RenderError> {
-        wire::accessible(scene.accessibility_nodes())
+        crate::observe::observe(WorkstationKind::Accessibility, || {
+            wire::accessible(scene.accessibility_nodes())
+        })
     }
 }
 
@@ -62,20 +64,25 @@ impl Workstation for HitMapWorkstation {
         scene: &ResolvedScene,
         request: &RasterRequest,
     ) -> Result<HitMap, RenderError> {
-        check_work(scene, request)?;
-        let mut identifiers =
-            Vec::with_capacity(usize::from(request.width) * usize::from(request.height));
-        for y in 0..request.height {
-            for x in 0..request.width {
-                let point = DevicePoint::from_pixels(i64::from(x), i64::from(y));
-                identifiers.push(pick(scene, request.mapping, point)?);
-            }
-        }
-        Ok(HitMap {
-            geometry: wire::regions(scene.hits())?,
-            identifiers,
-        })
+        crate::observe::observe(WorkstationKind::HitMap, || hit_map(scene, request))
     }
+}
+
+/// Sample each device pixel only after bounding the total intersection work.
+fn hit_map(scene: &ResolvedScene, request: &RasterRequest) -> Result<HitMap, RenderError> {
+    check_work(scene, request)?;
+    let mut identifiers =
+        Vec::with_capacity(usize::from(request.width) * usize::from(request.height));
+    for y in 0..request.height {
+        for x in 0..request.width {
+            let point = DevicePoint::from_pixels(i64::from(x), i64::from(y));
+            identifiers.push(pick(scene, request.mapping, point)?);
+        }
+    }
+    Ok(HitMap {
+        geometry: wire::regions(scene.hits())?,
+        identifiers,
+    })
 }
 
 /// Reverse painting order gives the same precedence as pointer dispatch.
@@ -117,26 +124,28 @@ impl Workstation for ClipboardWorkstation {
         scene: &ResolvedScene,
         scale: &Scale120,
     ) -> Result<ClipboardPayload, RenderError> {
-        let mapping = DeviceMapping {
-            origin: scene.media().min(),
-            scale: *scale,
-        };
-        let area = mapping.snap_out(scene.media());
-        let dimension = |n| {
-            u16::try_from(n).map_err(|_| RenderError::ResourceLimit {
-                workstation: WorkstationKind::Clipboard,
-                node: None,
+        crate::observe::observe(WorkstationKind::Clipboard, || {
+            let mapping = DeviceMapping {
+                origin: scene.media().min(),
+                scale: *scale,
+            };
+            let area = mapping.snap_out(scene.media());
+            let dimension = |n| {
+                u16::try_from(n).map_err(|_| RenderError::ResourceLimit {
+                    workstation: WorkstationKind::Clipboard,
+                    node: None,
+                })
+            };
+            let view = RasterRequest {
+                mapping,
+                width: dimension(area.right)?,
+                height: dimension(area.bottom)?,
+            };
+            let png = vello::render(scene, view, WorkstationKind::Clipboard)?.encode()?;
+            Ok(ClipboardPayload {
+                geometry: wire::geometry(scene.media())?,
+                png,
             })
-        };
-        let view = RasterRequest {
-            mapping,
-            width: dimension(area.right)?,
-            height: dimension(area.bottom)?,
-        };
-        let png = vello::render(scene, view, WorkstationKind::Clipboard)?.encode()?;
-        Ok(ClipboardPayload {
-            geometry: wire::geometry(scene.media())?,
-            png,
         })
     }
 }
