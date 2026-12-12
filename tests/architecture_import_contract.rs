@@ -2,6 +2,8 @@
 
 #[path = "architecture/applications.rs"]
 mod applications;
+#[path = "architecture/import_policy.rs"]
+mod import_policy;
 #[path = "architecture/rules.rs"]
 mod rules;
 
@@ -21,50 +23,6 @@ use syn::{
 type Aliases = BTreeMap<String, String>;
 /// Keep parse and gathering errors separate from actionable findings.
 type Error = Box<dyn std::error::Error>;
-
-/// The Lapidary model is free of serialization and proof-specific types.
-fn permitted(package: &str, module: &str, external: &str) -> bool {
-    if package == "cabochon-clerestory-hosted" {
-        return applications::desktop(module, external);
-    }
-    if package == "cabochon-hello-window" {
-        return applications::sample_dependency(module, external);
-    }
-    if package == "cabochon-clerestory" {
-        return session_dependency(module, external);
-    }
-    if package == "cabochon-escutcheon" {
-        return resource_dependency(module, external);
-    }
-    if package == "cabochon-fonts" {
-        return false;
-    }
-    if package == "cabochon-burin" {
-        return match external {
-            "cabochon-lapidary" | "thiserror" => true,
-            "parley" | "fontique" | "skrifa" | "unicode-segmentation" => {
-                module.starts_with("text/")
-            }
-            "serde" | "serde_json" | "bytebudget" => module == "wire",
-            "metrics" | "monotony" | "tracing" => module == "observe",
-            "png" => module == "image",
-            "krilla" => module == "backend/krilla" || module.starts_with("backend/krilla/"),
-            "vello_cpu" | "fearless_simd" => {
-                module == "backend/vello" || module.starts_with("backend/vello/")
-            }
-            _ => false,
-        };
-    }
-    if package != "cabochon-lapidary" {
-        return true;
-    }
-    match external {
-        "serde" | "serde_json" | "base64" => module == "document",
-        "vstd" | "verus_builtin_macros" => module == "kernel",
-        "thiserror" => true,
-        _ => false,
-    }
-}
 
 /// File-scoped observations. Test modules are excluded before descent.
 struct Inspector<'a> {
@@ -96,7 +54,12 @@ impl Inspector<'_> {
         let Some(real) = self.aliases.get(name.trim_start_matches("r#")) else {
             return;
         };
-        if !permitted(self.package, self.module, real) {
+        let context = import_policy::ImportContext {
+            package: self.package,
+            module: self.module,
+            external: real,
+        };
+        if !import_policy::permitted(&context) {
             self.issues
                 .insert(format!("move {real} behind its permitted adapter"));
         }
@@ -115,6 +78,34 @@ impl Inspector<'_> {
                 }
             }
         }
+    }
+
+    /// Record forbidden floating-point lint expectations outside adapters.
+    fn inspect_float_expectation(&mut self, attr: &Attribute) {
+        if !attr.path().is_ident("expect") || self.is_float_boundary() {
+            return;
+        }
+        let syn::Meta::List(meta) = &attr.meta else {
+            return;
+        };
+        for token in meta.tokens.clone() {
+            if let proc_macro2::TokenTree::Ident(name) = token
+                && forbidden_float(&name.to_string())
+            {
+                self.issues
+                    .insert(format!("move {name} to an explicit float boundary"));
+            }
+        }
+    }
+
+    /// Identify modules that own conversions to and from floating point.
+    fn is_float_boundary(&self) -> bool {
+        matches!(
+            (self.package, self.module),
+            ("cabochon-burin", "float_boundary")
+                | ("cabochon-escutcheon", "icon/float_boundary")
+                | ("cabochon-clerestory-hosted", "event_loop/float_boundary")
+        )
     }
 }
 
@@ -161,33 +152,21 @@ impl<'ast> Visit<'ast> for Inspector<'_> {
     }
 
     fn visit_attribute(&mut self, attr: &'ast Attribute) {
-        if attr.path().is_ident("cfg") && attr.parse_args::<syn::Ident>().is_ok_and(|v| v == "test")
-        {
+        if is_test_configuration(attr) {
             self.testing = true;
         }
-        if self.testing || !attr.path().is_ident("expect") {
-            return;
-        }
-        if matches!(
-            (self.package, self.module),
-            ("cabochon-burin", "float_boundary")
-                | ("cabochon-escutcheon", "icon/float_boundary")
-                | ("cabochon-clerestory-hosted", "event_loop/float_boundary")
-        ) {
-            return;
-        }
-        let syn::Meta::List(meta) = &attr.meta else {
-            return;
-        };
-        for token in meta.tokens.clone() {
-            if let proc_macro2::TokenTree::Ident(name) = token
-                && forbidden_float(&name.to_string())
-            {
-                self.issues
-                    .insert(format!("move {name} to an explicit float boundary"));
-            }
+        if !self.testing {
+            self.inspect_float_expectation(attr);
         }
     }
+}
+
+/// Identify an attribute that excludes its item from production checks.
+fn is_test_configuration(attr: &Attribute) -> bool {
+    attr.path().is_ident("cfg")
+        && attr
+            .parse_args::<syn::Ident>()
+            .is_ok_and(|value| value == "test")
 }
 
 /// The scene model never owns floating-point conversions.
@@ -357,20 +336,6 @@ fn reject_resource_leaks(#[case] name: &str, #[case] module: &str, #[case] sourc
     assert!(!issues.is_empty(), "accepted {source} in {module}");
 }
 
-/// Constrain resource syntax, localization and I/O to their adapters.
-fn resource_dependency(module: &str, external: &str) -> bool {
-    let root = module.split('/').next().unwrap_or_default();
-    match external {
-        "cabochon-lapidary" | "thiserror" => true,
-        "cap-std" | "camino" => root == "source" || module == "bin/escutcheon-check",
-        "kdl" => root == "parse",
-        "usvg" => root == "icon",
-        "fluent-bundle" | "fluent-pseudo" | "unic-langid" => root == "l10n",
-        "metrics" | "tracing" => root == "observe",
-        _ => false,
-    }
-}
-
 #[rstest]
 #[case("use crate::shell::headless::HeadlessShell;")]
 #[case("use crate::shell::{headless as host, HostShell};")]
@@ -379,14 +344,4 @@ fn isolate_headless(#[case] source: &str) {
     let issues =
         evaluate("cabochon-clerestory", "session", &Aliases::new(), source).expect("valid probe");
     assert!(!issues.is_empty(), "accepted adapter dependency {source}");
-}
-
-/// Limit grapheme segmentation to the single-line editor.
-fn session_dependency(module: &str, external: &str) -> bool {
-    match external {
-        "unicode-segmentation" => module == "text_input",
-        "cabochon-lapidary" | "cabochon-escutcheon" | "thiserror" => true,
-        "metrics" | "tracing" => module == "observe",
-        _ => false,
-    }
 }
