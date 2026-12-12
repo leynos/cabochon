@@ -86,7 +86,7 @@ jobs:
       - name: Install Whitaker
         uses: leynos/shared-actions/.github/actions/install-whitaker@0eabb6bc07148981de5da395e30cd78d83f5c7c2 # shared-actions 0eabb6bc (whitaker-installer 0.2.12)
         with:
-          cranelift: true
+          cranelift: false
       - name: Audit dependencies
         run: make audit
       - name: Install the YAML lint tools
