@@ -473,3 +473,14 @@ namespaces. Call `Scene::validate` after editing and before exchange or
 resolution. A shared child can reuse its parent's identifiers. All placements
 contribute to the
 [expansion limits](cabochon-design.md#83-lapidary-virtual-device-interface).
+
+## Mapping a scene
+
+Use `DeviceMapping::scene_to_device` for exact display positions and
+`device_to_scene` for input. Use `snap_out` to obtain half-open device
+coverage. Apply `PixelRect::dilated_by_one` once when antialiasing requires a
+margin. Submit points to the renderer through `to_backend_units` on a display or
+`PageMapping::to_page_units` for page output. Propagate `GeometryOutOfRange`
+if conversion fails. The
+[design](cabochon-design.md#83-lapidary-virtual-device-interface) defines the
+rounding and precision limits.
