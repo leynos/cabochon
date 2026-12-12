@@ -157,6 +157,9 @@ from the reviewed step-level plan, `T` decision made for the task-level plans.
 
 ## Progress
 
+- [x] (2026-12-12) Provision a local headless Weston compositor and check
+  startup and shutdown. Start EP-M1 on validated draft predecessors.
+
 - [x] (2026-10-18) Step-level plan drafted, reviewed by four
   community-of-experts panels, and revised (commit `616a8fa`).
 - [x] (2026-10-22) Reviewer accepted decisions D1, D6, D7, D8, D10, D11, D12,
@@ -164,7 +167,7 @@ from the reviewed step-level plan, `T` decision made for the task-level plans.
 - [x] (2026-10-23) Decomposed into four task-level plans; this is the last.
 - [x] (2026-11-04) Reviewer approval of this plan.
 - [ ] The 1.0.3, 1.0.4, and 1.0.2 plans implemented and merged.
-- [ ] EP-M1: session, state machines, routing, and the headless shell.
+- [x] EP-M1: session, state machines, routing, and the headless shell.
 - [ ] EP-M2: layout, furniture, text input, inspector, and accessibility
   tree.
 - [ ] EP-M3: the hello-window application under the headless shell.
@@ -183,6 +186,11 @@ from the reviewed step-level plan, `T` decision made for the task-level plans.
   Impact: use `mockable` 3 and correct the guide in EP-M3.
 
 ## Decision log
+
+- (2026-12-12) The unattended delivery uses stacked drafts before merging.
+  Keep locale selection in the compiled bundle, avoiding a second, possibly
+  divergent locale chain in the session. Open declared windows explicitly to
+  support multiple instances and independent close vetoes.
 
 Inherited from the reviewed step-level plan (accepted ones say so):
 

@@ -21,7 +21,7 @@ const ABOVE_SUBSTRATE: [&str; 3] = [
 
 /// Normal and build dependencies of each workspace member. Every row must
 /// match an actual dependency, so an empty metadata read cannot pass.
-const RULES: [(&str, &[Row]); 9] = [
+const RULES: [(&str, &[Row]); 10] = [
     ("cabochon", &[]),
     (
         "cabochon-burin",
@@ -42,6 +42,16 @@ const RULES: [(&str, &[Row]); 9] = [
             ("tracing", &["observe"]),
             ("unicode-segmentation", &["text"]),
             ("vello_cpu", &["backend/vello"]),
+        ],
+    ),
+    (
+        "cabochon-clerestory",
+        &[
+            ("cabochon-escutcheon", &[]),
+            ("cabochon-lapidary", &[]),
+            ("metrics", &["observe"]),
+            ("thiserror", &[]),
+            ("tracing", &["observe"]),
         ],
     ),
     (

@@ -43,6 +43,16 @@ struct Inspector<'a> {
 }
 
 impl Inspector<'_> {
+    /// Check imports and qualified paths without restricting local bindings.
+    fn adapter(&mut self, ident: &syn::Ident) {
+        let is_policy =
+            self.package == "cabochon-clerestory" && !modules::owns("shell", self.module);
+        if is_policy && ident == "headless" {
+            self.issues
+                .insert("keep the reference shell outside application policy".to_owned());
+        }
+    }
+
     /// Translate a source identifier using the actual Cargo dependency name.
     fn first(&mut self, ident: &syn::Ident) {
         let name = ident.to_string();
@@ -119,12 +129,23 @@ impl<'ast> Visit<'ast> for Inspector<'_> {
         visit_generic_param: &'ast syn::GenericParam,
     }
 
+    fn visit_use_tree(&mut self, tree: &'ast UseTree) {
+        match tree {
+            UseTree::Path(path) => self.adapter(&path.ident),
+            UseTree::Name(name) => self.adapter(&name.ident),
+            UseTree::Rename(rename) => self.adapter(&rename.ident),
+            UseTree::Glob(_) | UseTree::Group(_) => {}
+        }
+        visit::visit_use_tree(self, tree);
+    }
+
     fn visit_item_use(&mut self, item: &'ast syn::ItemUse) {
         for attr in &item.attrs {
             self.visit_attribute(attr);
         }
         if !self.testing {
             self.roots(&item.tree);
+            self.visit_use_tree(&item.tree);
         }
     }
 
@@ -132,11 +153,13 @@ impl<'ast> Visit<'ast> for Inspector<'_> {
         // A bare expression may be a local variable, as in a PNG payload.
         // Import trees are handled separately, including single-segment uses.
         let qualified = path.leading_colon.is_some() || path.segments.len() > 1;
-        if !self.testing
-            && qualified
-            && let Some(first) = path.segments.first()
-        {
-            self.first(&first.ident);
+        if !self.testing && qualified {
+            for segment in &path.segments {
+                self.adapter(&segment.ident);
+            }
+            if let Some(first) = path.segments.first() {
+                self.first(&first.ident);
+            }
         }
         visit::visit_path(self, path);
     }
