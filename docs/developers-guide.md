@@ -514,3 +514,12 @@ the subject and transaction types distinct with separate `newt-hype` bases.
 Consume it before reusing the slot. Discovery and dispatch emit `tracing` spans
 without request arguments. The session service owns subscriber installation. Run
 `cargo test -p cabochon-runtime` for examples.
+
+## Checking transaction recovery
+
+Run `cargo test -p cabochon-runtime --test recovery` to explore the
+[ADR 0015](adrs/adr-0015-publish-one-transaction-decision.md) reference model
+with Stateright. The negative controls must still find mixed generations. The
+restart scenario exercises idempotent cleanup. Keep adapter fault injection
+separate from the model so both sides of the storage contract remain
+independently testable.

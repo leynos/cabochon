@@ -316,6 +316,13 @@ The runtime groups cross-object mutations into one transaction where every
 provider supports prepare and commit. Otherwise it rejects the operation before
 mutation. Partial success without a visible recovery state is forbidden.
 
+[ADR 0015](adrs/adr-0015-publish-one-transaction-decision.md) defines the
+publication point and recovery state machine. The runtime owns the decision and
+the complete read set. Providers stage immutable candidates. All readers
+resolve a single decision snapshot through the coordinator until every
+committed candidate has been materialized. The runtime recovery model exercises
+that contract independently of the storage adapter.
+
 ## 8. Cabochon component responsibilities
 
 ### Workspace ownership

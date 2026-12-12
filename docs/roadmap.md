@@ -96,11 +96,12 @@ Its outcome gates every tool-aware workflow. See `cabochon-design.md` §§5, 7.2
     [generated dispatch cases](../crates/cabochon-runtime/tests/broker/scopes.rs)
     check that invocation authority never exceeds the presented grant,
     including revocation and expiry of delegated grants.
-- [ ] 1.2.2. Specify the transaction state machine and recovery contract.
+- [x] 1.2.2. Specify the transaction state machine and recovery contract.
   - Requires 1.1.1.
   - Model prepare, commit, abort, provider crash, and runtime restart.
-  - Success: bounded exploration finds no execution that exposes a partially
-    committed object set.
+  - Complete: [ADR 0015](adrs/adr-0015-publish-one-transaction-decision.md)
+    defines recovery. The [two-provider model](../crates/cabochon-runtime/tests/recovery.rs)
+    finds no partially visible commit and detects two faulty adapters.
 - [ ] 1.2.3. Implement contract-test harnesses for object providers.
   - Requires 1.2.1 and 1.2.2.
   - Cover descriptor discovery, selector invocation, capability denial,

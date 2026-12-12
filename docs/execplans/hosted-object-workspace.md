@@ -41,7 +41,11 @@ with an independent scene oracle. Exercise recovery after each durable write.
 - [ ] Complete step 1.0 and establish the remaining workspace boundaries.
 - [x] Validate 1.2.1 selector discovery and invocation authority with linked
   declarations, monotonic expiry, delegation and pre-dispatch checks.
-- [ ] Validate recovery and compare authoring routes.
+- [x] Validate 1.2.2 with Stateright. All 256 states satisfy the publication
+  invariant. Both negative controls expose mixed generations. Check each phase
+  separately because an arbitrary journal mismatch can also show complete loss
+  or an aborted early write.
+- [ ] Exercise real provider recovery and compare authoring routes.
 - [ ] Reopen currency embeds through both authoring routes.
 - [ ] Exercise knowledge workflows and record the evaluation decision.
 - [ ] Validate formula discovery, refresh and recovery, then audit the stack.
@@ -70,6 +74,20 @@ The root still ships a greeting. The four approved plans reserve ADR numbers
   inactive and active transactions at the callback boundary. Use a manual
   monotonic clock, a linked registration and a captured decision sink in
   `cargo test -p cabochon-runtime`.
+
+- 2026-12-12. For 1.2.2, model one coordinator, one transaction, two
+  providers and two independent object heads. Each object has old and new
+  generations. A durable prepare survives provider loss. One atomic durable
+  decision selects both prepared versions. Materialization is independent per
+  provider. Explore all reachable states with Stateright, including repeated
+  crashes, restart, invalidated read sets and cleanup. Check both head values
+  against the decision independently. Require witnesses for commit, abort,
+  recovery and interrupted materialization. Deliberately publish one prepare
+  early and drop a durable prepare on crash in separate negative models. Both
+  must yield counterexamples. Run
+  `cargo test -p cabochon-runtime --test recovery` and all workspace gates. The
+  model cannot establish filesystem durability or progress without eventual
+  availability.
 
 ## Outcomes & retrospective
 
