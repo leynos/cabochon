@@ -56,6 +56,8 @@ Decision records live under `docs/adrs/` as `adr-nnnn-title-slug.md`, per the
   proposes exact physical units and a common rounding rule.
 - [ADR 0014: Separate object identity from presentation](adrs/adr-0014-separate-object-identity-from-presentation.md)
   defines source history, placement identity, graph copying and restoration.
+- [ADR 0015: Publish one transaction decision](adrs/adr-0015-publish-one-transaction-decision.md)
+  defines preparation, atomic visibility and restart recovery.
 
 ## Execution plans
 
