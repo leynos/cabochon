@@ -794,15 +794,15 @@ combines the accessible controls with Burin's semantic output.
 
 ### Exercise hosted sessions
 
-Install Weston with its headless backend and kiosk shell, D-Bus, AT-SPI, GNU
-Xvfb, xauth, xdotool, Python 3 with the AT-SPI GObject bindings, `timeout` and
-`cargo-nextest`. Run `make test-hosted` on Linux. This target uses the same
-nightly, LLVM, inherited flags, parallel frontend and pinned Linux linker as
-`make test`. Each Wayland test starts its own compositor and session bus. The
-native input test runs in an isolated Xvfb display. Allow five seconds for the
-socket and 45 seconds for the application, plus three seconds for forced
-termination. The launcher clears X11 and inherited Wayland connections before
-selecting the private display.
+Install Weston with its headless backend and kiosk shell, D-Bus, AT-SPI, Xvfb,
+xauth, xdotool, `libxkbcommon-x11`, Python 3 with the AT-SPI GObject bindings,
+GNU `timeout` and `cargo-nextest`. Run `make test-hosted` on Linux. This target
+uses the same nightly, LLVM, inherited flags, parallel frontend and pinned
+Linux linker as `make test`. Each Wayland test starts its own compositor and
+session bus. The native input test runs in an isolated Xvfb display. Allow five
+seconds for the socket and 45 seconds for the application, plus three seconds
+for forced termination. The launcher clears X11 and inherited Wayland
+connections before selecting the private display.
 
 Ordinary tests omit these cases. The coverage build sets `cfg(coverage)` and
 includes them with the existing coverage linker and instrumentation. Both

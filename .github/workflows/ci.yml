@@ -103,7 +103,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y weston at-spi2-core dbus-daemon \
-            python3-gi gir1.2-atspi-2.0 xvfb xdotool xauth
+            python3-gi gir1.2-atspi-2.0 xvfb xdotool xauth libxkbcommon-x11-0
       - name: Check coverage flag isolation
         run: |
           if [[ -v CARGO_ENCODED_RUSTFLAGS ]]; then
@@ -166,6 +166,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y weston at-spi2-core dbus-daemon \
-            python3-gi gir1.2-atspi-2.0 xvfb xdotool xauth
+            python3-gi gir1.2-atspi-2.0 xvfb xdotool xauth libxkbcommon-x11-0
       - name: Exercise native presentation and accessible actions
         run: make test-hosted
