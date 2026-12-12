@@ -960,3 +960,15 @@ commands are the application boundary. Presentation code reads immutable
 snapshots and cannot commit. The workspace may copy unknown envelopes only
 through store import and export. An unavailable view cannot authorize an edit
 or replace the underlying payload.
+
+### Focused editor contracts
+
+The workspace links typed provider adapters with `inventory`. Each adapter
+validates a detached source and returns its canonical body, a full view and a
+summary. A note resolves these views against the same snapshot as its own
+revision. Only the focused command may publish source edits. Optimistic
+revision checks apply before publication and undo follows a same-object
+ancestor. Frame rows and columns are append-only so earlier cell addresses
+remain stable. Paint retains straight alpha. The diagram adapter uses Logos and
+Chumsky to locate errors in the supported flowchart subset. It retains the
+complete draft even if projection fails.

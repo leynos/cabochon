@@ -246,18 +246,18 @@ This step answers whether separate applications can edit one document's rich
 objects through shared contracts rather than private file formats. See
 `cabochon-design.md` §§6, 8.9, and 9.2.
 
-- [ ] 3.2.1. Implement a bounded dataframe provider and focused editor.
+- [x] 3.2.1. Implement a bounded dataframe provider and focused editor.
   - Requires 3.1.2.
   - Cover typed scalar cells, rows, columns, selections, and document embeds.
   - Success: the same dataframe opens in the note and focused editor without
     conversion.
-- [ ] 3.2.2. Implement a Mermaid source provider and focused logical-diagram
+- [x] 3.2.2. Implement a Mermaid source provider and focused logical-diagram
   editor.
   - Requires 3.1.2.
   - Preserve source text, render diagnostics, and semantic object identity.
   - Success: valid diagrams pass `make nixie`; invalid diagrams remain editable
     and produce source-located errors.
-- [ ] 3.2.3. Implement a bitmap provider and focused paint editor.
+- [x] 3.2.3. Implement a bitmap provider and focused paint editor.
   - Requires 3.1.2.
   - Bound initial operations to those needed to prove editable embedding.
   - Success: edits update every presentation of the same bitmap object.

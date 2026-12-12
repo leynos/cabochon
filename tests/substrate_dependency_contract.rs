@@ -235,6 +235,9 @@ fn desk_edges() -> BTreeSet<&'static str> {
 /// Workspace commands compose the coordinator and provider envelopes.
 fn workspace_edges() -> BTreeSet<&'static str> {
     BTreeSet::from([
+        "inventory",
+        "chumsky",
+        "logos",
         "cabochon-store",
         "cabochon-enfilade",
         "serde",

@@ -378,3 +378,25 @@ import. Five undos restored each prior placement sequence. Tests also imported
 forged note bodies and foreign history cursors. The note owns its location
 history and publishes directory updates atomically with its own edits so undo
 cannot revert unrelated catalogue changes.
+
+## EP-M3b Open focused editors
+
+For 3.2, add inventory-discovered providers to the workspace. A focused editor
+receives a source identity and expected revision. It owns typed changes and
+records an undo cursor. An embedded view invokes the same projection after
+restart. Bound rows, columns, text, flowchart grammar and raster dimensions
+before generating a scene. Keep invalid diagram source and a line and column
+diagnostic in the focused editor. Use a small documented Mermaid flowchart
+subset with a Nixie-validated reference.
+
+Render a selected note as a physical page with a heading, body, live placements
+and labelled failures. Open the same page and focused editors in Clerestory,
+using resource-defined commands. Exercise independent processes for host and
+focused editor. Compare pins, identities, undo, recovery and export after
+disabling components. Check the common gates, hosted suite and focused process
+tests before promoting the layer.
+
+The focused process matrix passed with three independently registered adapters,
+two live placements per source, summary and unavailable views, provider
+disablement, restart and undo. The Mermaid fixture supplies the reference
+syntax for Nixie. Desktop presentation remains the next layer.
