@@ -206,3 +206,12 @@ points should call its `run` function. The session owns the application and the
 hosted adapter owns the window. The adapter exposes `ReplayTrace` for comparing
 scripted headless sessions with hosted presentations. `scripts/test-hosted.sh`
 starts a private compositor for a single test process.
+
+### Project persistence
+
+`crates/cabochon-store` is the coordinator's local persistence adapter.
+Provider implementations supply opaque content and migration decisions.
+Application entry points open an explicit project directory. Services hold
+immutable snapshots or request a checked transition. Only this adapter
+serializes project envelopes or touches the database. Reuse Enfilade history
+for identity checks and keep access grants outside portable objects.

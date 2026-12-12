@@ -24,6 +24,9 @@ type Error = Box<dyn std::error::Error>;
 
 /// The Lapidary model is free of serialization and proof-specific types.
 fn permitted(package: &str, module: &str, external: &str) -> bool {
+    if package == "cabochon-store" {
+        return applications::store(module, external);
+    }
     if package == "cabochon-clerestory-hosted" {
         return applications::desktop(module, external);
     }

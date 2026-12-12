@@ -53,3 +53,26 @@ fn reject_desktop_leaks(#[case] name: &str, #[case] module: &str) {
     .expect("valid probe");
     assert!(!findings.is_empty(), "accepted {name} inside {module}");
 }
+
+/// Keep database handles and archive representations out of history policy.
+pub(super) fn store(module: &str, external: &str) -> bool {
+    match external {
+        "redb" | "cap-std" => module == "database",
+        "serde" | "serde_json" | "serde_path_to_error" | "base64" | "sha2" => module == "wire",
+        "uuid" => matches!(module, "model" | "wire"),
+        "bytebudget" => module == "model",
+        "memchr" => module == "lib",
+        _ => true,
+    }
+}
+
+#[rstest::rstest]
+#[case("redb", "wire")]
+#[case("serde_json", "model")]
+#[case("cap-std", "lib")]
+fn reject_store_leaks(#[case] name: &str, #[case] module: &str) {
+    let aliases = super::Aliases::from([("dep".into(), name.into())]);
+    let findings = super::evaluate("cabochon-store", module, &aliases, "use dep::Thing;")
+        .expect("valid probe");
+    assert!(!findings.is_empty(), "accepted {name} inside {module}");
+}

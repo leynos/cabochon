@@ -822,3 +822,27 @@ and invokes About, OK, File and Quit. A private bus configuration registers
 only AT-SPI for activation. The memory settings backend keeps this session
 independent of desktop preferences. On Xvfb a separate test types in the
 inspector, opens File with a pointer and exports the edited greeting.
+
+## Local project history
+
+Use `cabochon_store::Project` for an in-memory portable history and
+`LocalStore` for exclusive local publication in a selected directory. Read
+through one snapshot per operation. Retain the receipt before submitting a
+batch and query it after a lost response. Reopen after an uncertain write. The
+synchronous final authorization closure belongs to the trusted runtime. It must
+check current grants without provider calls or further database work.
+
+Transfer the committed log with `Project::export`. Its 16 MiB limit includes
+the header and encoded blobs. Each request permits 64 edits, 8 MiB of raw
+payloads and 1,024 read dependencies. A revision can link to 1,024 objects. The
+store accepts up to 16,384 revisions and separately retains up to 16,384
+aborted receipts. When the abort table fills, new preparations stop so every
+outstanding request can still be resolved. A transfer to an existing project
+must extend its exact committed history. Transfer carries neither active grants
+nor local abort decisions. Unknown fields stay in the original records.
+Providers remain responsible for preserving extensions inside edited values.
+
+Run `cargo test -p cabochon-store` on Linux with GNU `timeout` available. The
+interruption test launches the ignored writer in a private directory. The child
+exits during preparation or after publication. The parent checks both linked
+objects and the receipt twice across separate reopens.
