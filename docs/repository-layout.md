@@ -197,3 +197,12 @@ without importing it into window or input policy.
 resource bundle, script driver and publication of a conformance export. The
 sample composes the public substrate contracts without depending on Enfilade.
 Other applications reuse those contracts and keep independent resources.
+
+### Hosted presentation
+
+`crates/cabochon-clerestory-hosted` owns the native event loop, input and scale
+conversion, AccessKit publication and software surface. Only application entry
+points should call its `run` function. The session owns the application and the
+hosted adapter owns the window. The adapter exposes `ReplayTrace` for comparing
+scripted headless sessions with hosted presentations. `scripts/test-hosted.sh`
+starts a private compositor for a single test process.

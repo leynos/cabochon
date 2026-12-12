@@ -171,10 +171,18 @@ from the reviewed step-level plan, `T` decision made for the task-level plans.
 - [x] EP-M2: layout, furniture, text input, inspector, and accessibility
   tree.
 - [x] EP-M3: the hello-window application under the headless shell.
-- [ ] EP-M4: the hosted shell adapter and its CI job.
+- [x] EP-M4: the hosted shell adapter and its CI job.
 - [ ] EP-M5: documentation reconciliation and step closure.
 
 ## Surprises & discoveries
+
+- (2026-12-12) An AT-SPI read-back found that label text belongs in the
+  AccessKit value field. The private bus test now reads the greeting and
+  activates About, OK, File and Quit. A separate private Xvfb test delivers
+  pointer and keyboard input and checks the exported greeting.
+- The first private D-Bus setup activated the document portal, leaving a
+  FUSE mount racing cleanup. Limit activation to the accessibility service. The
+  manual GNOME and KDE checks and hosted CI results remain separate.
 
 - Observation: `accesskit_winit` 0.34.1 requires `winit` ^0.30.5. Evidence:
   crates.io dependency metadata, 2026-10-18. Impact: `winit` 0.30.13 is
@@ -186,6 +194,12 @@ from the reviewed step-level plan, `T` decision made for the task-level plans.
   Impact: use `mockable` 3 and correct the guide in EP-M3.
 
 ## Decision log
+
+- (2026-12-12) Run Weston per child process for isolated parallel replay.
+  Compare all desktop updates with the reference adapter under the same bundled
+  font policy. Keep the manual GNOME or KDE check outstanding. Use `zbus_xml`
+  5.2.1 to remove the old XML parser from the hosted dependency graph. The root
+  library still has its own Rust 1.85 check.
 
 - (2026-12-12) EP-M3 uses Logos and Chumsky for bounded input scripts.
   Stage exports with `cap-tempfile` in the destination parent. On Linux,

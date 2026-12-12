@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed.
+Accepted.
 
 ## Date
 
@@ -42,7 +42,7 @@ command chain in the session and deliver each accepted command once.
 ## Supporting evidence
 
 The [application plan](../execplans/1-0-1-clerestory-application-contract.md)
-defines focus, modal, routing and hosted checks for this proposal.
+defines focus, modal, routing and hosted checks for this decision.
 
 ## Consequences
 

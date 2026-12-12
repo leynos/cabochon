@@ -24,6 +24,9 @@ type Error = Box<dyn std::error::Error>;
 
 /// The Lapidary model is free of serialization and proof-specific types.
 fn permitted(package: &str, module: &str, external: &str) -> bool {
+    if package == "cabochon-clerestory-hosted" {
+        return applications::desktop(module, external);
+    }
     if package == "cabochon-hello-window" {
         return applications::sample_dependency(module, external);
     }
@@ -167,7 +170,9 @@ impl<'ast> Visit<'ast> for Inspector<'_> {
         }
         if matches!(
             (self.package, self.module),
-            ("cabochon-burin", "float_boundary") | ("cabochon-escutcheon", "icon/float_boundary")
+            ("cabochon-burin", "float_boundary")
+                | ("cabochon-escutcheon", "icon/float_boundary")
+                | ("cabochon-clerestory-hosted", "event_loop/float_boundary")
         ) {
             return;
         }
@@ -256,7 +261,10 @@ fn workspace_imports_match_module_ownership() -> Result<(), Error> {
             let relative = file.trim_start_matches("./").trim_end_matches(".rs");
             let module = if matches!(
                 package.name.as_str(),
-                "cabochon-burin" | "cabochon-escutcheon" | "cabochon-hello-window"
+                "cabochon-burin"
+                    | "cabochon-escutcheon"
+                    | "cabochon-hello-window"
+                    | "cabochon-clerestory-hosted"
             ) {
                 relative
             } else {

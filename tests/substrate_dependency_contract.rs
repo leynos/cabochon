@@ -14,6 +14,7 @@ fn check_edges(package: &str, actual: &BTreeSet<&str>) -> Result<(), String> {
     let expected = match package {
         "cabochon" | "cabochon-fonts" => BTreeSet::new(),
         "cabochon-hello-window" => sample_edges(),
+        "cabochon-clerestory-hosted" => host_edges(),
         "cabochon-clerestory" => BTreeSet::from([
             "unicode-segmentation",
             "cabochon-lapidary",
@@ -89,6 +90,7 @@ fn workspace_respects_substrate_boundaries() {
             "cabochon",
             "cabochon-burin",
             "cabochon-clerestory",
+            "cabochon-clerestory-hosted",
             "cabochon-hello-window",
             "cabochon-escutcheon",
             "cabochon-fonts",
@@ -132,6 +134,7 @@ fn sample_edges() -> BTreeSet<&'static str> {
         "chumsky",
         "cabochon-burin",
         "cabochon-clerestory",
+        "cabochon-clerestory-hosted",
         "cabochon-escutcheon",
         "cabochon-lapidary",
         "cabochon-fonts",
@@ -145,5 +148,20 @@ fn sample_edges() -> BTreeSet<&'static str> {
         "tracing",
         "tracing-subscriber",
         "rustix",
+    ])
+}
+
+/// Desktop bindings confined to the hosted adapter.
+fn host_edges() -> BTreeSet<&'static str> {
+    BTreeSet::from([
+        "cabochon-clerestory",
+        "cabochon-burin",
+        "cabochon-lapidary",
+        "thiserror",
+        "tracing",
+        "winit",
+        "softbuffer",
+        "accesskit",
+        "accesskit_winit",
     ])
 }
