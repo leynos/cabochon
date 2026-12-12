@@ -2,7 +2,8 @@
 //! The crate-level and module-level guards share it, so admitting a dependency
 //! requires a single deliberate edit.
 
-/// A permitted package and its owning top-level modules. An empty list lets
+/// A permitted package and its owning modules, as paths below `src` such as
+/// `backend/vello`. A module owns everything beneath it. An empty list lets
 /// every module name the package.
 type Row = (&'static str, &'static [&'static str]);
 
@@ -20,12 +21,14 @@ const ABOVE_SUBSTRATE: [&str; 3] = [
 
 /// Normal and build dependencies of each workspace member. Every row must
 /// match an actual dependency, so an empty metadata read cannot pass.
-const RULES: [(&str, &[Row]); 6] = [
+const RULES: [(&str, &[Row]); 8] = [
     ("cabochon", &[]),
+    ("cabochon-burin", &[]),
     (
         "cabochon-enfilade",
         &[("nutype", &[]), ("the-newtype", &[]), ("thiserror", &[])],
     ),
+    ("cabochon-fonts", &[]),
     (
         "cabochon-lapidary",
         &[

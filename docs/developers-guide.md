@@ -667,9 +667,10 @@ are outside this check. The package dependency test checks every
 non-development edge separately.
 
 Both tests read [one ownership table](../tests/architecture/ownership.rs). To
-admit a dependency, add one row with the package name and the top-level modules
-that may import it. An empty module list allows every module. Add a row for a
-new workspace member as well. Packages whose names contain `enfilade`,
+admit a dependency, add one row with the package name and the modules that may
+import it, as paths below `src` such as `backend/vello`. A listed module covers
+everything beneath it. An empty module list allows every module. Add a row for
+a new workspace member as well. Packages whose names contain `enfilade`,
 `runtime` or `portal` stay forbidden to substrate members even if a row lists
 them. A new member counts as substrate until `ABOVE_SUBSTRATE` in the same file
 names it, and its row must still list each such package.
@@ -751,3 +752,19 @@ and Chumsky on static declarations of up to 4096 bytes, `hex` for the shared
 identity tokens and Serde JSON to reopen placement records. Authoring
 dependencies stay in the runtime's development dependencies. The behavioural
 case rebinds a Rust object twice, preserving its document placement.
+
+## Burin text fixtures
+
+The data crate carries four regular faces from
+[Google Fonts](https://github.com/google/fonts/tree/main/ofl). Each directory
+contains its upstream Open Font Licence with trailing spaces trimmed. Run
+`sha256sum -c SHA256SUMS` inside `crates/cabochon-fonts` after checkout. The
+subsets cover examples only. They are unsuitable as desktop defaults.
+
+The inputs are the variable TrueType files in `notosans`, `notosansarabic`,
+`notosanshebrew` and `notosanssc`. FontTools 4.69.1 instantiated weight 400 and
+width 100 where available. Subsetting retained all layout features and name
+IDs. Latin covers U+0020–007E, U+00A0–00FF, U+0300–036F, U+2000–206F, U+20AC
+and U+FFFD. Arabic and Hebrew cover their respective Unicode blocks, space and
+U+200C–200F. Simplified Chinese includes space and `你好世界`. When updating
+fonts, review coverage and licences before renewing the hashes.

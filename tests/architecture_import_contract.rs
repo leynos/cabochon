@@ -1,5 +1,7 @@
 //! Inspect module imports and qualified paths, resolving Cargo package aliases.
 
+#[path = "architecture/modules.rs"]
+mod modules;
 #[path = "architecture/ownership.rs"]
 mod ownership;
 #[path = "architecture/rules.rs"]
@@ -29,7 +31,9 @@ fn is_permitted(package: &str, module: &str, external: &str) -> bool {
     ownership::upper_layer(package, external).is_none()
         && ownership::permitted(package).is_ok_and(|rows| {
             rows.iter().any(|(name, owners)| {
-                *name == external && (owners.is_empty() || owners.contains(&module))
+                *name == external
+                    && (owners.is_empty()
+                        || owners.iter().any(|owner| modules::owns(owner, module)))
             })
         })
 }
@@ -38,7 +42,7 @@ fn is_permitted(package: &str, module: &str, external: &str) -> bool {
 struct Inspector<'a> {
     /// Workspace member being checked.
     package: &'a str,
-    /// First module below the crate root.
+    /// Module path below the crate root, such as `backend/vello`.
     module: &'a str,
     /// Resolved dependency names.
     aliases: &'a Aliases,
@@ -228,12 +232,7 @@ fn workspace_imports_match_module_ownership() -> Result<(), Error> {
             })
             .collect();
         for (file, text) in sources(&source, Utf8Path::new("."))? {
-            let module = file
-                .trim_start_matches("./")
-                .split('/')
-                .next()
-                .unwrap_or_default()
-                .trim_end_matches(".rs");
+            let module = file.trim_start_matches("./").trim_end_matches(".rs");
             for issue in evaluate(package.name.as_str(), module, &aliases, &text)? {
                 failed.push(format!("{} {file}: {issue}", package.name));
             }
@@ -255,8 +254,10 @@ fn owning_modules_exist() -> Result<(), Error> {
             .iter()
             .flat_map(|(_, owners)| owners.iter());
         let missing: Vec<_> = owners
-            .map(|owner| format!("crates/{package}/src/{owner}/mod.rs"))
-            .filter(|module| !root.exists(module))
+            .map(|owner| format!("crates/{package}/src/{owner}"))
+            .filter(|module| {
+                !root.exists(format!("{module}/mod.rs")) && !root.exists(format!("{module}.rs"))
+            })
             .collect();
         if !missing.is_empty() {
             return Err(format!("update the ownership table: missing {missing:?}").into());
@@ -354,4 +355,29 @@ fn module_configuration_controls_import_checks(
         return Err(format!("unexpected diagnostics for {source}: {findings:?}").into());
     }
     Ok(())
+}
+
+#[rstest]
+#[case("cabochon-burin", "backend/krilla")]
+#[case("cabochon-fonts", "lib")]
+fn rendering_dependencies_have_one_home(#[case] package: &str, #[case] module: &str) {
+    let aliases = Aliases::from([("engine".to_owned(), "vello_cpu".to_owned())]);
+    let findings = evaluate(package, module, &aliases, "use engine::Pixmap;").expect("parse probe");
+    assert!(
+        !findings.is_empty(),
+        "unexpected Vello access in {package}/{module}"
+    );
+}
+
+#[rstest]
+#[case("document", true)]
+#[case("document/wire/tree", true)]
+#[case("documentation", false)]
+#[case("scene/document", false)]
+fn a_module_owns_only_what_lies_beneath_it(#[case] module: &str, #[case] owned: bool) {
+    assert_eq!(
+        modules::owns("document", module),
+        owned,
+        "wrong owner for {module}"
+    );
 }

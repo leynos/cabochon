@@ -30,7 +30,9 @@ compact and omits build output such as `target/`.
 │   ├── users-guide.md
 │   └── ...
 ├── crates/
+│   ├── cabochon-burin/
 │   ├── cabochon-enfilade/
+│   ├── cabochon-fonts/
 │   ├── cabochon-lapidary/
 │   ├── cabochon-provider-testkit/
 │   ├── cabochon-runtime/
@@ -65,6 +67,10 @@ compact and omits build output such as `target/`.
   names and checked in-memory history. Runtime coordinators may submit a
   complete publication batch. Storage adapters may read history for
   persistence. Host and rendering crates must not depend on this crate.
+- `crates/cabochon-burin/` adapts scenes to output devices. Rendering
+  dependencies stay behind workstation interfaces.
+- `crates/cabochon-fonts/` distributes deterministic text fixtures and their
+  licences. Callers register the bytes explicitly.
 - `crates/cabochon-lapidary/` owns device-independent geometry for presentation
   authors and output adapters, including the text layout port and resolved face
   data. The resolver owns clipping, hit geometry, paint order, accessibility

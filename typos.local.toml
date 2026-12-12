@@ -2,6 +2,8 @@ schema = 1
 
 [patterns]
 ignore = [
+  # Vello re-exports the upstream pixel types under this module name.
+  'color::[{]PremulRgba8, palette::css[}]',
   # The linker, its documented flags and the shared setup-rust input have fixed names.
   '`mold`',
   '\\?`mold\\?`',
