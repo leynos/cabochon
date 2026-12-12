@@ -14,6 +14,7 @@ fn allowed_type(local: &str, name: &str) -> bool {
         return true;
     }
     match local {
+        "cabochon_clerestory_hosted" => name == "cabochon_clerestory",
         "cabochon_clerestory" => matches!(name, "cabochon_lapidary" | "cabochon_escutcheon"),
         "cabochon_burin" | "cabochon_escutcheon" => name == "cabochon_lapidary",
         _ => false,
@@ -61,6 +62,7 @@ fn build(manifest: &camino::Utf8Path) -> Result<public_api::PublicApi, Error> {
 #[case("cabochon-burin")]
 #[case("cabochon-escutcheon")]
 #[case("cabochon-clerestory")]
+#[case("cabochon-clerestory-hosted")]
 fn substrate_exposes_only_domain_and_standard_types(#[case] package: &str) -> Result<(), Error> {
     let manifest = camino::Utf8Path::new(env!("CARGO_MANIFEST_DIR"))
         .join(format!("crates/{package}/Cargo.toml"));

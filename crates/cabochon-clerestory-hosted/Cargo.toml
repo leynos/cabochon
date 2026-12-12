@@ -1,0 +1,27 @@
+[package]
+name = "cabochon-clerestory-hosted"
+version = "0.1.0"
+publish = false
+rust-version = "1.95"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cabochon-burin = { path = "../cabochon-burin", version = "0.1.0" }
+cabochon-clerestory = { path = "../cabochon-clerestory", version = "0.1.0" }
+cabochon-lapidary = { path = "../cabochon-lapidary", version = "0.1.0" }
+accesskit = "0.25.2"
+accesskit_winit = "0.34.3"
+softbuffer = "0.4.8"
+winit = "0.30.13"
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true
+pretty_assertions.workspace = true
+accesskit_consumer = "0.39.3"

@@ -53,8 +53,16 @@ fn run() -> Result<(), Error> {
     };
     let layout = fonts::layout(options.fonts.unwrap_or(default))?;
     let application = app::Hello::new(&bundle, layout.clone(), destination)?;
-    let session = Session::new(application, bundle, layout.clone())?;
-    headless(session, options.command, &layout)
+    let mut session = Session::new(application, bundle, layout.clone())?;
+    match options.command {
+        Operation::Run {
+            shell: Shell::Hosted,
+            script,
+            exit_after_first_frame,
+            ..
+        } => hosted(&mut session, script.as_deref(), exit_after_first_frame),
+        operation => headless(session, operation, &layout),
+    }
 }
 
 /// Use the same initial scene for scripted interaction and unattended export.
@@ -78,7 +86,6 @@ fn headless(
         }
         Operation::Run {
             script,
-            shell: Shell::Headless,
             exit_after_first_frame,
             ..
         } => script::play(
@@ -88,4 +95,33 @@ fn headless(
             exit_after_first_frame,
         ),
     }
+}
+
+/// Report observations only after native delivery has completed.
+fn hosted(
+    session: &mut Session<app::Hello>,
+    file: Option<&camino::Utf8Path>,
+    first: bool,
+) -> Result<(), Error> {
+    use cabochon_clerestory_hosted::{Mode, run as desktop};
+    let mode = match file {
+        Some(path) => Mode::Replay(script::load(path)?),
+        None if first => Mode::FirstFrame,
+        None => Mode::Interactive,
+    };
+    let report = desktop(session, "hello", mode)?;
+    let mut output = io::stdout().lock();
+    if file.is_some() {
+        writeln!(output, "trees={:?}", report.semantics)?;
+    }
+    script::commands(&mut output, &report.commands)?;
+    if session.application().failed {
+        return Err("application command failed".into());
+    }
+    writeln!(
+        output,
+        "hello-window: shell=hosted windows=1 frames={} accessibility_nodes={} exit=0",
+        report.frames, report.accessibility_nodes
+    )?;
+    Ok(())
 }

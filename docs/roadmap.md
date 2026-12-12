@@ -23,17 +23,19 @@ Enfilade-specific behaviour enters the picture. It makes the Clerestory,
 Escutcheon, Lapidary, and Burin boundaries production contracts in hosted mode,
 per ADR 0007. See `cabochon-design.md` §§3 and 8.1-8.4.
 
-- [ ] 1.0.1. Define the minimum Clerestory application contract.
+- [x] 1.0.1. Define the minimum Clerestory application contract.
   - Cover windows, menus, commands, standard dialogs, focus, keyboard
     traversal, inspector panels, accessibility roles, and host-shell
     adaptation.
-  - Success: a hello-window application can run under the hosted shell
-    adapter without Enfilade.
-- [ ] 1.0.2. Define the minimum Escutcheon resource format.
+  - Complete: the
+    [hosted sample](../crates/cabochon-hello-window/tests/hosted.rs)
+    runs without Enfilade and exercises native input and accessible actions.
+- [x] 1.0.2. Define the minimum Escutcheon resource format.
   - Cover menus, strings, icons, command metadata, shortcuts, dialog layout,
     and localization hooks.
-  - Success: the hello-window application loads its UI from resources rather
-    than hard-coded widget construction.
+  - Complete: the sample compiles its
+    [application resources](../crates/cabochon-hello-window/resources/hello.escutcheon.kdl)
+    and accepts external resource changes without recompilation.
 - [ ] 1.0.3. Define the minimum Lapidary scene contract.
   - Cover rectangles, paths, text runs, images, clipping, transforms, hit
     regions, invalidation, physical units, and output intent.
@@ -71,12 +73,13 @@ hosted runtime from becoming disposable scaffolding. See `cabochon-design.md`
   - Complete:
     [ADR 0002](adrs/adr-0002-keep-the-hosted-runtime-independent-of-the-shell.md)
     keeps domain contracts independent of GNOME, KDE Plasma, and compositors.
-- [ ] 1.1.3. Establish the workspace crate structure around those boundaries.
+- [x] 1.1.3. Establish the workspace crate structure around those boundaries.
   - Requires 1.1.1 and 1.1.2.
   - Document every new abstraction's ownership and reuse policy in
     `cabochon-design.md` and `repository-layout.md` before implementation.
-  - Success: `make check-fmt`, `make lint`, and `make test` exercise the same
-    workspace structure used by later slices.
+  - Complete: workspace gates cover the hosted and headless boundaries.
+    The [dependency contract](../tests/substrate_dependency_contract.rs)
+    checks every member against its permitted dependencies.
 
 ### 1.2. Decide discovery, authority, and mutation contracts
 

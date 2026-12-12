@@ -54,6 +54,8 @@ ignore = [
   'mold_removed',
   'expected\.mold',
   # These are external workflow keys and action slugs, not local prose.
+  # Ubuntu package for AT-SPI introspection.
+  'gir1\.2-atspi-2\.0',
   'CARGO_TERM_COLOR',
   'upload-artifact',
   # Keep the cited protocol title byte-for-byte with its source.

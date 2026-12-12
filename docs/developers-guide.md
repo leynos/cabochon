@@ -791,3 +791,34 @@ The export adapter stages the bundle with `cap-tempfile`. Only
 `export::publish` may use the Linux `rustix` rename exchange for forced
 replacement. Only `export::wire` serializes the application manifest and
 combines the accessible controls with Burin's semantic output.
+
+### Exercise hosted sessions
+
+Install Weston with its headless backend and kiosk shell, D-Bus, AT-SPI, GNU
+Xvfb, xauth, xdotool, Python 3 with the AT-SPI GObject bindings, `timeout` and
+`cargo-nextest`. Run `make test-hosted` on Linux. This target uses the same
+nightly, LLVM, inherited flags, parallel frontend and pinned Linux linker as
+`make test`. Each Wayland test starts its own compositor and session bus. The
+native input test runs in an isolated Xvfb display. Allow five seconds for the
+socket and 45 seconds for the application, plus three seconds for forced
+termination. The launcher clears X11 and inherited Wayland connections before
+selecting the private display.
+
+Ordinary tests omit these cases. The coverage build sets `cfg(coverage)` and
+includes them with the existing coverage linker and instrumentation. Both
+coverage workflows provision the desktop packages. The separate hosted job also
+checks development builds. Replay fingerprints cover every AccessKit
+transaction in presentation order. Compare only runs of the same executable,
+locale, fonts and surface dimensions. These opaque numbers can change across
+builds and have no persistent meaning.
+
+During interactive operation, the adapter uses `winit` for events, AccessKit
+for accessibility and `softbuffer` for presentation. Keep platform types
+private to these adapters. Open the display once on the main thread. A delivery
+failure ends the event loop without resending a command.
+
+The AT-SPI test reads the label, entry and buttons back from the session bus
+and invokes About, OK, File and Quit. A private bus configuration registers
+only AT-SPI for activation. The memory settings backend keeps this session
+independent of desktop preferences. On Xvfb a separate test types in the
+inspector, opens File with a pointer and exports the edited greeting.

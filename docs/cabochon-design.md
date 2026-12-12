@@ -168,6 +168,7 @@ flowchart TB
 
     subgraph GEM["GEM-inspired application and graphics substrate"]
         Clerestory["cabochon-clerestory<br>AES: windows, menus, widgets, commands"]
+        Desktop["cabochon-clerestory-hosted<br>native input and presentation"]
         Escutcheon["cabochon-escutcheon<br>resources"]
         Lapidary["cabochon-lapidary<br>VDI: scenes, text, paths, surfaces"]
         Burin["cabochon-burin<br>rendering: Wayland, PDF, raster, print"]
@@ -191,6 +192,9 @@ flowchart TB
     Host --> Apps
     Mullion --> Apps
 
+    Apps --> Desktop
+    Desktop --> Clerestory
+    Desktop --> Burin
     Apps --> Clerestory
     Clerestory --> Escutcheon
     Clerestory --> Lapidary
@@ -198,8 +202,10 @@ flowchart TB
     Burin --> Outputs
 
     Apps --> Enfilade
-    Clerestory --> Enfilade
-    Lapidary --> Enfilade
+    Apps --> Bridge[Object presentation adapters]
+    Bridge --> Enfilade
+    Bridge --> Clerestory
+    Bridge --> Lapidary
 
     Enfilade --> Capabilities
     Enfilade --> Transactions
@@ -366,6 +372,14 @@ tool discovery does not define the UI model.
 In hosted mode, Clerestory maps Cabochon application surfaces onto the host
 desktop. In a future full desktop, it maps them onto Mullion. The application
 contract must remain the same across both modes.
+
+The hosted entry point binds one declared resource window to a native event
+loop. The application retains its session. The host owns the display,
+accessibility adapter and input method until close. Interactive rendering
+retains a Burin surface across updates. Each native buffer receives all
+committed pixels because a swapchain may supply a buffer of a different age.
+Clerestory and Lapidary remain independent of the object model. Applications
+compose their own adapters when binding an object to a control or scene.
 
 ### 8.2. Escutcheon resource system
 

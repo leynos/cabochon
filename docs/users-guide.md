@@ -82,6 +82,20 @@ A valid bundle produces a summary on standard output. An invalid bundle returns
 a non-zero exit code. Diagnostics name the relative resource and give one-based
 line and column numbers. Try `en-XA` or `ar-XB` to select a generated locale.
 
+## Open the hello window
+
+Run the sample from the repository root on a desktop.
+
+```sh
+cargo run -p cabochon-hello-window -- run
+```
+
+The default shell opens a native window. Use F10 to open the first menu, arrow
+keys to navigate, Enter to activate and Escape to dismiss. Tab moves between
+controls. Select the greeting field in the inspector to type a new greeting.
+Ctrl+Q quits. The application reports a display error when the desktop is
+unavailable. Use `--shell headless` for automated sessions.
+
 ## Run the hello window without a display
 
 Run a complete keyboard, menu and input-method script from the repository root.

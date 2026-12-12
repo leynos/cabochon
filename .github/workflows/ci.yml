@@ -99,6 +99,11 @@ jobs:
           echo "Coverage RUSTFLAGS: -C link-arg=-fuse-ld=lld"
           echo "Coverage CFLAGS: -fuse-ld=lld"
           echo "Coverage LDFLAGS: -fuse-ld=lld"
+      - name: Install the headless Wayland test environment
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y weston at-spi2-core dbus-daemon \
+            python3-gi gir1.2-atspi-2.0 xvfb xdotool xauth
       - name: Check coverage flag isolation
         run: |
           if [[ -v CARGO_ENCODED_RUSTFLAGS ]]; then
@@ -137,3 +142,30 @@ jobs:
           # the step restates the build standard's flags beside the deny.
           RUSTFLAGS: -D warnings -Zthreads=8 -Clink-arg=-fuse-ld=mold
         run: cargo test --doc --workspace --all-features
+
+  hosted:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@900f2210b1d28bbbd0bd22d17926b9e224e8f231
+        with:
+          persist-credentials: false
+      - name: Setup Rust
+        uses: leynos/shared-actions/.github/actions/setup-rust@b804b69fa7f978cf9091b9d9bd5481d8ce58c2ea
+        with:
+          expect-cache: any
+          install-mold: 'true'
+          install-clang-lld: 'true'
+      - name: Install test runner
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUSTFLAGS: ""
+        run: cargo binstall --no-confirm --disable-strategies compile cargo-nextest
+      - name: Install the headless Wayland test environment
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y weston at-spi2-core dbus-daemon \
+            python3-gi gir1.2-atspi-2.0 xvfb xdotool xauth
+      - name: Exercise native presentation and accessible actions
+        run: make test-hosted

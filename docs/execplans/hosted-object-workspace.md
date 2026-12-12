@@ -32,6 +32,10 @@ with an independent scene oracle. Exercise recovery after each durable write.
 
 ## Progress
 
+- [x] (2026-12-12) Exercise the resource-defined sample in a private
+  Weston session. Compare scripted menu, keyboard and composition events with
+  headless delivery in three locales.
+
 - [x] Inspect baseline, approved plans, interface guidelines and references.
 - [x] Record
       [the identity decision](../adrs/adr-0014-separate-object-identity-from-presentation.md)
