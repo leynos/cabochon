@@ -404,7 +404,9 @@ Run `make install-kani` and `make install-verus` to provision the versions under
 for Lapidary harnesses and `make verus` for the standalone proof entry point.
 These checks run separately from development builds. Kani uses its own nightly
 and model checker. Both installers provision the pinned Z3 solver. The Kani
-recipe puts its directory first on the child process search path. Verus uses
+recipe prepends `tools/kani` to the child process search path. Its `z3`
+launcher selects `smt.bv.solver=2` for signed bit-vector proofs and forwards
+all solver arguments to the pinned binary via `CABOCHON_KANI_Z3`. Verus uses
 its release toolchain and an explicit solver path. Neither check establishes
 host linker or rendering behaviour.
 
