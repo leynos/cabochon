@@ -185,6 +185,15 @@ decision made for the task-level plans.
 
 ## Surprises & discoveries
 
+The independent Hayro device recovered the handwritten page's clip, triangle
+and Helvetica baseline exactly. With Krilla 0.8.2 and Hayro Interpret 0.8.0,
+the fractional triangle vertex at 3.00390625 pt read as 3.0039062 pt. The
+largest glyph-origin error in the three-run probe was below 0.000001 pt. Keep
+the 127 EMU working bound for the wider corpus. The Latin ligature decoded as
+`ffi`. The two Hebrew glyphs decoded in visual order (Bet, Aleph). Validate
+logical content separately through marked text before interpreting a
+paint-order difference as lost content.
+
 On 12 December 2026 the first local Burin test build took 18.83 seconds with
 the workspace cache warm and Vello cold. A repeat of the two focused suites
 took 0.23 seconds with both caches warm. These are development measurements on

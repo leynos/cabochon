@@ -2,7 +2,7 @@
 name = "cabochon-substrate-testkit"
 version = "0.1.0"
 publish = false
-rust-version = "1.85"
+rust-version = "1.92"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
@@ -15,6 +15,10 @@ cabochon-lapidary = { path = "../cabochon-lapidary" }
 unicode-segmentation.workspace = true
 
 [dev-dependencies]
+hayro-interpret = "0.8.0"
+kurbo = "0.13.1"
+krilla = { version = "0.8.2", default-features = false, features = ["raster-images"] }
+cabochon-fonts = { path = "../cabochon-fonts", version = "0.1.0" }
 png.workspace = true
 sha2.workspace = true
 insta.workspace = true
