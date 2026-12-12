@@ -322,6 +322,14 @@ is 914,400 English Metric Units (EMU), so a 96 dpi reference pixel is exactly
 intermediate arithmetic. Reject inexact input before layout. See proposed
 [ADR 0009](adrs/adr-0009-use-integer-geometry-and-fixed-point-transforms.md).
 
+Lapidary's geometry module owns half-open rectangles and affine transforms.
+Scene authors, hit testing and output adapters use the same checked operations.
+Each output axis accumulates both 16.16 products before flooring once. The
+translation is an integer. Bounds cover the four inclusive lattice corners,
+including the off-diagonal pair needed for mixed-sign coefficients. A maximum
+that cannot be advanced to an exclusive edge is a geometry error. Output
+adapters cannot clamp it silently.
+
 Integration tests may use `cabochon-substrate-testkit` for shared scenes and
 oracles. Unit tests exercise their own crate directly to avoid cyclic test
 dependencies. Production and build dependencies must exclude the testkit.
