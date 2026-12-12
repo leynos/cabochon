@@ -12,11 +12,15 @@ const UPPER_LAYERS: [&str; 3] = ["enfilade", "runtime", "portal"];
 
 /// Members above the substrate, which may use upper-layer packages that their
 /// table rows permit. Every other member, including a new one, is refused.
-const ABOVE_SUBSTRATE: [&str; 2] = ["cabochon-enfilade", "cabochon-runtime"];
+const ABOVE_SUBSTRATE: [&str; 3] = [
+    "cabochon-enfilade",
+    "cabochon-provider-testkit",
+    "cabochon-runtime",
+];
 
 /// Normal and build dependencies of each workspace member. Every row must
 /// match an actual dependency, so an empty metadata read cannot pass.
-const RULES: [(&str, &[Row]); 5] = [
+const RULES: [(&str, &[Row]); 6] = [
     ("cabochon", &[]),
     (
         "cabochon-enfilade",
@@ -31,6 +35,10 @@ const RULES: [(&str, &[Row]); 5] = [
             ("thiserror", &[]),
             ("vstd", &["kernel"]),
         ],
+    ),
+    (
+        "cabochon-provider-testkit",
+        &[("cabochon-enfilade", &[]), ("thiserror", &[])],
     ),
     (
         "cabochon-runtime",

@@ -266,6 +266,14 @@ Read-only selectors may omit the field. This validation belongs to the runtime
 dispatch boundary even when a future binding uses separate query and mutation
 request types to make the requirement structural.
 
+Provider authors exercise this boundary through the
+[contract kit](../crates/cabochon-provider-testkit/src/lib.rs). A test driver
+maps public discovery, query, export and mutation operations to an independent
+fixture. Only identity and revision types come from Enfilade. The adapter
+controls interruption points and counts actual mutation handler entries. This
+keeps runtime internals out of provider tests and permits different descriptor
+and value representations for each binding.
+
 A presentation is a boundary object. Enfilade may resolve which presentation
 applies to an object and intent, but Clerestory, Lapidary, and Burin define how
 that presentation becomes an interactive view, geometric scene, exported
