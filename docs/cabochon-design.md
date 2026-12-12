@@ -457,6 +457,15 @@ CPU detection. The separate data-only `cabochon-fonts` crate supplies static,
 licensed subsets to callers for explicit registration. It performs no discovery
 or shaping.
 
+Burin's `text` adapter uses Parley and Fontique without system font access. An
+injected family list defines fallback order. The preferred family moves to the
+front when registered. Before shaping, the adapter checks whole extended
+graphemes with `unicode-segmentation` and Skrifa's character maps. Skrifa also
+supplies glyph bounds for invalidation. Both readers already participate in the
+workspace dependency graph. Only the text adapter may consume these font types.
+The private `float_boundary` module rounds to physical units and rejects
+non-finite or out-of-range coordinates.
+
 ### 8.5. Enfilade object graph
 
 Enfilade resolves object identifiers, revisions, selectors, semantic links, and

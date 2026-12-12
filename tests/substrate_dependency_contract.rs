@@ -12,7 +12,15 @@ use rstest::rstest;
 /// testkit as a build dependency in Lapidary is still a forbidden edge.
 fn check_edges(package: &str, actual: &BTreeSet<&str>) -> Result<(), String> {
     let expected = match package {
-        "cabochon" | "cabochon-fonts" | "cabochon-burin" => BTreeSet::new(),
+        "cabochon" | "cabochon-fonts" => BTreeSet::new(),
+        "cabochon-burin" => BTreeSet::from([
+            "cabochon-lapidary",
+            "fontique",
+            "parley",
+            "skrifa",
+            "thiserror",
+            "unicode-segmentation",
+        ]),
         "cabochon-substrate-testkit" => {
             BTreeSet::from(["cabochon-lapidary", "unicode-segmentation"])
         }

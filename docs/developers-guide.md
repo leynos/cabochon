@@ -612,3 +612,19 @@ IDs. Latin covers U+0020–007E, U+00A0–00FF, U+0300–036F, U+2000–206F, U+
 and U+FFFD. Arabic and Hebrew cover their respective Unicode blocks, space and
 U+200C–200F. Simplified Chinese includes space and `你好世界`. When updating
 fonts, review coverage and licences before renewing the hashes.
+
+### Shaping a text run
+
+Register the static faces in fallback order with `ParleyTextLayout::new`.
+Supply one regular, non-variable face per family. A session accepts 1–256 faces
+and maps each zero-based registration index to a Lapidary font key. Each
+request describes one line with a positive em size and language tag. System
+font discovery is disabled. A missing script returns `NoFontCovers`. The four
+bundled subsets deliberately omit emoji.
+
+Parley shapes at 1,024 units per em. The private `float_boundary` module
+accumulates advances in double precision and rounds physical positions to
+nearest with ties to even. It rejects non-finite and out-of-domain results.
+Glyph extents include one physical unit of rounding margin. Raster and vector
+playback must retain the selected font and the baseline-relative positions from
+the resolved scene.

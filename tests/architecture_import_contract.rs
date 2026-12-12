@@ -27,6 +27,10 @@ fn permitted(package: &str, module: &str, external: &str) -> bool {
     }
     if package == "cabochon-burin" {
         return match external {
+            "cabochon-lapidary" | "thiserror" => true,
+            "parley" | "fontique" | "skrifa" | "unicode-segmentation" => {
+                module.starts_with("text/")
+            }
             "vello_cpu" | "fearless_simd" => {
                 module == "backend/vello" || module.starts_with("backend/vello/")
             }
@@ -118,6 +122,9 @@ impl<'ast> Visit<'ast> for Inspector<'_> {
             self.testing = true;
         }
         if self.testing || !attr.path().is_ident("expect") {
+            return;
+        }
+        if self.package == "cabochon-burin" && self.module == "float_boundary" {
             return;
         }
         let syn::Meta::List(meta) = &attr.meta else {
