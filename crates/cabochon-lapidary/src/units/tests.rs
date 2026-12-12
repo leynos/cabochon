@@ -3,7 +3,12 @@
 use proptest::prelude::*;
 use rstest::rstest;
 
-use super::{Emu, LengthOutOfRange, LengthParseError};
+use super::{
+    Emu,
+    LengthOutOfRange,
+    LengthParseError,
+    parse::{MAX_FRACTION_DIGITS, UNIT_SCALES},
+};
 
 #[rstest]
 #[case(Emu::from_emu, 1)]
@@ -133,6 +138,57 @@ proptest! {
             expected,
             "decimal parser disagrees with rational oracle for {}",
             input
+        );
+    }
+}
+
+proptest! {
+    #[test]
+    fn whole_unit_text_round_trips(
+        unit in prop::sample::select(&DECIMAL_UNITS[..]),
+        unit_seed in any::<i128>(),
+    ) {
+        let (suffix, scale) = unit;
+        let unit_limit = i128::from(Emu::LIMIT).div_euclid(scale);
+        let whole_units = unit_seed.rem_euclid(2 * unit_limit + 1) - unit_limit;
+        let expected = whole_units * scale;
+        let input = format!("{whole_units}{suffix}");
+
+        prop_assert_eq!(
+            Emu::parse(&input).map(|length| i128::from(length.to_emu())),
+            Ok(expected),
+            "whole-unit text must round-trip for {}",
+            input
+        );
+    }
+}
+
+#[rstest]
+fn unit_scales_bound_fraction_digits() {
+    // A sixth decimal place contributes both 2^6 and 5^6 to its denominator.
+    // Positive remainders prove each parser scale has fewer than six factors
+    // of both primes, which supports the exactness bound in fractional_units.
+    assert_eq!(
+        MAX_FRACTION_DIGITS, 5,
+        "the exactness bound must match the checked sixth-place factors"
+    );
+    let two_power = 2_i64.pow(6);
+    let five_power = 5_i64.pow(6);
+
+    for (suffix, scale) in UNIT_SCALES {
+        assert!(
+            scale > 0,
+            "parser scale {suffix} must be positive, got {scale}"
+        );
+        let remainder_two = scale.rem_euclid(two_power);
+        let remainder_five = scale.rem_euclid(five_power);
+        assert!(
+            remainder_two > 0,
+            "scale {suffix} has remainder {remainder_two} modulo 2^6, expected nonzero"
+        );
+        assert!(
+            remainder_five > 0,
+            "scale {suffix} has remainder {remainder_five} modulo 5^6, expected nonzero"
         );
     }
 }
