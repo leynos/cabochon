@@ -488,6 +488,13 @@ pairs the exact media rectangle with its PNG preview. Their private `wire`
 module owns versioned JSON and charges serialized bytes through `bytebudget`.
 Hosts choose which payloads to publish.
 
+Burin wraps each public projection in one synchronous trace span. Its private
+observation module owns fixed metric labels and uses Monotony for elapsed time.
+The application installs any recorder and subscriber. `render_with_fallback`
+returns an independent diagnostic page and the original error on failure.
+Callers retain the source and decide whether to display the diagnostic. No
+automatic retry occurs.
+
 ### 8.5. Enfilade object graph
 
 Enfilade resolves object identifiers, revisions, selectors, semantic links, and
