@@ -45,7 +45,7 @@ with an independent scene oracle. Exercise recovery after each durable write.
 - [x] Render a serialized bilingual scene on all eight workstations and
   exercise the export example. Validate the print file with Krilla and read the
   result independently with Hayro.
-- [ ] Complete step 1.0 and establish the remaining workspace boundaries.
+- [x] Complete step 1.0 and establish the remaining workspace boundaries.
 - [x] Validate 1.2.1 selector discovery and invocation authority with linked
   declarations, monotonic expiry, delegation and pre-dispatch checks.
 - [x] Validate 1.2.2 with Stateright. All 256 states satisfy the publication
@@ -63,9 +63,9 @@ with an independent scene oracle. Exercise recovery after each durable write.
   [ADR 0016](../adrs/adr-0016-start-with-compact-currency-declarations.md).
   Script mutations establish that dispatch actually used both methods.
 - [x] Exercise real provider recovery through the persistent adapter.
-- [ ] Reopen currency embeds through both authoring routes.
-- [ ] Exercise knowledge workflows and record the evaluation decision.
-- [ ] Validate formula discovery, refresh and recovery, then audit the stack.
+- [x] Reopen currency embeds through both authoring routes.
+- [x] Exercise knowledge workflows and record the evaluation decision.
+- [x] Validate formula discovery, refresh and recovery, then audit the stack.
 
 ## Surprises & discoveries
 
@@ -129,8 +129,11 @@ The root still ships a greeting. The four approved plans reserve ADR numbers
 
 ## Outcomes & retrospective
 
-The baseline passed 284 tests and one doctest at `466efbd`. Delivery and
-comparative evaluation remain open.
+The baseline passed 284 tests and one doctest at `466efbd`. The draft stack now
+covers the hosted substrate, currency, linked notes, three focused editors and
+an explicitly authorized formula. The comparison with an individual workflow
+remains open. Verus checked 28 obligations and Kani passed six harnesses for
+the selected Lapidary kernels.
 
 ## Context and orientation
 
@@ -466,3 +469,21 @@ EP-M4a checked 100 states with
 lost the cache, invented a value or exposed denied data. The checker found a
 counterexample for each. EP-M4b must repeat the cases against the actual
 coordinator and broker.
+
+## EP-M4b Evidence and limits
+
+The selection matrix exercised four providers, the notes host and focused
+hosts. Separate processes reopened authorized, denied and unavailable
+relationships. A note move left its diagram sum stale at 10. Refresh after a
+further edit produced 20. Late withdrawal and replay with an old revision
+preserved the previous archive. The native keyboard exercise changed a
+multiplier and committed 48. Forged current and historical caches failed
+validation. The Stateright crash event and injected outage cover provider loss.
+Process supervision belongs to the later desktop work.
+
+Use `make test-hosted`, the common gates, `make verus` and `make kani` for the
+combined tree. Audit each draft's base, head and checks against the local stack
+before handoff. Keep the stack unmerged. ADR 0018 leaves the individual
+comparison in 3.3.3 open. Phase 4 exercises only the narrower engineering
+decision. The formal results apply to the selected kernels and bounded models.
+They do not establish whole-application refinement.

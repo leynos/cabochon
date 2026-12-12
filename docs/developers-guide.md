@@ -927,3 +927,21 @@ snapshot to six fixed counter names. Keep application names, object identities
 and content out of metric labels. The workflow test compares the complete JSON
 response against the expected non-zero counts. See
 [knowledge workflows](knowledge-workflows.md) for the collection method.
+
+### Verify a formula selection
+
+Run `cargo test -p cabochon-workspace --test relationship` for the exhaustive
+finite model and `cargo test -p cabochon-workspace formula` for selectors,
+arithmetic and process-level exercises. Run `make test-hosted` for the
+resource-defined expression panel and physical keyboard edit. The
+[users' guide](users-guide.md#calculate-from-a-selection) shows a complete
+interaction.
+
+Use `formula-hosted` with the same input as `formula-desktop` to replay Insert
+live value on a private display. The launcher may add `--withdraw` to revoke
+reads during a commit. A status or refresh request may list unavailable source
+keys in `offline`. This injects provider unavailability at the coordinator
+boundary. The provider runs in process. Reopening through a separate executable
+invocation exercises actual loss of session authority. Use the sterling project
+fixture for the currency selector. Its initial balance is 1250 hundredths and
+its object key is sixteen bytes of `0x01`.

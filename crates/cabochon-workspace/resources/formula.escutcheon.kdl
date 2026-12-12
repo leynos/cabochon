@@ -1,0 +1,21 @@
+escutcheon version=1
+command "formula.apply" label="calculate" shortcut="Ctrl+S"
+command "app.quit" label="close" shortcut="Ctrl+Q"
+menu-bar {
+    menu label="tool" {
+        item command="formula.apply"
+        item command="app.quit"
+    }
+}
+window "formula" title="tool" menu="main" status="result" {
+    column {
+        label text="selection"
+        label text="authority"
+        label text="instructions"
+        text-field property="expression" a11y-label="expression"
+        row {
+            button command="formula.apply"
+            button command="app.quit"
+        }
+    }
+}

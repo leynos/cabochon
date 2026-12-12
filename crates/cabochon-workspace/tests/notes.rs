@@ -316,3 +316,6 @@ mod pages;
 
 #[path = "notes/evaluation.rs"]
 mod evaluation;
+
+#[path = "notes/formula.rs"]
+mod formula;
