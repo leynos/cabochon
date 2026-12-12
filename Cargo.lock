@@ -773,6 +773,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "cabochon-desk"
+version = "0.1.0"
+dependencies = [
+ "cabochon-burin",
+ "cabochon-clerestory",
+ "cabochon-clerestory-hosted",
+ "cabochon-currency",
+ "cabochon-enfilade",
+ "cabochon-escutcheon",
+ "cabochon-fonts",
+ "cabochon-lapidary",
+ "cabochon-runtime",
+ "cabochon-store",
+ "cap-std",
+ "clap",
+ "hex",
+ "insta",
+ "monotony",
+ "pretty_assertions",
+ "proptest",
+ "rstest",
+ "rstest-bdd",
+ "rstest-bdd-macros",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "cabochon-enfilade"
 version = "0.1.0"
 dependencies = [

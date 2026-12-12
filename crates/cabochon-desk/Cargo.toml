@@ -1,0 +1,39 @@
+[package]
+name = "cabochon-desk"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version = "1.95"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+cabochon-burin = { path = "../cabochon-burin", version = "0.1.0" }
+cabochon-clerestory = { path = "../cabochon-clerestory", version = "0.1.0" }
+cabochon-clerestory-hosted = { path = "../cabochon-clerestory-hosted", version = "0.1.0" }
+cabochon-currency = { path = "../cabochon-currency", version = "0.1.0" }
+cabochon-enfilade = { path = "../cabochon-enfilade", version = "0.1.0" }
+cabochon-escutcheon = { path = "../cabochon-escutcheon", version = "0.1.0" }
+cabochon-fonts = { path = "../cabochon-fonts", version = "0.1.0" }
+cabochon-lapidary = { path = "../cabochon-lapidary", version = "0.1.0" }
+cabochon-runtime = { path = "../cabochon-runtime", version = "0.1.0" }
+cabochon-store = { path = "../cabochon-store", version = "0.1.0" }
+clap = { version = "4.6.10", features = ["derive"] }
+monotony.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+hex = "0.4.3"
+cap-std = { version = "4.0.3", features = ["fs_utf8"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+insta.workspace = true
+rstest.workspace = true
+rstest-bdd.workspace = true
+rstest-bdd-macros.workspace = true
+pretty_assertions.workspace = true
+proptest.workspace = true

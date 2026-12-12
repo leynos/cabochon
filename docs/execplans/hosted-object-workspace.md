@@ -325,3 +325,28 @@ document placement for 2.1.3.
 - [x] Isolate the trace consumer in its own integration executable. Shared
   call-site interest during concurrent plain Cargo tests could otherwise hide
   dispatch events from a thread-local subscriber.
+
+## EP-M2c Reopen an inspectable placement
+
+For 2.1.3 and 2.2 build a small project application in `crates/cabochon-desk`.
+Open an existing directory using the coordinator. Scope the currency exercise
+to its own project with the identity keys from the version one fixture. Give
+subsequent revisions fresh keys. Creation of the amount and insertion in the
+document are separate commands. Failure of insertion leaves an editable source.
+Preserve source and placement through reopen and change only the document on
+presentation selection.
+
+Compile menu actions, buttons, inspector fields, status strings and shortcuts
+with Escutcheon. Present a composed Lapidary document in Clerestory. Reuse the
+direct commands for desktop replay and inspect the public shell outcomes.
+Compare all eight device representations, including the print job, with the
+source placement. Exercise direct Rust and compact source, detach and reopen,
+denial, malformed provider values and stale edits. Compare heads and export
+bytes before and after each refusal. Run the workspace gates and
+`make test-hosted` on the new executable, including restart across modes.
+
+The direct process and private Weston exercises passed. Both bindings reopened
+the same project across processes. The malformed source and placement cases
+compared the full archive after refusal. The hosted test isolates the
+application diagnostic from session bus startup messages. Manual evaluation on
+a personal desktop remains separate.

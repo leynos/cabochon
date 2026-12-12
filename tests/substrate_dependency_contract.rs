@@ -16,6 +16,7 @@ fn check_edges(package: &str, actual: &BTreeSet<&str>) -> Result<(), String> {
         "cabochon-hello-window" => sample_edges(),
         "cabochon-store" => store_edges(),
         "cabochon-currency" => currency_edges(),
+        "cabochon-desk" => desk_edges(),
         "cabochon-clerestory-hosted" => host_edges(),
         "cabochon-clerestory" => BTreeSet::from([
             "unicode-segmentation",
@@ -102,6 +103,7 @@ fn workspace_respects_substrate_boundaries() {
             "cabochon-runtime",
             "cabochon-store",
             "cabochon-currency",
+            "cabochon-desk",
             "cabochon-substrate-testkit"
         ]),
         "every workspace member needs an explicit dependency policy"
@@ -199,6 +201,29 @@ fn currency_edges() -> BTreeSet<&'static str> {
         "logos",
         "monotony",
         "nutype",
+        "serde",
+        "serde_json",
+        "thiserror",
+    ])
+}
+
+/// The desk composes the runtime, project and desktop substrates.
+fn desk_edges() -> BTreeSet<&'static str> {
+    BTreeSet::from([
+        "cabochon-burin",
+        "cabochon-clerestory",
+        "cabochon-clerestory-hosted",
+        "cabochon-currency",
+        "cabochon-enfilade",
+        "cabochon-escutcheon",
+        "cabochon-fonts",
+        "cabochon-lapidary",
+        "cabochon-runtime",
+        "cabochon-store",
+        "cap-std",
+        "clap",
+        "hex",
+        "monotony",
         "serde",
         "serde_json",
         "thiserror",

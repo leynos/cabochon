@@ -890,3 +890,14 @@ values on edit. Conversion must yield whole hundredths within the signed 64-bit
 range. The display code and sign precede two decimal places. This example
 supplies fixed rates and makes no network calls. Run
 `cargo test -p cabochon-currency` for the provider and output contracts.
+
+### Currency document exercise
+
+Run `cargo test -p cabochon-desk` for independent processes over a temporary
+project. Run `make test-hosted` for the private Weston version. Both routes use
+the same application commands. The native replay delivers the shortcuts from
+the window resources. The inspector lists available selectors separately from
+authority. The local session issues a non-delegable grant for one operation
+with a 30-second lifetime. Only the project controller may publish placement
+edits. It verifies the view first and includes the observed source head in the
+batch. The store owns the exclusive writer for the session.
