@@ -597,3 +597,21 @@ build scripts. The verification toolchains control the checked code.
   implementations coincide. Keep the independent public-boundary tests.
   Production refinement, completeness of raster coverage and cross-target
   rendering remain separate obligations.
+
+## Checking adapter and public type boundaries
+
+The [import test](../tests/architecture_import_contract.rs) reads the workspace
+through a directory capability and parses Rust modules with `syn`. Cargo
+metadata maps aliases to package names. Lapidary can name Serde, JSON and
+base64 only under `document`. Paths in macro token streams and derive arguments
+are outside this check. The package dependency test checks every
+non-development edge separately.
+
+The [public interface test](../tests/public_api_contract.rs) uses
+`rustdoc-json` with the repository nightly and `public-api` to inspect
+qualified type paths, including aliases. It allows Lapidary and the standard
+library. The fixture must expose two deliberate serialization leaks. The child
+build uses an isolated target directory with instrumentation flags cleared and
+offline Cargo resolution. Nextest runs one such check at a time. On a clean
+machine, let Cargo fetch the locked workspace dependencies before running the
+tests offline.
