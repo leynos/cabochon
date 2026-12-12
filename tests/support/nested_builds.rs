@@ -44,7 +44,11 @@ fn public_api(manifest: &Utf8Path) -> Result<Documented, Error> {
         .build_with_captured_output(std::io::sink(), &mut report)
         .map_err(|error| format!("{error}: {}", String::from_utf8_lossy(&report)))?;
     Ok(Documented {
-        api: public_api::Builder::from_rustdoc_json(json).build()?,
+        // A dependency's blanket implementations apply to any type. They are
+        // not signatures that the workspace member chose.
+        api: public_api::Builder::from_rustdoc_json(json)
+            .omit_blanket_impls(true)
+            .build()?,
         compiled: compiled(&String::from_utf8(report)?),
     })
 }
