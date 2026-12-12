@@ -350,3 +350,31 @@ the same project across processes. The malformed source and placement cases
 compared the full archive after refusal. The hosted test isolates the
 application diagnostic from session bus startup messages. Manual evaluation on
 a personal desktop remains separate.
+
+## EP-M3a Keep note links stable
+
+Implement roadmap 3.1 in the workspace application. A fixed catalogue object
+indexes notes by opaque identity. Folders come from a validated relative path.
+Reject duplicate locations. The catalogue and note become visible in one
+coordinator batch. References, including cyclic links, use identity. Object
+edits retain links in the store envelope. Use a bounded typed JSON command on
+standard input so separate editor processes can share a project.
+
+Represent each placement by a unique key, source, intent, width and optional
+pinned revision. Read from a single snapshot. Distinguish an unknown provider
+from a disabled provider, absent object, malformed body and stale pin. Retain
+the placement on every failure. Keep an undo cursor in the note pointing to the
+previous revision. Publish a fresh copy on undo using the old cursor. Reject
+missing or cross-object cursors. Check optimistic heads before writes.
+
+Run the common gates above plus focused process tests with temporary projects.
+Compare tree and links across moves, restart and archive import. Check undo
+after text, insertion, removal, reorder and presentation changes. Compare
+opaque content before and after each operation. Add the focused editors and
+device presentations in EP-M3b before evaluating continuity.
+
+The focused process tests preserved both directions of a cycle through move and
+import. Five undos restored each prior placement sequence. Tests also imported
+forged note bodies and foreign history cursors. The note owns its location
+history and publishes directory updates atomically with its own edits so undo
+cannot revert unrelated catalogue changes.

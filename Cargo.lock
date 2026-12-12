@@ -980,6 +980,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "cabochon-workspace"
+version = "0.1.0"
+dependencies = [
+ "cabochon-enfilade",
+ "cabochon-store",
+ "hex",
+ "insta",
+ "pretty_assertions",
+ "proptest",
+ "rstest",
+ "rstest-bdd",
+ "rstest-bdd-macros",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "calloop"
 version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

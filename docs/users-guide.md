@@ -171,3 +171,48 @@ To change the compact definition, copy
 `--declaration currency.selectors` on each invocation. Use a separate project
 when changing the provider or selector contract. The host supports one exercise
 balance and one placement per project.
+
+## Work with linked notes
+
+Build with `cargo build -p cabochon-workspace`. Run one command per process
+with a project directory and a JSON request on standard input. A project
+directory must already exist. The examples use a shell and `jq`.
+
+```sh
+project=$(mktemp -d)
+workspace=target/debug/cabochon-workspace
+note=$(echo '{"op":"create","folder":"Research","title":"Costs","text":"Initial"}' | "$workspace" "$project")
+echo '{"op":"tree"}' | "$workspace" "$project"
+echo "$note" | jq '{op:"edit",id,expected:.revision,change:{kind:"text",text:"Revised"}}' | "$workspace" "$project"
+echo "$note" | jq '{op:"show",id}' | "$workspace" "$project" read-only
+"$workspace" "$project" export > project.log
+other=$(mktemp -d)
+"$workspace" "$other" import < project.log
+```
+
+Keep the latest response for each edit. If another editor has published since
+the previous response, reload with `show` before retrying. A note contains at
+most 65,536 bytes of text, 256 outgoing note links and 32 placements. The
+project tree lists at most 256 notes. Folders are virtual. Use a slash between
+components and an empty string for the root.
+
+The following examples replace the `change` object. Substitute the actual
+identifiers from the relevant note, source or placement.
+
+| Intent         | Change                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Move or rename | `{"kind":"locate","folder":"Archive","title":"Costs"}`             |
+| Link           | `{"kind":"link","target":"NOTE_ID"}`                               |
+| Unlink         | `{"kind":"unlink","target":"NOTE_ID"}`                             |
+| Insert         | `{"kind":"insert","source":"SOURCE_ID","view":"full","width":320}` |
+| Reorder        | `{"kind":"move","placement":"PLACEMENT_ID","index":0}`             |
+| Change view    | `{"kind":"view","placement":"PLACEMENT_ID","view":"summary"}`      |
+| Remove         | `{"kind":"remove","placement":"PLACEMENT_ID"}`                     |
+| Undo           | `{"kind":"undo"}`                                                  |
+
+Use widths of 32 to 640 logical pixels. Omit `pin` to follow the latest
+committed revision or supply a revision identifier in `pin` at insertion. If
+the source changes, a pinned view reports `stale`. A missing source or disabled
+provider reports `unavailable`. An unknown provider reports `opaque`. A damaged
+source reports `malformed`. Reopen after restoring the provider or source.
+These states leave the placement intact.

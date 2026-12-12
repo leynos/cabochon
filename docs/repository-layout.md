@@ -230,3 +230,7 @@ and output adapters.
 exercise commands. The application composes providers through the broker. Keep
 semantic placements and project operations independent of window resources,
 native handles and command-line parsing.
+
+`crates/cabochon-workspace` owns the note catalogue, ordered placements and
+workspace editor commands. Keep archive and envelope conversion in the wire
+adapter and resolve placements against the caller's immutable snapshot.

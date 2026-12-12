@@ -901,3 +901,12 @@ authority. The local session issues a non-delegable grant for one operation
 with a 30-second lifetime. Only the project controller may publish placement
 edits. It verifies the view first and includes the observed source head in the
 batch. The store owns the exclusive writer for the session.
+
+### Workspace processes
+
+Run `cargo test -p cabochon-workspace` for process restart, archive transfer,
+undo, location validation and malformed content. Each process consumes one
+UTF-8 JSON command of at most 128 KiB or one archive of at most 16 MiB. The
+project session holds the exclusive coordinator until the response is written.
+The caller owns the process lifetime and input pipe. Read the last committed
+head before retrying a request after an output failure.
