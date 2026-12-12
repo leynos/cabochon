@@ -245,6 +245,10 @@ plan, and `T` a decision made for this task-level plan.
 - [x] (2026-12-12) Define baseline-relative text geometry, retained faces
   and the test-only monospace adapter. Exercise grapheme boundaries, visual
   order, missing faces, empty labels and range limits.
+- [x] (2026-12-12) Resolve nested placements, clips and text. Check hit
+  ordering and winding against independent scanline expectations. Exercise
+  damage and accessibility through the public snapshot. Broader edit and
+  resolution generators and proof refinement remain open.
 - [ ] EP-M2: resolution, device mapping, hit testing, damage, and
   accessibility nodes.
 - [ ] EP-M3: Verus proofs, formal CI workflow, and ADR 0009 accepted.
@@ -336,6 +340,14 @@ plan, and `T` a decision made for this task-level plan.
   job, and this plan's ADR is ADR 0009 under `docs/adrs/`.
 
 ## Decision log
+
+- 2026-12-12. For the rest of EP-M2, use signed crossings per contour,
+  half-open clip rectangles and a shared subdivision budget. Compute
+  transformed control hulls independently of the approximation used by hit
+  testing. Match unchanged paint prefixes and suffixes by direct equality,
+  avoiding a separate interning pass when only aligned pairs are compared.
+  Verify with the independent scanline oracle, scene scenarios and the
+  workspace gates. Keep formal refinement obligations in EP-M3.
 
 - 2026-12-12. EP-M2 text. Keep font bytes, collection index and glyph
   clusters in the layout result's scene-local namespace. Preserve an empty run

@@ -67,7 +67,8 @@ compact and omits build output such as `target/`.
   persistence. Host and rendering crates must not depend on this crate.
 - `crates/cabochon-lapidary/` owns device-independent geometry for presentation
   authors and output adapters, including the text layout port and resolved face
-  data. It cannot depend on a provider or host.
+  data. The resolver owns clipping, hit geometry, paint order, accessibility
+  and damage. It cannot depend on a provider or host.
 - `tests/fixtures/currency-v1.json` belongs to the provider contract tests.
   Authoring candidates share this independent example. Production providers
   cannot use its expected answers to implement a selector or presentation.
