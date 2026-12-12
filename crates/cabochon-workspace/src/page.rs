@@ -293,8 +293,7 @@ pub fn scene(report: &Value) -> Result<Scene> {
 
 /// Both export adapters share the same font configuration and resolved page.
 pub fn export(report: &Value, accessible: bool) -> Result<Vec<u8>> {
-    let layout = ParleyTextLayout::new(vec![cabochon_fonts::LATIN.into()])
-        .map_err(|_| Error::Presentation)?;
+    let layout = text_layout()?;
     let page = resolve(&scene(report)?, &layout).map_err(|_| Error::Presentation)?;
     if accessible {
         AccessibilityWorkstation.render(&page, &())
@@ -302,4 +301,9 @@ pub fn export(report: &Value, accessible: bool) -> Result<Vec<u8>> {
         PdfWorkstation.render(&page, &())
     }
     .map_err(|_| Error::Presentation)
+}
+
+/// Keep the document, formula panel and exported page on the same bundled face.
+pub(super) fn text_layout() -> Result<ParleyTextLayout> {
+    ParleyTextLayout::new(vec![cabochon_fonts::LATIN.into()]).map_err(|_| Error::Presentation)
 }

@@ -300,3 +300,56 @@ echo '[{"request":{"op":"tree"},"check":{"pointer":"","equals":[]}}]' | "$worksp
 Results depend on the selected directory. The example reports a missed task if
 the tree already contains notes. See
 [knowledge workflows](knowledge-workflows.md) for the four-task exercise.
+
+### Calculate from a selection
+
+Use a disposable directory, the built workspace binary and `jq`. The host
+supplies the accepted object keys as separate command arguments. Only grant
+access to the intended sources. A project file cannot grant itself access.
+
+```sh
+workspace=target/debug/cabochon-workspace
+project=$(mktemp -d)
+note=$(echo '{"op":"create","folder":"","title":"Estimate","text":"units=12"}' | "$workspace" "$project")
+key=$(echo "$note" | jq -r '.id')
+selection=$(jq -n --arg id "$key" '{id:$id,address:{kind:"entity",name:"units"}}')
+echo "$selection" | jq '{op:"tools",host:"notes",selection:.}' | "$workspace" "$project" formula "$key"
+definition=$(echo "$selection" | jq '{expression:"a * 2",sources:[.]}')
+result=$(echo "$definition" | jq '{op:"create",formula:.}' | "$workspace" "$project" formula "$key")
+echo "$result"
+status=$(echo "$result" | jq '{op:"status",id}')
+echo "$status" | "$workspace" "$project" formula
+echo "$status" | "$workspace" "$project" formula "$key"
+```
+
+The tool query offers Formula. Creation returns 24. Reopening without
+permission reports `denied` and hides the number. Restoring permission shows 24
+again. On a desktop, open an editable expression on the same selection.
+
+```sh
+echo "$definition" | jq '{host:"notes",formula:.}' | "$workspace" "$project" formula-desktop "$key"
+```
+
+Check the selector, grant and provisional result. Tab to the expression and
+change the multiplier. Press Ctrl+S to calculate and save one new relationship,
+using Insert live value, then Ctrl+Q to close. Closing without applying returns
+`cancelled`. An unavailable tool returns an empty list. The expression may copy
+`a`, scale it by a non-negative integer, or combine two sources with `a + b` or
+`a - b`. Use integers or sterling hundredths throughout. Mixing units,
+exceeding 64 bytes or overflowing signed 64-bit arithmetic fails.
+
+After moving or editing a note, repeat the status query. A stale scalar can
+show a verified `last_success` separately from a current value. No historical
+currency value is shown. A missing provider or invalid expression reports
+`broken`. Retry after recovery. To refresh the original relationship, supply
+its current revision and authorize the result key as well as each source.
+
+```sh
+output=$(echo "$result" | jq -r '.id')
+echo "$result" | jq '{op:"refresh",id,expected:.revision}' | "$workspace" "$project" formula "$key" "$output"
+```
+
+Keep the new revision for the next refresh. Refresh is explicit. The successful
+response records the transition from refreshing to current. These permissions
+govern tool calls in the trusted host. Anyone with direct access to the project
+or an exported copy can read stored content.

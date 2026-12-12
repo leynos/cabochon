@@ -1,7 +1,6 @@
 //! A native document or focused editor backed by the same project commands.
 use std::sync::Arc;
 
-use cabochon_burin::ParleyTextLayout;
 use cabochon_clerestory::{
     Application,
     CommandContext,
@@ -220,10 +219,7 @@ pub(super) fn run(mut project: Session, open: Open, interactive: bool) -> Result
         draft,
         error: None,
     };
-    let layout = Arc::new(
-        ParleyTextLayout::new(vec![cabochon_fonts::LATIN.into()])
-            .map_err(|_| Error::Presentation)?,
-    );
+    let layout = Arc::new(page::text_layout()?);
     let mut session = cabochon_clerestory::Session::new(app, bundle()?, layout)
         .map_err(|_| Error::Presentation)?;
     let replay = matches!(mode, Mode::Replay(_));

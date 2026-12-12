@@ -323,20 +323,20 @@ This step answers whether selector-based applicability can produce a useful
 point-of-use tool across object types. See `cabochon-design.md` §§7.2-7.4, 8.7,
 and 9.3.
 
-- [ ] 4.2.1. Define addressable scalar and currency selector contracts.
+- [x] 4.2.1. Define addressable scalar and currency selector contracts.
   - Requires 4.1.1.
   - Apply the contracts to currency objects, dataframe cells, note entities,
     and diagram elements.
-- [ ] 4.2.2. Implement contextual tool queries and formula-tool presentation.
+- [x] 4.2.2. Implement contextual tool queries and formula-tool presentation.
   - Requires 4.2.1.
   - Success: compatible selections expose the formula tool without a global
     services menu; incompatible selections do not.
-- [ ] 4.2.3. Implement live formula evaluation through capability-checked
+- [x] 4.2.3. Implement live formula evaluation through capability-checked
   transactions.
   - Requires 4.1.2 and 4.2.2.
   - Success: source updates follow the accepted state machine and denied reads
     reveal no value.
-- [ ] 4.2.4. Add end-to-end capability, failure, and application-switching
+- [x] 4.2.4. Add end-to-end capability, failure, and application-switching
   coverage.
   - Requires 4.2.3.
   - Exercise source type, host application, grant state, source move, provider

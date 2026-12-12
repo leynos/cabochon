@@ -139,12 +139,14 @@ fn reject_desk_leaks(#[case] name: &str) {
 /// Keep token spelling private to the envelope adapter.
 fn workspace(module: &str, external: &str) -> bool {
     match external {
-        "logos" | "chumsky" | "inventory" => module == "editors",
-        "png" | "sha2" | "cabochon-lapidary" => module == "page",
-        "cabochon-escutcheon" | "cabochon-clerestory-hosted" | "cabochon-clerestory" => {
-            module == "window"
+        "logos" | "chumsky" | "inventory" => matches!(module, "editors" | "formula"),
+        "png" | "sha2" | "cabochon-lapidary" | "cabochon-burin" | "cabochon-fonts" => {
+            module == "page"
         }
-        "cabochon-burin" | "cabochon-fonts" => matches!(module, "window" | "page"),
+        "cabochon-escutcheon" | "cabochon-clerestory-hosted" | "cabochon-clerestory" => {
+            matches!(module, "window" | "panel")
+        }
+        "cabochon-runtime" | "cabochon-currency" | "monotony" => module == "formula",
         "metrics" | "metrics-util" => module == "evaluate",
         "hex" => module == "wire",
         "thiserror" => module == "main",
@@ -158,4 +160,18 @@ fn reject_workspace_leaks() {
     let findings = super::evaluate("cabochon-workspace", "notes", &aliases, "use dep::Thing;")
         .expect("valid probe");
     assert!(!findings.is_empty(), "note policy decoded wire tokens");
+}
+
+#[rstest::rstest]
+#[case("cabochon-runtime", "panel")]
+#[case("monotony", "notes")]
+#[case("cabochon-currency", "editors")]
+#[case("cabochon-clerestory-hosted", "formula")]
+#[case("cabochon-fonts", "window")]
+#[case("logos", "panel")]
+fn reject_formula_leaks(#[case] name: &str, #[case] module: &str) {
+    let aliases = super::Aliases::from([("dep".into(), name.into())]);
+    let findings = super::evaluate("cabochon-workspace", module, &aliases, "use dep::Thing;")
+        .expect("valid probe");
+    assert!(!findings.is_empty(), "accepted {name} inside {module}");
 }

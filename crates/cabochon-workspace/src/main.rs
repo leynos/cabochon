@@ -2,8 +2,10 @@
 mod editors;
 mod embed;
 mod evaluate;
+mod formula;
 mod notes;
 mod page;
+mod panel;
 mod window;
 mod wire;
 use std::{
@@ -162,6 +164,13 @@ fn run() -> Result<()> {
     let root = args.next().ok_or(Error::Invalid)?;
     let mode = args.next().unwrap_or_default();
     let mode_name = mode.to_str().ok_or(Error::Invalid)?;
+    if matches!(mode_name, "formula" | "formula-desktop" | "formula-hosted") {
+        return formula_request(
+            root.to_str().ok_or(Error::Invalid)?,
+            formula::Consent::parse(args)?,
+            mode_name,
+        );
+    }
     if args.next().is_some() {
         return Err(Error::Invalid);
     }
@@ -222,4 +231,16 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+/// Process consent is supplied by the launcher and never loaded from an archive.
+fn formula_request(path: &str, consent: formula::Consent, mode: &str) -> Result<()> {
+    let mut store = LocalStore::open(path)?;
+    let value = if mode == "formula" {
+        formula::run(&mut store, &consent, request()?)?
+    } else {
+        panel::run(store, consent, request()?, mode == "formula-desktop")?
+    };
+    writeln!(std::io::stdout().lock(), "{value}")?;
+    Ok(())
 }

@@ -11,6 +11,9 @@ publish = false
 workspace = true
 
 [dependencies]
+cabochon-runtime = { path = "../cabochon-runtime", version = "0.1.0" }
+cabochon-currency = { path = "../cabochon-currency", version = "0.1.0" }
+monotony.workspace = true
 metrics="0.24.3"
 metrics-util = {version="0.20.1",default-features=false,features=["debugging"]}
 cabochon-clerestory = { path = "../cabochon-clerestory", version = "0.1.0" }

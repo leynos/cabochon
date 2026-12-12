@@ -1019,3 +1019,46 @@ decisions. The four source configurations, five cache configurations and five
 reachable permission, availability and pending combinations give 100 states.
 This is a finite safety check, with an explicit successful recovery sequence
 from every state. It does not prove eventual service availability.
+
+### Formula selectors and host boundaries
+
+The workspace owns the mapping below. The tagged address persists both the
+selector choice and its arguments. Neither a project nor a host supplies
+executable provider code. Inventory links the declarations. The broker binds an
+object to the provider found in the coordinator. The notes host accepts every
+supported address, a focused host accepts its own and paint accepts none.
+Discovery verifies the selected value is readable and emits only the applicable
+method and tool name.
+
+| Address   | Provider            | Selector      | Meaning                                     |
+| --------- | ------------------- | ------------- | ------------------------------------------- |
+| `entity`  | `cabochon.note`     | `entity.read` | One matching `name=integer` line            |
+| `cell`    | `cabochon.frame`    | `cell.read`   | Zero-based `row` and `column` of an integer |
+| `vertex`  | `cabochon.diagram`  | `vertex.read` | Numeric label of the node named by `name`   |
+| `balance` | `cabochon.currency` | `amount.read` | Source amount in sterling hundredths        |
+
+Logos and Chumsky parse the four arithmetic forms. A relationship stores one or
+two selections in operand order, the expression, every observed revision and
+the successful integer result. Repeated selections on one object share a
+publication prerequisite. The broker issues a non-delegable read grant per
+selection, expiring after 30 seconds on the monotonic clock. A separate
+transaction authorizes `result.publish` on the output identity. The coordinator
+validates the read set and checks grants after preparation. A revoked read
+aborts the entire decision. Creating a relationship never updates an operand.
+
+Each request owns a new session. A synchronous decision reports its refreshing
+transition on completion. A status request recomputes from the authorized
+project snapshot before presenting a current result. Verify a stale integer
+against historical records under the same grants. Retain a stale currency
+result privately because the existing balance selector only reads the current
+revision. A failed observation does not overwrite the last successful
+relationship. The trusted launcher mediates user approval. The local archive
+and file owner remain inside this trust boundary.
+
+The native formula panel reuses the same discovery and publication paths. The
+panel previews the pinned selection and checks a fresh snapshot at insertion.
+Its labels distinguish positional cells from named entities. A standalone panel
+serves the selected object. Anchoring it inside a native editor and navigating
+from source chips remain UI refinements. Only the page adapter constructs the
+bundled text layout used by both native windows and exported pages. Panels own
+edit buffers, never policy.
