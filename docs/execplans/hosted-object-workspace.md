@@ -52,7 +52,10 @@ with an independent scene oracle. Exercise recovery after each durable write.
 - [x] Run 1.3.2 through Rust, compact and Objective Rust-shaped
   definitions. The cross-binding scenario retains the original document
   placement and shows the new euro amount.
-- [ ] Exercise real provider recovery and compare authoring routes.
+- [x] Run the Rhai trait comparison and record the 1.3.4 selection in
+  [ADR 0016](../adrs/adr-0016-start-with-compact-currency-declarations.md).
+  Script mutations establish that dispatch actually used both methods.
+- [ ] Exercise real provider recovery through the persistent adapter.
 - [ ] Reopen currency embeds through both authoring routes.
 - [ ] Exercise knowledge workflows and record the evaluation decision.
 - [ ] Validate formula discovery, refresh and recovery, then audit the stack.

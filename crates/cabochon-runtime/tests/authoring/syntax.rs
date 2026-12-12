@@ -116,6 +116,7 @@ fn grammar<'a>()
     compact
         .or(objective)
         .map(|((((provider, base), read), write), views)| Definition {
+            dynamic: None,
             provider,
             base,
             read,

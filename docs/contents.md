@@ -62,6 +62,9 @@ Decision records live under `docs/adrs/` as `adr-nnnn-title-slug.md`, per the
 - [ADR 0015: Publish one transaction decision](adrs/adr-0015-publish-one-transaction-decision.md)
   defines preparation, atomic visibility and restart recovery.
 
+- [ADR 0016: Start with compact currency declarations](adrs/adr-0016-start-with-compact-currency-declarations.md)
+  selects the first accessible currency binding alongside Rust.
+
 ## Execution plans
 
 - [Hosted object workspace](execplans/hosted-object-workspace.md) coordinates
