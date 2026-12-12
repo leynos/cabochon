@@ -23,11 +23,7 @@ type Error = Box<dyn std::error::Error>;
 /// The Lapidary model is free of serialization and proof-specific types.
 fn permitted(package: &str, module: &str, external: &str) -> bool {
     if package == "cabochon-clerestory" {
-        return match external {
-            "cabochon-lapidary" | "cabochon-escutcheon" | "thiserror" => true,
-            "metrics" | "tracing" => module == "observe",
-            _ => false,
-        };
+        return session_dependency(module, external);
     }
     if package == "cabochon-escutcheon" {
         return resource_dependency(module, external);
@@ -370,4 +366,14 @@ fn isolate_headless(#[case] source: &str) {
     let issues =
         evaluate("cabochon-clerestory", "session", &Aliases::new(), source).expect("valid probe");
     assert!(!issues.is_empty(), "accepted adapter dependency {source}");
+}
+
+/// Limit grapheme segmentation to the single-line editor.
+fn session_dependency(module: &str, external: &str) -> bool {
+    match external {
+        "unicode-segmentation" => module == "text_input",
+        "cabochon-lapidary" | "cabochon-escutcheon" | "thiserror" => true,
+        "metrics" | "tracing" => module == "observe",
+        _ => false,
+    }
 }

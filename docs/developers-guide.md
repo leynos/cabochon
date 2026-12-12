@@ -618,19 +618,23 @@ tests offline.
 
 ### Burin text fixtures
 
-The data crate carries four regular faces from
+The data crate carries five regular faces from
 [Google Fonts](https://github.com/google/fonts/tree/main/ofl). Each directory
 contains its upstream Open Font Licence with trailing spaces trimmed. Run
 `sha256sum -c SHA256SUMS` inside `crates/cabochon-fonts` after checkout. The
 subsets cover examples only. They are unsuitable as desktop defaults.
 
 The inputs are the variable TrueType files in `notosans`, `notosansarabic`,
-`notosanshebrew` and `notosanssc`. FontTools 4.69.1 instantiated weight 400 and
-width 100 where available. Subsetting retained all layout features and name
-IDs. Latin covers U+0020–007E, U+00A0–00FF, U+0300–036F, U+2000–206F, U+20AC
-and U+FFFD. Arabic and Hebrew cover their respective Unicode blocks, space and
-U+200C–200F. Simplified Chinese includes space and `你好世界`. When updating
-fonts, review coverage and licences before renewing the hashes.
+`notosanshebrew`, `notosanssc` and `notosanscanadianaboriginal`. FontTools
+4.69.1 instantiated weight 400 and width 100 where available. Subsetting
+retained all layout features and name IDs. Latin covers U+0020–007E,
+U+00A0–00FF, U+0300–036F, U+2000–206F, U+20AC and U+FFFD. Arabic and Hebrew
+cover their respective Unicode blocks, space and U+200C–200F. Simplified
+Chinese includes space and `你好世界`. Fluent pseudo-locales additionally use
+the character maps from `fluent-pseudo` 0.3.3. Latin supplies the mapped
+letters where available, Simplified Chinese supplies U+2200, U+2229 and U+22A5,
+and Canadian Aboriginal supplies U+15E1. When updating fonts, review coverage
+and licences before renewing the hashes.
 
 ### Shaping a text run
 
@@ -768,3 +772,20 @@ sequences. The host may install a recorder and call `describe_command_metrics`.
 Each command attempt emits a `clerestory.dispatch` span and increments
 `clerestory_command_dispatch_total` with outcome `disabled`, `unhandled`,
 `veto` or `handled`. No command names or field values become labels.
+
+### Rendering furniture and editing properties
+
+The host consumes one `FrameUpdate` containing the resolved window, its
+accessible tree and optional input-method rectangle. Keep them together so a
+failed presentation cannot publish new targets over old geometry. Use the
+frame's `document` for export. The window controls and an optional application
+scene form this document. Menus, inspector and modal surfaces stay outside it.
+Display positions are in scene units. Convert pointer coordinates through the
+frame mapping before calling `AccessibleNode::hit`.
+
+Implement `Application::inspector` to supply text properties and
+`Application::set_property` to accept changes atomically. A field has a
+4096-byte single-line limit including provisional input. Supply dynamic label
+or status text through `Application::label`. Run
+`cargo test -p cabochon-clerestory --test furniture` to check the scripted
+application, generated panel layouts and localized snapshots.

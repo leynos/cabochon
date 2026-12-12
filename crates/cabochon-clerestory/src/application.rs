@@ -102,6 +102,23 @@ impl CommandContext {
 
 /// Implement command handlers and return scenes without direct host access.
 pub trait Application {
+    /// Override a dynamic label, e.g. the export status after publication.
+    fn label(&self, _window: WindowId, _key: &cabochon_escutcheon::StringKey) -> Option<String> {
+        None
+    }
+    /// Accept a committed property edit, e.g. the inspector greeting.
+    ///
+    /// # Errors
+    ///
+    /// Reject without modifying the model if the property is read-only.
+    fn set_property(
+        &mut self,
+        _window: WindowId,
+        _key: &str,
+        _value: &str,
+    ) -> Result<(), crate::EditError> {
+        Err(crate::EditError::Rejected)
+    }
     /// Consume a wake token, for example to drain a completed job.
     fn woken(&mut self, _token: crate::shell::WakeToken) {}
     /// Commands required by the application, for example `app.quit`.

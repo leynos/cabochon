@@ -14,6 +14,7 @@ fn check_edges(package: &str, actual: &BTreeSet<&str>) -> Result<(), String> {
     let expected = match package {
         "cabochon" | "cabochon-fonts" => BTreeSet::new(),
         "cabochon-clerestory" => BTreeSet::from([
+            "unicode-segmentation",
             "cabochon-lapidary",
             "cabochon-escutcheon",
             "metrics",
