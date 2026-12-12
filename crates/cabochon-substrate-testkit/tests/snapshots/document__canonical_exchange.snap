@@ -1,0 +1,5 @@
+---
+source: crates/cabochon-substrate-testkit/tests/document.rs
+expression: encoded
+---
+{"version":1,"scene":{"media":[[0,0],[12700,12700]],"output":"Screen","colour":"RelativeColorimetric","layers":[{"id":0,"name":"Default","visible":true,"printable":true},{"id":1,"name":"Ink","visible":true,"printable":false}],"images":[],"root":{"id":0,"layer":0,"transform":[[65536,-32768,0,65536],[12700,0]],"clip":[[0,0],[12700,12700]],"annotation":{"role":"Group","label":"Sheet"},"children":[{"HitRegion":[2,1,99,{"rule":"NonZero","segments":[{"Move":[0,0]},{"Line":[12700,0]},{"Quadratic":[[12700,0],[12700,12700]]},{"Cubic":[[12700,12700],[0,12700],[12700,0]]},"Close"]}]}]}}}

@@ -1,0 +1,10 @@
+//! Negative control for the inherited workspace lint levels.
+
+/// A lossy calculation and ambient input must both produce diagnostics.
+pub fn violate(value: f64) -> u8 {
+    let _input = std::env::var("CABOCHON_LINT_PROBE");
+    (value + 1.0) as u8
+}
+
+/// Merely declaring an unsafe function breaches the workspace policy.
+pub unsafe fn forbidden() {}
