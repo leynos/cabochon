@@ -147,6 +147,9 @@ impl Host {
         }
         let mut record: Stored = serde_json::from_slice(&self.data)?;
         record.amount = value.clone();
+        if let Some(methods) = &self.definition.dynamic {
+            record.amount.minor = methods.replace(self.definition.base, value)?;
+        }
         let committed = request == Request::Commit;
         self.candidate = Some(Candidate {
             revision: self.next,
@@ -178,7 +181,7 @@ impl Driver for Host {
     fn read(&self) -> Result<View<Amount>, Error> {
         let call = self.call(self.definition.read, None)?;
         let grant = self.broker.issue(&call, self.policy)?;
-        let stored: Stored = self.broker.dispatch(
+        let mut stored: Stored = self.broker.dispatch(
             Attempt {
                 call: &call,
                 grant: Some(&grant),
@@ -186,6 +189,9 @@ impl Driver for Host {
             &mut None,
             |_| serde_json::from_slice(&self.data),
         )??;
+        if let Some(methods) = &self.definition.dynamic {
+            methods.read(&mut stored.amount)?;
+        }
         Ok(View {
             object: self.object,
             revision: self.revision,

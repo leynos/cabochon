@@ -73,7 +73,7 @@ exclude the supplied host and the fixtures.
 
 | Source under `crates/cabochon-runtime/tests/authoring/` | Case suffix        | Lines | Bytes | Additional concepts                                              |
 | ------------------------------------------------------- | ------------------ | ----: | ----: | ---------------------------------------------------------------- |
-| `direct.rs`                                             | `case_1_rust`      | 13    | 367   | Imports, function, struct construction and vector                |
+| `direct.rs`                                             | `case_1_rust`      | 14    | 390   | Imports, function, struct construction and vector                |
 | `currency.selectors`                                    | `case_2_compact`   | 5     | 109   | Ordered declarations                                             |
 | `currency.objective`                                    | `case_3_objective` | 6     | 158   | Implementation block, typed method signatures and argument label |
 
@@ -94,3 +94,27 @@ transaction publishes the placement in Enfilade history. Reopening decodes the
 stored reference and queries the current source again. The prototype measures
 text presentation and in-memory interoperability. A rendered window, durable
 storage and human usability require separate evidence.
+
+## Reproducing the dynamic route
+
+The [Rhai source](../crates/cabochon-runtime/tests/authoring/currency.rhai)
+uses 14 lines and 461 bytes under the same counting rule. It adds functions,
+function pointers, maps, trait composition and a runtime type check. The Rust
+sample now explicitly selects native methods, adding one line to that sample.
+Supply the script, then run:
+
+```sh
+cargo test -p cabochon-runtime --test authoring dynamic_contract -- --nocapture
+```
+
+The initial and edited amounts match the other three routes. The host requires
+a query and edit function. An empty composition fails with
+`missing method query`. The script receives integer amounts and currency codes.
+The broker retains authority. A test changes the script results by one and two
+minor units to detect a binding that bypasses either function.
+
+The comparison accepts repository-owned scripts up to 4096 bytes. Each
+evaluation has a 4096-operation limit, eight call levels, expression depth
+limits of 32 at top level and 16 in functions, 256-byte strings and collections
+of at most 16 elements. These limits bound the example. Running third-party
+code would require a separate isolation decision.
