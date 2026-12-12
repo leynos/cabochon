@@ -30,6 +30,7 @@ license = "ISC"
 repository = "https://github.com/leynos/cabochon"
 
 [workspace.dependencies]
+unicode-segmentation = "1.14.0"
 png = "0.18.1"
 sha2 = "0.11.0"
 base64 = "0.22.1"
