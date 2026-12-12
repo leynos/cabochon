@@ -201,17 +201,17 @@ fn has_action_input(action: &Value, input: &str) -> bool {
         .is_some()
 }
 
-/// Detects missing Cranelift or explicit Whitaker rollout pins.
+/// Detects a Cranelift request or explicit Whitaker rollout pins.
 fn whitaker_inputs_are_invalid(action: &Value) -> bool {
-    // GitHub accepts both YAML boolean true and the quoted action-input form.
-    let uses_cranelift = action
+    // GitHub accepts both YAML boolean false and the quoted action-input form.
+    let disables_cranelift = action
         .get("with")
         .and_then(|inputs| inputs.get("cranelift"))
-        .is_some_and(|value| value == &Value::Bool(true) || value.as_str() == Some("true"));
+        .is_some_and(|value| value == &Value::Bool(false) || value.as_str() == Some("false"));
     let overrides_rolling_inputs =
         has_action_input(action, "suite-version") || has_action_input(action, "installer-version");
 
-    !uses_cranelift || overrides_rolling_inputs
+    !disables_cranelift || overrides_rolling_inputs
 }
 
 /// Checks the consumer-specific inputs on installers and Markdown lint.
@@ -326,10 +326,10 @@ fn ci_installers_precede_their_consumers() {
     INSTALL_WHITAKER,
     "example/incorrect@0000000000000000000000000000000000000000"
 )]
-#[case::suite_pinned("cranelift: true", "cranelift: true\n          suite-version: '1.0'")]
-#[case::cranelift_disabled("cranelift: true", "cranelift: false")]
-#[case::cranelift_absent("cranelift: true", "")]
-#[case::cranelift_unrecognized("cranelift: true", "cranelift: maybe")]
+#[case::suite_pinned("cranelift: false", "cranelift: false\n          suite-version: '1.0'")]
+#[case::cranelift_enabled("cranelift: false", "cranelift: true")]
+#[case::cranelift_absent("cranelift: false", "")]
+#[case::cranelift_unrecognized("cranelift: false", "cranelift: maybe")]
 #[case::installer_conditional(
     INSTALL_WHITAKER,
     "leynos/shared-actions/.github/actions/install-whitaker@LIVE\n        if: false"
@@ -365,12 +365,12 @@ fn ci_install_mutations_are_detected(#[case] old: &str, #[case] new: &str) {
     );
 }
 
-/// Both YAML representations of the enabled input retain the approved route.
+/// Both YAML representations of the disabled input retain the approved route.
 #[rstest]
-#[case::boolean_true("cranelift: true")]
-#[case::quoted_true("cranelift: 'true'")]
-fn whitaker_accepts_enabled_cranelift(#[case] input: &str) {
-    let workflow = CI.replacen("cranelift: true", input, 1);
+#[case::boolean_false("cranelift: false")]
+#[case::quoted_false("cranelift: 'false'")]
+fn whitaker_accepts_disabled_cranelift(#[case] input: &str) {
+    let workflow = CI.replacen("cranelift: false", input, 1);
     let found = ci_install_problems(&workflow).expect("read Whitaker input");
     assert!(found.is_empty(), "{found:?}");
 }

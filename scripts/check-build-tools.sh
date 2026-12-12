@@ -42,7 +42,7 @@ if ! rustup toolchain list | grep -q "^$toolchain"; then
   status=1
 else
   installed_components=$(rustup component list --toolchain "$toolchain" --installed)
-  for component in rustfmt clippy rust-analyzer llvm-tools-preview rustc-codegen-cranelift-preview; do
+  for component in rustfmt clippy rust-analyzer llvm-tools-preview; do
     # rustup accepts the -preview aliases but lists their installed names
     # without that suffix.
     installed_name=${component%-preview}

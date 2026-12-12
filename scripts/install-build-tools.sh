@@ -7,7 +7,7 @@ repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 prefix=${BUILD_TOOLS_PREFIX:-$HOME/.local}
 mold_version=$(<"$repo_root/tools/mold/VERSION")
 toolchain=$(sed -nE 's/^channel = "([^"]+)"$/\1/p' "$repo_root/rust-toolchain.toml")
-component_list=(rustfmt clippy rust-analyzer llvm-tools-preview rustc-codegen-cranelift-preview)
+component_list=(rustfmt clippy rust-analyzer llvm-tools-preview)
 
 if [[ ! $mold_version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || ! $toolchain =~ ^nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
   echo "Invalid \`mold\` or nightly toolchain pin; inspect tools/mold/VERSION and rust-toolchain.toml" >&2

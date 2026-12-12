@@ -78,7 +78,8 @@ fn installer_checks_local_fixture_for_supported_architectures(
     assert_contains(&log, "rustup toolchain install nightly-");
     assert_contains(&log, "--profile minimal");
     assert_contains(&log, "--component rustfmt");
-    assert_contains(&log, "--component rustc-codegen-cranelift-preview");
+    assert_contains(&log, "--component llvm-tools-preview");
+    assert_excludes(&log, "rustc-codegen-cranelift");
     Ok(())
 }
 
@@ -201,5 +202,54 @@ fn make_installer_runs_install_then_check_and_propagates_failure() -> io::Result
     let check_failure = fixture.run_make_route(&[("MAKE_PROBE_CHECK_STATUS", "8")])?;
     assert_failure(&check_failure, "check failure passed");
     assert_text_eq(&fixture.make_route_log()?, "install\ncheck\n");
+    Ok(())
+}
+
+/// A minimal LLVM installation is sufficient, but its tools remain mandatory.
+#[rstest]
+#[case::llvm_only("llvm-tools-host", true)]
+#[case::missing_llvm("rustc-codegen-cranelift-host", false)]
+fn preflight_checks_llvm_tools(#[case] tools: &str, #[case] accepted: bool) -> io::Result<()> {
+    let manifest: toml::Value =
+        toml::from_str(include_str!("../rust-toolchain.toml")).expect("parse pinned toolchain");
+    let toolchain = manifest.get("toolchain").expect("toolchain table");
+    let channel = toolchain
+        .get("channel")
+        .and_then(toml::Value::as_str)
+        .expect("nightly pin");
+    let components = toolchain
+        .get("components")
+        .and_then(toml::Value::as_array)
+        .expect("components");
+    for component in components {
+        assert_excludes(component.as_str().expect("component"), "cranelift");
+    }
+    let result = std::process::Command::new("bash")
+        .args([
+            "-c",
+            r#"
+rustup() {
+    case "$1 $2" in
+        "toolchain list") echo "$PIN" ;;
+        "component list") printf '%s\n' rustfmt-host clippy-host rust-analyzer-host "$TOOLS" ;;
+        *) exit 2 ;;
+    esac
+}
+export -f rustup
+exec bash scripts/check-build-tools.sh
+"#,
+        ])
+        .env_remove("CARGO_ENCODED_RUSTFLAGS")
+        .env("CHECK_MOULD", "no")
+        .env("CHECK_CLANG", "no")
+        .env("PIN", channel)
+        .env("TOOLS", tools)
+        .output()?;
+    if accepted {
+        assert_success(&result, "LLVM-only preflight");
+    } else {
+        assert_failure(&result, "missing LLVM tools must fail");
+        assert_stderr_contains(&result, "Component llvm-tools-preview is missing");
+    }
     Ok(())
 }
