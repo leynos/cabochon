@@ -239,11 +239,25 @@ plan, and `T` a decision made for this task-level plan.
 - [x] (2026-12-12) Exchange version 1 scenes through private records and
   exercise all six node kinds, output targets and gamut intents.
 - [ ] EP-M1: scene model and scene documents.
+- [x] (2026-12-12) Implement display and page projection, exact inverse
+  round trips, outward snapping and the explicit antialiasing margin. Verus
+  checks the mathematical split, interval and pixel coverage lemmas.
 - [ ] EP-M2: resolution, device mapping, hit testing, damage, and
   accessibility nodes.
 - [ ] EP-M3: Verus proofs, formal CI workflow, and ADR 0009 accepted.
 
 ## Surprises & discoveries
+
+- 2026-12-12. A combined symbolic quotient and signed interval comparison
+  exceeded the 150-second Kani run budget. Separate the production numerator
+  and narrowing checks. Use Verus for the mathematical floor interval, Kani
+  witnesses for both results at three display scales and on paper, and an
+  independent rational property test for the composed API. CaDiCaL verified the
+  production numerator for every displacement on paper and at 100%, 125% and
+  200% in 41.8 seconds. Z3 checked both extreme displacements at every scale
+  and narrowing over all signed 128-bit inputs. A single exhaustive check of
+  the composed quotient remains open. Inverse mapping returns a range error
+  because host pointer coordinates can exceed the scene domain.
 
 - Observation: the lint baseline denies `float_arithmetic` and the lossy cast
   lints. Impact: integer geometry is the natural representation and makes the
@@ -1349,7 +1363,7 @@ pub fn resolve(scene: &Scene, layout: &dyn TextLayout) -> Result<ResolvedScene, 
 pub struct DeviceMapping { pub origin: Point, pub scale: Scale120 }
 impl DeviceMapping {
     pub fn scene_to_device(&self, point: Point) -> DevicePoint;
-    pub fn device_to_scene(&self, point: DevicePoint) -> Point;
+    pub fn device_to_scene(self, point: DevicePoint) -> Result<Point, GeometryOutOfRange>;
     pub fn snap_out(&self, rect: Rect) -> PixelRect; // no margin; see dilated_by_one
     pub fn to_backend_units(&self, point: Point) -> Result<BackendPoint, GeometryOutOfRange>; // 1/256 px, |v| < 2^24
 }
