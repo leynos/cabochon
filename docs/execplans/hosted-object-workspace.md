@@ -45,6 +45,8 @@ with an independent scene oracle. Exercise recovery after each durable write.
   invariant. Both negative controls expose mixed generations. Check each phase
   separately because an arbitrary journal mismatch can also show complete loss
   or an aborted early write.
+- [x] Exercise 1.2.3 through the broker and an in-memory journal. Inject
+  faults into the reference adapter and check the first failed observation.
 - [ ] Exercise real provider recovery and compare authoring routes.
 - [ ] Reopen currency embeds through both authoring routes.
 - [ ] Exercise knowledge workflows and record the evaluation decision.
@@ -88,6 +90,17 @@ The root still ships a greeting. The four approved plans reserve ADR numbers
   `cargo test -p cabochon-runtime --test recovery` and all workspace gates. The
   model cannot establish filesystem durability or progress without eventual
   availability.
+
+- 2026-12-12. For 1.2.3, exercise one disposable object through an external
+  test adapter. Compare independently supplied discovery and query results,
+  published revisions and opaque extension bytes. Denied writes must never
+  reach a provider. Preparing a change leaves the old view visible. Restart
+  twice before and after a decision, then submit a stale edit. Run
+  `cargo test -p cabochon-runtime --test provider` with faulty adapters for
+  each observation, then all workspace gates. Keep the adapter independent of
+  runtime types and use the public broker and history in the reference test.
+  This test addresses one participant. The state model covers atomicity between
+  participants.
 
 ## Outcomes & retrospective
 

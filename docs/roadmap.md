@@ -102,12 +102,13 @@ Its outcome gates every tool-aware workflow. See `cabochon-design.md` §§5, 7.2
   - Complete: [ADR 0015](adrs/adr-0015-publish-one-transaction-decision.md)
     defines recovery. The [two-provider model](../crates/cabochon-runtime/tests/recovery.rs)
     finds no partially visible commit and detects two faulty adapters.
-- [ ] 1.2.3. Implement contract-test harnesses for object providers.
+- [x] 1.2.3. Implement contract-test harnesses for object providers.
   - Requires 1.2.1 and 1.2.2.
   - Cover descriptor discovery, selector invocation, capability denial,
     revision conflict, transaction recovery, and unknown-field preservation.
-  - Success: later providers can prove compliance without importing runtime
-    internals.
+  - Complete: the [provider kit](../crates/cabochon-provider-testkit/)
+    exercises [public operations](../crates/cabochon-runtime/tests/provider.rs)
+    without depending on runtime internals.
 
 ### 1.3. Compare developer authoring paths
 
