@@ -2,6 +2,14 @@ schema = 1
 
 [patterns]
 ignore = [
+  # Krilla's public types and field names.
+  'color::rgb',
+  'vello_cpu::color::PremulRgba8',
+  'rgb::Color',
+  'miter_limit:',
+  'tagging::[{]Artifact, ArtifactType,',
+  'ContentTag::Artifact[(]Artifact::with_kind',
+  'ArtifactType::Layout',
   'Join::Miter',
   'with_miter_limit',
   'Color as Ink',

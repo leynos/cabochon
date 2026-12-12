@@ -15,6 +15,8 @@ cabochon-lapidary = { path = "../cabochon-lapidary" }
 unicode-segmentation.workspace = true
 
 [dev-dependencies]
+serde_json.workspace = true
+cabochon-burin = { path = "../cabochon-burin", version = "0.1.0" }
 hayro-interpret = "0.8.0"
 kurbo = "0.13.1"
 krilla = { version = "0.8.2", default-features = false, features = ["raster-images"] }
