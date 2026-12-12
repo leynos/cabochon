@@ -481,6 +481,13 @@ disjoint row spans before writing to the displayed buffer. Its report describes
 every committed span. A failed preparation leaves both the scene and the
 displayed pixels unchanged.
 
+Burin's semantic workstations preserve Lapidary placement paths. The
+accessibility adapter keeps the ordered tree. The hit adapter retains region
+identifiers and clips alongside a viewport pick buffer. The clipboard adapter
+pairs the exact media rectangle with its PNG preview. Their private `wire`
+module owns versioned JSON and charges serialized bytes through `bytebudget`.
+Hosts choose which payloads to publish.
+
 ### 8.5. Enfilade object graph
 
 Enfilade resolves object identifiers, revisions, selectors, semantic links, and

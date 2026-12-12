@@ -172,6 +172,9 @@ decision made for the task-level plans.
   combinations of cap and join.
 - [ ] EP-M1: fonts, text layout, float boundary, raster, and thumbnail.
 - [ ] EP-M2: interactive surface and invalidation.
+- [x] Serialize accessibility and exact clip geometry, compare device picks
+  against the resolved scene and decode the clipboard PNG. Add the requested
+  `bytebudget` dependency to the wire module for bounded writes.
 - [ ] EP-M3: hit map, accessibility, clipboard geometry, failure handling,
   and metrics.
 - [ ] EP-M4: PDF read-back device and precision spike.

@@ -123,6 +123,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
 
 [[package]]
+name = "bytebudget"
+version = "0.0.1-rc.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0a333b10952faa5bba198eae85398341c643ed4bce31ae9efb3d8feb22979d25"
+
+[[package]]
 name = "bytemuck"
 version = "1.25.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -164,16 +170,20 @@ dependencies = [
 name = "cabochon-burin"
 version = "0.1.0"
 dependencies = [
+ "bytebudget",
  "cabochon-fonts",
  "cabochon-lapidary",
  "fearless_simd",
  "fontique",
  "googletest",
+ "insta",
  "parley",
  "png",
  "pretty_assertions",
  "proptest",
  "rstest",
+ "serde",
+ "serde_json",
  "sha2",
  "skrifa",
  "thiserror 2.0.21",
