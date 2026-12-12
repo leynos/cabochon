@@ -226,15 +226,15 @@ This step answers whether documents can own structure while embedded objects
 retain independent identity. The result informs editor and project boundaries.
 See `cabochon-design.md` §§7.1, 7.3, 9.2, and 10.
 
-- [ ] 3.1.1. Implement note documents, links, and the project tree.
+- [x] 3.1.1. Implement note documents, links, and the project tree.
   - Requires phase 2.
   - Preserve link identity across note renames and moves.
   - Success: a project exports, imports, and reopens with its note graph intact.
-- [ ] 3.1.2. Implement the common embed envelope and presentation placeholder.
+- [x] 3.1.2. Implement the common embed envelope and presentation placeholder.
   - Requires 3.1.1.
   - Handle available, opaque, unavailable, stale, and malformed object states.
   - Success: provider removal never deletes or silently flattens an embed.
-- [ ] 3.1.3. Add document editing transactions and undo across note and embed
+- [x] 3.1.3. Add document editing transactions and undo across note and embed
   operations.
   - Requires 3.1.2.
   - Success: insertion, removal, move, and presentation change undo without

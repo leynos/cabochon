@@ -107,6 +107,7 @@ pub(super) fn permitted(package: &str, module: &str, external: &str) -> Option<b
         "cabochon-clerestory-hosted" => desktop(module, external),
         "cabochon-hello-window" => sample_dependency(module, external),
         "cabochon-desk" => desk(module, external),
+        "cabochon-workspace" => workspace(module, external),
         _ => return None,
     })
 }
@@ -133,4 +134,21 @@ fn reject_desk_leaks(#[case] name: &str) {
     let findings = super::evaluate("cabochon-desk", "project", &aliases, "use dep::Thing;")
         .expect("valid probe");
     assert!(!findings.is_empty(), "accepted {name} in project commands");
+}
+
+/// Keep token spelling private to the envelope adapter.
+fn workspace(module: &str, external: &str) -> bool {
+    match external {
+        "hex" => module == "wire",
+        "thiserror" => module == "main",
+        _ => true,
+    }
+}
+
+#[rstest::rstest]
+fn reject_workspace_leaks() {
+    let aliases = super::Aliases::from([("dep".into(), "hex".into())]);
+    let findings = super::evaluate("cabochon-workspace", "notes", &aliases, "use dep::Thing;")
+        .expect("valid probe");
+    assert!(!findings.is_empty(), "note policy decoded wire tokens");
 }

@@ -17,6 +17,7 @@ fn check_edges(package: &str, actual: &BTreeSet<&str>) -> Result<(), String> {
         "cabochon-store" => store_edges(),
         "cabochon-currency" => currency_edges(),
         "cabochon-desk" => desk_edges(),
+        "cabochon-workspace" => workspace_edges(),
         "cabochon-clerestory-hosted" => host_edges(),
         "cabochon-clerestory" => BTreeSet::from([
             "unicode-segmentation",
@@ -104,6 +105,7 @@ fn workspace_respects_substrate_boundaries() {
             "cabochon-store",
             "cabochon-currency",
             "cabochon-desk",
+            "cabochon-workspace",
             "cabochon-substrate-testkit"
         ]),
         "every workspace member needs an explicit dependency policy"
@@ -226,6 +228,18 @@ fn desk_edges() -> BTreeSet<&'static str> {
         "monotony",
         "serde",
         "serde_json",
+        "thiserror",
+    ])
+}
+
+/// Workspace commands compose the coordinator and provider envelopes.
+fn workspace_edges() -> BTreeSet<&'static str> {
+    BTreeSet::from([
+        "cabochon-store",
+        "cabochon-enfilade",
+        "serde",
+        "serde_json",
+        "hex",
         "thiserror",
     ])
 }

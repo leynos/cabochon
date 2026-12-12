@@ -943,3 +943,20 @@ as a link. A document update validates the observed source head at publication.
 A source edit leaves the document revision unchanged. The inspector derives
 selector metadata from discovery and scope from current host policy. Keep
 grants and editor state out of the serialized document.
+
+### Knowledge project ownership
+
+The workspace application owns a versioned catalogue and bounded notes.
+Enfilade and the store remain the only identity and publication authorities. A
+catalogue entry indexes a note identifier and its unique folder and title.
+Folder names have no role in resolving links. Each note owns its location
+history, ordered placements, text, outgoing links and undo history. Each
+history cursor names an earlier revision of the same object. New edits record
+the current head, while undo publishes the earlier content and its previous
+cursor as a fresh revision.
+
+The local session has exclusive access to one user-selected project. Editor
+commands are the application boundary. Presentation code reads immutable
+snapshots and cannot commit. The workspace may copy unknown envelopes only
+through store import and export. An unavailable view cannot authorize an edit
+or replace the underlying payload.
