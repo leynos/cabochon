@@ -394,6 +394,19 @@ and resource declarations. Version dispatch precedes payload conversion.
 Validation runs before encoding and after import. The public API exposes domain
 errors and keeps JSON values and decoder diagnostics private.
 
+Lapidary subtracts the physical origin before scaling. Display coordinates
+retain a whole pixel and a non-negative remainder over 1,143,000 (9,525 EMU per
+reference pixel times 120 scale steps). Splitting the displacement before
+multiplication keeps the whole and fractional products in signed 64-bit
+integers across all positive 32-bit scales. Inverse mapping floors to EMU and
+returns a range error for a pointer outside the scene domain.
+
+Damage snaps minimum edges down and maximum edges up. A caller that needs
+antialiasing coverage adds the separate one-pixel margin. Renderer coordinates
+floor directly to 1/256 pixel or 1/256 point with a signed 128-bit
+intermediate. Both conversions reject quantized magnitudes at or above 2^24.
+Page output uses 12,700 EMU per point regardless of display scale.
+
 ### 8.4. Burin renderer
 
 Burin turns Lapidary scenes into concrete output: Wayland buffers, software
