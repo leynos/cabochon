@@ -534,6 +534,14 @@ The [currency authoring contract](currency-contract-v1.md) fixes one source,
 two presentations and a live placement. Every candidate uses the same example
 and compares results against the independent fixture in `tests/fixtures/`.
 
+The authoring experiment binds direct Rust and parsed declarations to the same
+broker. Logos identifies tokens and Chumsky checks each complete declaration.
+Each candidate supplies selector bindings and presentation definitions. The
+test host owns transactions, the journal, placement and grants. Use the
+existing provider test kit to check recovery and the shared fixture for
+cross-binding comparisons. Keep the experiment test-only until the selection
+decision.
+
 The first slice creates a currency object with a base-currency identity, at
 least two currency presentations, and a document embed. It must run inside a
 Clerestory window whose menu, commands, strings, and basic layout come from

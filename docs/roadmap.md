@@ -123,11 +123,13 @@ ADR, not three permanent runtimes. See `cabochon-design.md` §§7.1, 9.1, and 15
   - Complete: the [version 1 contract](currency-contract-v1.md) and
     [shared fixture](../tests/fixtures/currency-v1.json) define the same
     observations for every authoring path.
-- [ ] 1.3.2. Prototype the currency object through direct Rust and
+- [x] 1.3.2. Prototype the currency object through direct Rust and
   selector-declaration prototypes, including one Objective Rust-shaped
   candidate.
   - Requires 1.3.1.
-  - Measure authored concepts, steps to first presentation, diagnostics, and
+  - Complete: the
+    [comparison](currency-contract-v1.md#reproducing-the-first-three-authoring-routes)
+    records authored concepts, steps to first presentation, diagnostics and
     access to lower-level capabilities.
 - [ ] 1.3.3. Prototype the same object through one trait-oriented dynamic
   language surface.
