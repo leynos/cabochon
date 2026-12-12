@@ -167,29 +167,29 @@ impl Transform {
         ty: Emu::ZERO,
     };
 
-    /// Round only the upper edge of each axis-aligned clip outwards.
-    /// A half-unit strip starting at zero still contains column zero.
+    /// Round the two clip edges separately so that a shear cannot erase
+    /// the width of a strip. For example, x/2 + y on [0, 1) at y = 1
+    /// covers column one with an exclusive edge at two.
     pub(crate) fn clip_corner(self, point: Point, rect: Rect) -> Result<Point, GeometryOutOfRange> {
-        let mut mapped = self.apply(point)?;
-        let aligned = self.xy == Fixed16::ZERO && self.yx == Fixed16::ZERO;
-        let swapped = self.xx == Fixed16::ZERO && self.yy == Fixed16::ZERO;
-        let upper = |c: Fixed16, high: bool| {
-            if high {
+        let edge = |c: Fixed16, value: Emu, high: Emu| {
+            let raw = c.product(value);
+            let upper = if value == high {
                 c.to_bits() > 0
             } else {
                 c.to_bits() < 0
-            }
-        };
-        if aligned || swapped {
-            let raise = |value: Emu, a: Fixed16, b: Fixed16| {
-                let is_max = upper(a, point.x == rect.max.x) || upper(b, point.y == rect.max.y);
-                let fraction = (a.product(point.x) + b.product(point.y)) & 0xffff;
-                Emu::from_emu(value.to_emu() + i64::from(is_max && fraction != 0))
             };
-            mapped.x = raise(mapped.x, self.xx, self.xy)?;
-            mapped.y = raise(mapped.y, self.yx, self.yy)?;
-        }
-        Ok(mapped)
+            if upper { -((-raw) >> 16) } else { raw >> 16 }
+        };
+        let row = |a: Fixed16, b: Fixed16, shift: Emu| -> Result<Emu, GeometryOutOfRange> {
+            let scaled = edge(a, point.x, rect.max.x) + edge(b, point.y, rect.max.y);
+            let translated = scaled + i128::from(shift.to_emu());
+            let count = i64::try_from(translated).map_err(|_| GeometryOutOfRange)?;
+            Ok(Emu::from_emu(count)?)
+        };
+        Ok(Point {
+            x: row(self.xx, self.xy, self.tx)?,
+            y: row(self.yx, self.yy, self.ty)?,
+        })
     }
 
     /// Map a point onto the integer lattice.
