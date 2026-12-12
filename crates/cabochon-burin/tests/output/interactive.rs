@@ -170,3 +170,31 @@ fn reject_unbounded_damage(
     );
     Ok(())
 }
+
+#[rstest]
+fn offscreen_exposure_and_work_limit(
+    page: Result<Scene, Error>,
+    view: Result<RasterRequest, Error>,
+) -> Result<(), Error> {
+    let scene = snapshot(&page?)?;
+    let request = view?;
+    let mut surface = full(&scene, request)?;
+    let distant = cabochon_lapidary::Rect::new(point(70, 70), point(71, 71))?;
+    let offscreen = Damage {
+        regions: vec![distant],
+    };
+    let report = surface.redraw(&scene, &offscreen, &request.mapping)?;
+    verify_true!(report.writes.is_empty()).map_err(|e| e.to_string())?;
+    let a = cabochon_lapidary::Rect::new(point(1, 1), point(2, 2))?;
+    let b = cabochon_lapidary::Rect::new(point(4, 4), point(5, 5))?;
+    let excessive = Damage {
+        regions: [a, b].repeat(32_769),
+    };
+    verify_true!(
+        surface
+            .redraw(&scene, &excessive, &request.mapping)
+            .is_err()
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(())
+}

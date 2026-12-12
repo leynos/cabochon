@@ -29,6 +29,12 @@ pub enum WorkstationKind {
     Thumbnail,
     /// Stateful on-screen buffer.
     Interactive,
+    /// Logical tree projection.
+    Accessibility,
+    /// Picking geometry and viewport samples.
+    HitMap,
+    /// Transfer geometry and preview.
+    Clipboard,
 }
 
 /// Output failure with no source strings or image bytes in diagnostics.

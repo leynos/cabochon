@@ -183,3 +183,15 @@ proptest::proptest! {
         proptest::prop_assert!(result.caret_stops.iter().map(|c|c.origin.x).is_sorted(),"caret order");
     }
 }
+
+#[rstest]
+fn reject_invalid_language(session: Result<ParleyTextLayout, FontLoadError>) {
+    let mut run = label("a");
+    run.language = LanguageTag("!!".into());
+    let engine = session.expect("register fonts");
+    assert_eq!(
+        engine.layout(&run),
+        Err(TextLayoutError::InvalidLayout),
+        "invalid language tag silently ignored"
+    );
+}

@@ -353,3 +353,5 @@ fn reject_unrepresentable_clip(
 }
 #[path = "output/interactive.rs"]
 mod interactive;
+#[path = "output/semantic.rs"]
+mod semantic;
