@@ -2,7 +2,7 @@
 name = "cabochon-burin"
 version = "0.1.0"
 publish = false
-rust-version = "1.89"
+rust-version = "1.92"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
@@ -11,6 +11,7 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+krilla = { version = "0.8.2", default-features = false, features = ["raster-images"] }
 metrics = "0.24.3"
 monotony.workspace = true
 tracing.workspace = true
@@ -30,6 +31,8 @@ fearless_simd = { version = "0.7.0", features = ["force_support_fallback"] }
 png.workspace = true
 
 [dev-dependencies]
+camino = "1.2.5"
+cap-std = { version = "4.0.2", features = ["fs_utf8"] }
 monotony = { workspace = true, features = ["test-util"] }
 metrics-util = { version = "0.20.1", default-features = false, features = ["debugging"] }
 tracing-subscriber = { version = "0.3.23", default-features = false, features = ["registry"] }

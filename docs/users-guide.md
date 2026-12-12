@@ -50,3 +50,21 @@ The generated `Makefile` exposes these public targets:
 Install `clang`, `lld`, `mold`, `python3`, and `cargo-audit` before running the
 full generated workflow locally on Linux. See the developer guide for the local
 build-tooling installs beyond these.
+
+## Compare screen, clipboard and print output
+
+With the repository toolchain installed, choose a dedicated output directory.
+The example creates the directory and replaces its named output files.
+
+```sh
+cargo run -p cabochon-burin --example render_all -- --out target/burin
+```
+
+Open `content.pdf` and `content.png` to compare the rotated bilingual label,
+two-tone swatch and clipped bar. The example also writes `thumbnail.png`,
+`content-print.pdf`, `accessibility.json`, `hit-map.json` and a `clipboard`
+directory containing a PDF, PNG and geometry. The 240 by 160 screen buffer in
+`interactive.rgba` contains premultiplied red, green, blue and alpha bytes in
+row order. The example leaves the system clipboard and printer untouched. If
+writing fails, correct the directory permissions or available space and repeat
+the command to replace any partial output.

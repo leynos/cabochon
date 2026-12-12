@@ -180,10 +180,18 @@ decision made for the task-level plans.
 - [ ] EP-M3: hit map, accessibility, clipboard geometry, failure handling,
   and metrics.
 - [ ] EP-M4: PDF read-back device and precision spike.
+- [x] Verify PDF and clipboard bytes, marked Hebrew text, print boxes, an ICC
+  profile, display-only curves, image placement and corrupt-image rejection.
+  The reader maps source image pixels from the top left.
 - [ ] EP-M5: PDF and print workstations, full parity suite, and roadmap
   ticks.
 
 ## Surprises & discoveries
+
+The first mixed-media print failed PDF/A-2b validation because the writer
+requested image interpolation. Disable that hint across the vector adapters.
+The demonstration now writes ten files and its behaviour scenario checks PDF,
+print, clipboard, accessibility, picking and the actual display pixels.
 
 The independent Hayro device recovered the handwritten page's clip, triangle
 and Helvetica baseline exactly. With Krilla 0.8.2 and Hayro Interpret 0.8.0,

@@ -803,3 +803,21 @@ libraries only emit events and metrics.
     accessed 10 July 2026.
 [^4]: [Étoilé LanguageKit](https://etoileos.com/etoile/features/languagekit/),
     accessed 10 July 2026.
+
+### Vector workstation implementation for section 8.4
+
+Burin owns one Krilla adapter shared by PDF, clipboard and print. Print accepts
+only scenes resolved with a print intent so hidden printable layers and visible
+non-printable layers cannot be confused. The ticket preserves physical page
+coordinates. PDF coordinates are relative to the media origin. The adapter uses
+the resolved accessibility tree for structure, logical text for marked spans
+and shared shaped glyph positions for painting. Local coordinates and page
+extents are limited to 14,400 points. The working comparison tolerance is 127
+EMU (0.01 point). The testkit alone interprets output with Hayro. See the
+measurements in the [Burin plan](execplans/1-0-4-burin-output-contract.md).
+
+Lapidary propagates each ancestor's print exclusion to resolved items. PDF and
+clipboard metadata identify visible, excluded commands by zero-based paint
+ordinal in `screen-only-N` keywords. These are descriptive markers. Only the
+print workstation guarantees exclusion. Its output is prepared with Krilla's
+PDF/A-2b validation. No physical print job is submitted.

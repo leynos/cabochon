@@ -82,6 +82,8 @@ pub enum Content {
 /// One visible paint operation.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ResolvedItem {
+    /// False if this placement or any enclosing layer excludes print.
+    pub printable: bool,
     /// Placement-specific identity.
     pub path: NodePath,
     /// Local to scene mapping.

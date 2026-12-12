@@ -16,6 +16,7 @@ fn check_edges(package: &str, actual: &BTreeSet<&str>) -> Result<(), String> {
         "cabochon-burin" => BTreeSet::from([
             "cabochon-lapidary",
             "vello_cpu",
+            "krilla",
             "fearless_simd",
             "png",
             "serde",
