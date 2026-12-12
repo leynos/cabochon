@@ -175,3 +175,11 @@ compact and omits build output such as `target/`.
 Update this document when the repository gains a new top-level directory, a new
 long-lived documentation category, a new workflow file, or a changed ownership
 boundary that would otherwise make the tree misleading.
+
+### Escutcheon
+
+`crates/cabochon-escutcheon` owns the versioned application resource schema,
+source adapters, diagnostic locations, command and shortcut catalogue,
+localized messages and icon conversion. Applications and the resource checker
+consume the same compiler. Rendering, event routing and object access belong to
+clients. No resource declaration grants authority.

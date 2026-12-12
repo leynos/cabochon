@@ -21,7 +21,8 @@ fn leaks(api: &public_api::PublicApi, local: &str) -> BTreeSet<String> {
                         .is_some_and(|(name, _)| {
                             !matches!(name, "std" | "core" | "alloc" | "Self")
                                 && name != local
-                                && !(local == "cabochon_burin" && name == "cabochon_lapidary")
+                                && !(matches!(local, "cabochon_burin" | "cabochon_escutcheon")
+                                    && name == "cabochon_lapidary")
                         })
                 })
                 .then_some(rendered)
@@ -51,6 +52,7 @@ fn build(manifest: &camino::Utf8Path) -> Result<public_api::PublicApi, Error> {
 #[case("cabochon-lapidary")]
 #[case("cabochon-fonts")]
 #[case("cabochon-burin")]
+#[case("cabochon-escutcheon")]
 fn substrate_exposes_only_domain_and_standard_types(#[case] package: &str) -> Result<(), Error> {
     let manifest = camino::Utf8Path::new(env!("CARGO_MANIFEST_DIR"))
         .join(format!("crates/{package}/Cargo.toml"));
