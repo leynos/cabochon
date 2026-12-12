@@ -430,3 +430,39 @@ failures and one refusal were observable. The restored pixel and placement
 identities matched. No established Obsidian vault or participant observation
 was available. ADR 0018 narrows the engineering scope. Human comparative
 evidence remains open.
+
+## EP-M4a Validate explicit relationship outcomes
+
+Apply ADR 0005 to the narrowed exercise in ADR 0018. Explore the transition
+relation for one persisted result and one address with two possible values and
+locations. The source is a stable identity. Runtime restart drops volatile work
+and authority. Every observation checks current policy first. A refresh can
+publish only a value read under authority from the expected revision. Failure
+retains the previous success privately. Invalidate pending reads when the
+source moves or changes. Exclude scheduling fairness and persistence faults
+already covered by EP-M2a.
+
+Use Stateright breadth-first search to exhaustion. Check that current agrees
+with the source, denial hides the cache, refresh failure preserves the previous
+success, and recovery can reach current again. Inject omission of the authority
+check and loss of retained data to demonstrate sensitivity. Run the focused
+model test and the full gates before accepting the model.
+
+## EP-M4b Apply formulae at the selection
+
+Use typed selectors for note fields, frame cells, labelled flowchart nodes and
+currency balances. A tool query accepts a selection in a specific host.
+Unsupported objects never offer a formula. Resolve addresses through a scoped
+broker grant for each source. Persist expression, addresses, revisions and
+successful result in one relationship object. Use a checked integer grammar and
+reject mixed units. Keep authority outside the project. Include every source
+revision in the commit read set and validate grants again at the decision.
+Repeat across independent processes, source moves, provider outages and
+withheld or revoked grants. Inspect every response for leakage. Run the common
+gates including the model after integration.
+
+EP-M4a checked 100 states with
+`cargo test -p cabochon-workspace --test relationship`. Three faulty policies
+lost the cache, invented a value or exposed denied data. The checker found a
+counterexample for each. EP-M4b must repeat the cases against the actual
+coordinator and broker.

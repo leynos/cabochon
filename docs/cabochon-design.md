@@ -988,3 +988,34 @@ escaping in the single-line inspector independent of the stored source.
 address-based formula exercise. The
 [workflow comparison](knowledge-workflows.md) distinguishes observed continuity
 from an outstanding human evaluation.
+
+### Live relationship observation
+
+This refines
+[ADR 0005](adrs/adr-0005-expose-live-relationship-state-explicitly.md) for
+explicit refresh of a selected relationship. Reopen by identity. A move changes
+the revision and preserves the address. A new process starts without grants.
+Pending reads never survive restart. Use this priority order at each
+observation.
+
+| Condition                                                 | State      | Visible result                        |
+| --------------------------------------------------------- | ---------- | ------------------------------------- |
+| Any read lacks authority                                  | Denied     | None                                  |
+| Authorized source unavailable or computation failed       | Broken     | Retain the previous success privately |
+| A refresh is evaluating a pinned snapshot                 | Refreshing | Mark the operation in progress        |
+| Current head differs from last successful source revision | Stale      | Mark the previous result as stale     |
+| All prerequisites and source revisions match              | Current    | Last successful result                |
+
+A new authorized refresh after recovery must read the sources again and
+revalidate every grant and revision before the durable decision. Keep a prior
+result on failure and never substitute zero. Stale and broken states require
+explicit recovery. The model can display a cached result under authority. The
+adapter may withhold a cache it cannot validate.
+
+The [Stateright model](../crates/cabochon-workspace/tests/relationship.rs)
+represents value and location independently. It invalidates pending work on a
+move, edit, crash or revocation. A separate monitor tracks successful
+decisions. The four source configurations, five cache configurations and five
+reachable permission, availability and pending combinations give 100 states.
+This is a finite safety check, with an explicit successful recovery sequence
+from every state. It does not prove eventual service availability.

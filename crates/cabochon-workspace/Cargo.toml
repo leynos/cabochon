@@ -32,6 +32,7 @@ thiserror.workspace = true
 hex = "0.4.3"
 
 [dev-dependencies]
+stateright="0.31.0"
 cap-std = "4.0.3"
 tempfile = "3.27.0"
 insta.workspace = true

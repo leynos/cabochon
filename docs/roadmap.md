@@ -302,7 +302,7 @@ This step answers what users see when sources update, move, disappear, or lose
 authorization. It closes the largest unresolved user contract before live data
 ships. See `cabochon-design.md` §§7.3, 11, and 15.
 
-- [ ] 4.1.1. Validate and refine the live-relationship state machine.
+- [x] 4.1.1. Validate and refine the live-relationship state machine.
   - Requires 3.3.3.
   - Define current, refreshing, stale, broken, and denied states.
   - Treat recoverability as a transition back to current that preserves the
@@ -311,7 +311,7 @@ ships. See `cabochon-design.md` §§7.3, 11, and 15.
     [ADR 0005](adrs/adr-0005-expose-live-relationship-state-explicitly.md).
   - Success: every source-change and failure transition refines the accepted
     safety states into one visible result.
-- [ ] 4.1.2. Model refresh, move, denial, provider crash, and recovery
+- [x] 4.1.2. Model refresh, move, denial, provider crash, and recovery
   sequences.
   - Requires 4.1.1.
   - Success: bounded exploration finds no silent transition from a valid value
