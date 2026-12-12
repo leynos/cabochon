@@ -47,6 +47,8 @@ with an independent scene oracle. Exercise recovery after each durable write.
   or an aborted early write.
 - [x] Exercise 1.2.3 through the broker and an in-memory journal. Inject
   faults into the reference adapter and check the first failed observation.
+- [x] Define 1.3.1 in the [shared contract](../currency-contract-v1.md).
+  Check identities, selector declarations, decisions and both conversions.
 - [ ] Exercise real provider recovery and compare authoring routes.
 - [ ] Reopen currency embeds through both authoring routes.
 - [ ] Exercise knowledge workflows and record the evaluation decision.
@@ -101,6 +103,16 @@ The root still ships a greeting. The four approved plans reserve ADR numbers
   runtime types and use the public broker and history in the reference test.
   This test addresses one participant. The state model covers atomicity between
   participants.
+
+- 2026-12-12. For 1.3.1–1.3.4, use one versioned JSON example of a
+  sterling amount, a rational euro conversion and a live placement. Check the
+  fixture independently with `cargo test -p cabochon-provider-testkit`.
+  Exercise direct Rust and declarations over one public broker in the authoring
+  spike. Compare a trait-based dynamic implementation against that same fixture
+  and cross-read edited values. Run each candidate on invalid input. Count
+  authored constructs, steps to first output and required host facilities. Keep
+  empirical developer preference an open question. Run the workspace gates for
+  each layer before recording a selection in an ADR.
 
 ## Outcomes & retrospective
 

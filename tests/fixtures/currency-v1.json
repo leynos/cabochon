@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "provider": "cabochon.currency",
+  "object": "01010101010101010101010101010101",
+  "revision": "02020202020202020202020202020202",
+  "base": "GBP",
+  "minor": 1250,
+  "extension": {
+    "future": [
+      0,
+      255
+    ]
+  },
+  "selectors": [
+    {
+      "name": "amount.read",
+      "input": "unit",
+      "result": "currency",
+      "access": "read"
+    },
+    {
+      "name": "amount.replace",
+      "input": "currency",
+      "result": "unit",
+      "access": "write"
+    }
+  ],
+  "presentations": [
+    {
+      "name": "sterling",
+      "code": "GBP",
+      "numerator": 1,
+      "denominator": 1,
+      "before": "GBP 12.50",
+      "after": "GBP 15.00"
+    },
+    {
+      "name": "euro",
+      "code": "EUR",
+      "numerator": 6,
+      "denominator": 5,
+      "before": "EUR 15.00",
+      "after": "EUR 18.00"
+    }
+  ],
+  "edit": {
+    "minor": 1500,
+    "revision": "03030303030303030303030303030303"
+  },
+  "embed": {
+    "document": "04040404040404040404040404040404",
+    "placement": "05050505050505050505050505050505",
+    "source": "01010101010101010101010101010101",
+    "presentation": "euro",
+    "follow": "head"
+  },
+  "outcomes": {
+    "discoveryOnly": "missingGrant",
+    "readOnlyWrite": "readOnly",
+    "withoutTransaction": "missingTransaction",
+    "stale": "conflict",
+    "aborted": "before",
+    "committed": "after"
+  }
+}
