@@ -493,3 +493,18 @@ allocating another glyph. The adapter uses `unicode-segmentation` and reverses
 whole cells in right-to-left runs. Its synthetic face has no renderable font
 outlines. Run `cargo test -p cabochon-substrate-testkit --test text` for the
 geometry and failure cases.
+
+## Resolving a retained scene
+
+Pass a validated source and a layout service to `cabochon_lapidary::resolve`.
+An error discards the partial output. Use `items()` in back-to-front order,
+using each item's transform and full clip. The outer page selects printable
+layers for print and visible layers otherwise. Embedded pages introduce a fresh
+namespace and another clip. Glyph and hit vertex budgets each allow 262,144
+entries across all instances.
+
+Use `hit_test` for delivery and `hit_test_all` for front-to-back selection.
+Accessibility nodes use the same item extents. `damage` compares equal paint
+prefixes and disjoint suffixes and includes both changed middles. Snap each
+region outwards and add the explicit antialiasing margin at the device. Run
+`cargo test -p cabochon-substrate-testkit --test resolution` for examples.

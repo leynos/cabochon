@@ -60,7 +60,8 @@ compact and omits build output such as `target/`.
 
 - `crates/cabochon-lapidary/` owns device-independent geometry for presentation
   authors and output adapters, including the text layout port and resolved face
-  data. It cannot depend on a provider or host.
+  data. The resolver owns clipping, hit geometry, paint order, accessibility
+  and damage. It cannot depend on a provider or host.
 - `crates/cabochon-substrate-testkit/` owns cross-crate fixtures for integration
   tests only. Its monospace adapter supplies synthetic glyph geometry.
   Production, build and unit-test code cannot import it.

@@ -410,6 +410,15 @@ contributes a caret at the origin and no ink. The test kit owns a deterministic
 one-cell-per-grapheme adapter for geometry tests. Real shaping and font
 selection belong to Burin.
 
+Lapidary resolution owns the ordered paint list and hit list. Nested transforms
+compose in parent order with checked 16.16 coefficients. Hit contours use a
+shared budget of 262,144 vertices. Integer subdivision stops when control
+points differ from the chord's corresponding points by at most 16 EMU on each
+axis. At depth 24 a curve still outside tolerance fails. Clip rectangles become
+polygons after mapping. The resolved scene retains group spans and namespaced
+node paths for accessibility and hit delivery. Output adapters reuse these
+lists. No adapter repeats layout or resolves object identity.
+
 ### 8.4. Burin renderer
 
 Burin turns Lapidary scenes into concrete output: Wayland buffers, software
