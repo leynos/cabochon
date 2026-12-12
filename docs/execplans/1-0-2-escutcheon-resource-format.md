@@ -132,6 +132,11 @@ decision made for the task-level plans.
 
 ## Progress
 
+- [x] Validate KDL 2 declarations and references, directory and embedded
+  resources, canonical shortcuts and located errors. The hello fixture also
+  includes print, palette, zoom, appearance and diagnostics from the UI
+  guidelines, alongside the planned inspector.
+
 - [x] (2026-10-18) Step-level plan drafted, reviewed by four
   community-of-experts panels, and revised (commit `616a8fa`).
 - [x] (2026-10-22) Reviewer accepted decisions D1, D6, D7, D8, D10, D11, D12,

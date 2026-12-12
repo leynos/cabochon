@@ -1,0 +1,49 @@
+escutcheon version=1
+icon "hello" src="icons/hello.svg"
+command "content.export" label="export" shortcut="Ctrl+E" icon="hello" tooltip="export-help" a11y-description="export-help"
+command "content.print" label="print" shortcut="Ctrl+P"
+command "app.quit" label="quit" shortcut="Ctrl+Q"
+command "view.palette" label="palette" shortcut="Ctrl+K"
+command "view.inspector" label="inspector" shortcut="Ctrl+I"
+command "view.zoom" label="zoom" shortcut="Ctrl+Plus"
+command "view.appearance" label="appearance"
+command "app.about" label="about" shortcut="F1"
+command "app.diagnostics" label="diagnostics"
+menu-bar {
+    menu label="file" {
+        item command="content.export"
+        item command="content.print"
+        item command="app.quit"
+    }
+    menu label="view" {
+        item command="view.palette"
+        item command="view.inspector"
+        item command="view.zoom"
+        item command="view.appearance"
+    }
+    menu label="help" {
+        item command="app.about"
+        item command="app.diagnostics"
+    }
+}
+window "hello" title="title" menu="main" inspector="greeting" status="status" {
+    column {
+        label text="greeting"
+        label text="explanation"
+        row {
+            button command="content.export" default=#true
+            button command="app.about"
+        }
+    }
+}
+dialog "about" kind="about" title="about-title" {
+    column {
+        label text="about-body"
+        row align="end" { button command="dialog.ok" default=#true }
+    }
+}
+inspector "greeting" title="inspector" {
+    property-row label="greeting-label" {
+        text-field property="greeting" a11y-label="greeting-label"
+    }
+}

@@ -219,3 +219,17 @@ fn bare_values_are_not_dependency_paths(#[case] source: &str, #[case] clean: boo
         "unexpected import findings for {source}"
     );
 }
+
+#[rstest]
+#[case("kdl", "model", "use dep::KdlNode;")]
+#[case("cap-std", "parse", "use dep::fs_utf8;")]
+#[case("camino", "model", "use dep::Utf8Path;")]
+#[case("serde", "parse", "use dep::Serialize;")]
+#[case("usvg", "model", "use dep::Tree;")]
+#[case("fluent-bundle", "icon", "use dep::FluentResource;")]
+#[case("usvg", "icon", "#[expect(clippy::float_arithmetic)] fn f(){}")]
+fn reject_resource_leaks(#[case] name: &str, #[case] module: &str, #[case] source: &str) {
+    let aliases = Aliases::from([("dep".into(), name.into())]);
+    let issues = evaluate("cabochon-escutcheon", module, &aliases, source).expect("parse probe");
+    assert!(!issues.is_empty(), "accepted {source} in {module}");
+}

@@ -14,7 +14,7 @@ use nested_builds::{Documented, Error};
 /// and the member's own types are always allowed.
 fn shares(local: &str, name: &str) -> bool {
     match local {
-        "cabochon_burin" => name == "cabochon_lapidary",
+        "cabochon_escutcheon" | "cabochon_burin" => name == "cabochon_lapidary",
         _ => false,
     }
 }
