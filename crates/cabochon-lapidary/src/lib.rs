@@ -10,3 +10,6 @@ pub mod scene;
 
 mod document;
 pub use document::{SceneDecodeError, SceneDocument, SceneEncodeError};
+
+mod mapping;
+pub use mapping::{BackendPoint, DeviceMapping, DevicePoint, PageMapping, PixelRect, Scale120};
