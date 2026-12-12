@@ -73,6 +73,7 @@ Decision records live under `docs/adrs/` as `adr-nnnn-title-slug.md`, per the
 - [ADR 0016: Start with compact currency declarations](adrs/adr-0016-start-with-compact-currency-declarations.md)
 - [ADR 0017. Retain portable project records](adrs/adr-0017-local-project-log.md)
 - [ADR 0018. Narrow live tools](adrs/adr-0018-narrow-live-tools.md)
+- [ADR 0019. Keep formula scope](adrs/adr-0019-keep-formula-scope.md)
 - [Knowledge workflow comparison](knowledge-workflows.md)
   selects the first accessible currency binding alongside Rust.
 

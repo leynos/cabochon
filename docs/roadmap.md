@@ -283,9 +283,9 @@ and `cabochon-design.md` §9.2.
   provider failures without collecting document content.
   - Requires 3.3.1.
   - Success: evaluation data answers whether Cabochon's continuity claim holds.
-- [ ] 3.3.3. Record the proving-ground outcome and scope decision.
-  - [ADR 0018](adrs/adr-0018-narrow-live-tools.md) narrows the engineering
-    exercise. Individual comparative evidence remains open.
+- [x] 3.3.3. Record the proving-ground outcome and scope decision.
+  - [ADR 0019](adrs/adr-0019-keep-formula-scope.md) retains the narrow
+    exercise after the [desktop comparison](knowledge-workflows.md#desktop-comparison).
   - Requires 3.3.2.
   - Success: an ADR accepts, narrows, or rejects the next vertical slice based
     on observed individual value.
