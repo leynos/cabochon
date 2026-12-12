@@ -14,6 +14,7 @@ ignore = [
   'with_miter_limit',
   'Color as Ink',
   'info\.color_type',
+  'encoder[.]set_color[(]png::ColorType::Rgba[)]',
   'png::ColorType::Rgba',
   # Vello re-exports the upstream pixel types under this module name.
   'color::[{]PremulRgba8, palette::css[}]',

@@ -66,6 +66,7 @@ extend-ignore-re = [
     "command_contract_rejects_missing_threads_and_cross_target_mold",
     "currentColor",
     "destination/mold",
+    "encoder[.]set_color[(]png::ColorType::Rgba[)]",
     "expected\\.mold",
     "fuse-ld=mold",
     "gir1\\.2-atspi-2\\.0",

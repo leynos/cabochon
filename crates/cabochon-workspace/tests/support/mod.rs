@@ -16,7 +16,15 @@ impl Project {
     pub fn new() -> Result<Self, Failure> { Ok(Self(tempfile::tempdir()?)) }
 
     fn request(&self, mode: &str, input: &[u8]) -> Result<Output, Failure> {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_cabochon-workspace"))
+        let binary = env!("CARGO_BIN_EXE_cabochon-workspace");
+        let mut command = if mode == "hosted" {
+            let mut wrapper = Command::new("bash");
+            wrapper.arg("../../scripts/test-hosted.sh").arg(binary);
+            wrapper
+        } else {
+            Command::new(binary)
+        };
+        let mut child = command
             .arg(self.0.path())
             .arg(mode)
             .stdin(Stdio::piped())

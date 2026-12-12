@@ -113,7 +113,7 @@ test: check-build-tools ## Run tests with warnings treated as errors
 	RUSTFLAGS="$${RUSTFLAGS:+$$RUSTFLAGS }$(RUST_FLAGS) $(STANDARD_FRONTEND_FLAG)$(if $(call NEEDS_MOULD,$(BUILD_JOBS)), $(STANDARD_LINKER_FLAG))" $(CARGO) test --doc --workspace --all-features $(BUILD_JOBS)
 
 test-hosted: check-build-tools ## Exercise desktop delivery under private Weston displays
-	RUSTFLAGS="$${RUSTFLAGS:+$$RUSTFLAGS }$(RUST_FLAGS) $(STANDARD_FRONTEND_FLAG)$(if $(call NEEDS_MOULD,$(BUILD_JOBS)), $(STANDARD_LINKER_FLAG))" $(CARGO) nextest run --run-ignored only -p cabochon-clerestory-hosted -p cabochon-hello-window -p cabochon-desk $(BUILD_JOBS)
+	RUSTFLAGS="$${RUSTFLAGS:+$$RUSTFLAGS }$(RUST_FLAGS) $(STANDARD_FRONTEND_FLAG)$(if $(call NEEDS_MOULD,$(BUILD_JOBS)), $(STANDARD_LINKER_FLAG))" $(CARGO) nextest run --run-ignored only -p cabochon-clerestory-hosted -p cabochon-hello-window -p cabochon-desk -p cabochon-workspace $(BUILD_JOBS)
 
 target/debug/$(TARGET): | check-build-tools ## Build the debug binary
 	RUSTFLAGS="$${RUSTFLAGS:+$$RUSTFLAGS }$(RUST_FLAGS) $(STANDARD_FRONTEND_FLAG)$(if $(call NEEDS_MOULD,$(BUILD_JOBS)), $(STANDARD_LINKER_FLAG))" $(CARGO) build $(BUILD_JOBS) --bin $(TARGET)

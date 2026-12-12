@@ -891,3 +891,12 @@ UTF-8 JSON command of at most 128 KiB or one archive of at most 16 MiB. The
 project session holds the exclusive coordinator until the response is written.
 The caller owns the process lifetime and input pipe. Read the last committed
 head before retrying a request after an output failure.
+
+### Hosted workspace replay
+
+Use `hosted` with a wrapped read to exercise the native first frame. Add a
+`draft` string for a save or `"undo":true` for undo. The wrapper accepts raw
+text for notes and diagrams and a serialized edit for frames and bitmaps. Run
+`make test-hosted` for private Weston and Xvfb checks. Cover both a disabled
+provider and an unknown provider. Compare a direct read after each desktop edit
+with the reported committed head.

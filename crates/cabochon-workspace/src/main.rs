@@ -2,6 +2,8 @@
 mod editors;
 mod embed;
 mod notes;
+mod page;
+mod window;
 mod wire;
 use std::{
     io::{Read, Write},
@@ -16,6 +18,9 @@ use wire::Key;
 /// Content-free project command failures.
 #[derive(Debug, thiserror::Error)]
 pub(crate) enum Error {
+    /// Device failure leaves the original project untouched.
+    #[error("cannot present this page")]
+    Presentation,
     /// Unrecognized request or malformed data.
     #[error("invalid request, identifier or project content")]
     Invalid,
@@ -161,17 +166,26 @@ fn run() -> Result<()> {
     }
     let mut session = Session {
         store: LocalStore::open(root.to_str().ok_or(Error::Invalid)?)?,
-        writable: mode_name != "read-only",
+        writable: mode_name.is_empty(),
     };
     let mut output = std::io::stdout().lock();
     match mode_name {
+        "desktop" | "hosted" => {
+            let open = serde_json::from_slice(&input(128 * 1024)?).map_err(|_| Error::Invalid)?;
+            let result = window::run(session, open, mode_name == "desktop")?;
+            writeln!(output, "{result}")?;
+        }
         "export" => output.write_all(session.store.snapshot()?.export())?,
         "import" => session.store.install(&input(16 * 1024 * 1024)?, || true)?,
-        "" | "read-only" => {
+        "" | "read-only" | "pdf" | "accessibility" => {
             let request =
                 serde_json::from_slice(&input(128 * 1024)?).map_err(|_| Error::Invalid)?;
             let value = session.execute(request)?;
-            writeln!(output, "{value}")?;
+            if matches!(mode_name, "pdf" | "accessibility") {
+                output.write_all(&page::export(&value, mode_name == "accessibility")?)?;
+            } else {
+                writeln!(output, "{value}")?;
+            }
         }
         _ => return Err(Error::Invalid),
     }

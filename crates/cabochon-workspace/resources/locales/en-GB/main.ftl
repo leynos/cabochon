@@ -1,0 +1,10 @@
+title = Knowledge workspace
+header = Open the inspector to edit this object.
+save = Save
+undo = Undo
+inspector = Edit
+file = Document
+quit = Quit
+status = Ready
+draft = Edit
+source = Object

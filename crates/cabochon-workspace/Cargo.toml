@@ -11,6 +11,14 @@ publish = false
 workspace = true
 
 [dependencies]
+cabochon-clerestory = { path = "../cabochon-clerestory", version = "0.1.0" }
+cabochon-clerestory-hosted = { path = "../cabochon-clerestory-hosted", version = "0.1.0" }
+cabochon-escutcheon = { path = "../cabochon-escutcheon", version = "0.1.0" }
+cabochon-burin = { path = "../cabochon-burin", version = "0.1.0" }
+cabochon-fonts = { path = "../cabochon-fonts", version = "0.1.0" }
+cabochon-lapidary = { path = "../cabochon-lapidary", version = "0.1.0" }
+png.workspace=true
+sha2.workspace=true
 inventory.workspace = true
 chumsky = { version = "0.13.0", default-features = false, features = ["std"] }
 logos = "0.16.2"
@@ -22,6 +30,7 @@ thiserror.workspace = true
 hex = "0.4.3"
 
 [dev-dependencies]
+cap-std = "4.0.3"
 tempfile = "3.27.0"
 insta.workspace = true
 rstest.workspace = true

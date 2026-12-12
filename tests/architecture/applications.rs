@@ -140,6 +140,11 @@ fn reject_desk_leaks(#[case] name: &str) {
 fn workspace(module: &str, external: &str) -> bool {
     match external {
         "logos" | "chumsky" | "inventory" => module == "editors",
+        "png" | "sha2" | "cabochon-lapidary" => module == "page",
+        "cabochon-escutcheon" | "cabochon-clerestory-hosted" | "cabochon-clerestory" => {
+            module == "window"
+        }
+        "cabochon-burin" | "cabochon-fonts" => matches!(module, "window" | "page"),
         "hex" => module == "wire",
         "thiserror" => module == "main",
         _ => true,
