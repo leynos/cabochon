@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed.
+Accepted.
 
 ## Date
 
@@ -38,15 +38,18 @@ output. A failed operation discards its unpublished frame.
 
 ## Decision outcome
 
-Use the retained display list. Reserve acceptance until the vector, print,
-interactive, accessibility and clipboard comparisons pass.
+Use the retained display list for each output intent. A screen-only guide
+remains selectable in the document and disappears from the hard copy.
 
 ## Supporting evidence
 
 The [raster tests](../../crates/cabochon-burin/tests/output.rs) decode a
 translated and clipped square at two resolutions. The
 [shaping cases](../../crates/cabochon-burin/tests/shaping.rs) exercise
-fallback, missing coverage, visual order and caret boundaries.
+fallback, missing coverage, visual order and caret boundaries. The
+[generated pages](../../crates/cabochon-substrate-testkit/tests/pdf/generated.rs)
+compare eight workstations against one source, including PDF and print
+read-back, filtered layers, rotated clips and mixed-script baselines.
 
 ## Consequences
 

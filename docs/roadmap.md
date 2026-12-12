@@ -36,20 +36,22 @@ per ADR 0007. See `cabochon-design.md` §§3 and 8.1-8.4.
   - Complete: the sample compiles its
     [application resources](../crates/cabochon-hello-window/resources/hello.escutcheon.kdl)
     and accepts external resource changes without recompilation.
-- [ ] 1.0.3. Define the minimum Lapidary scene contract.
+- [x] 1.0.3. Define the minimum Lapidary scene contract.
   - Cover rectangles, paths, text runs, images, clipping, transforms, hit
     regions, invalidation, physical units, and output intent.
-  - Success: one scene renders consistently to display, PDF-oriented output,
+  - The [workstation suite](../crates/cabochon-substrate-testkit/tests/pdf.rs)
+    renders one scene consistently to display, PDF-oriented output,
     thumbnail, raster export, print-oriented output, accessibility extraction,
     clipboard geometry, and hit-testing output. Generated scenes varying
     clipping, text, transforms, hit regions, and output intents preserve scene
     semantics on round trip and agree across targets within declared
     tolerances; invalidation leaves no stale pixels or redraw outside damage.
-- [ ] 1.0.4. Define the minimum Burin output contract.
+- [x] 1.0.4. Define the minimum Burin output contract.
   - Cover interactive rendering, PDF export, raster export, thumbnailing,
     accessibility extraction, clipboard geometry, renderer failure, and
     print-oriented output preparation.
-  - Success: output tests compare geometry, text placement, clipping, and
+  - [Output tests](../crates/cabochon-substrate-testkit/tests/pdf/generated.rs)
+    compare geometry, text placement, clipping, and
     metadata across targets, including hit-testing geometry against shared
     scene hit regions. See `cabochon-design.md` §13.1.
 

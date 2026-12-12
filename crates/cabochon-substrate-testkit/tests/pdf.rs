@@ -151,3 +151,6 @@ mod export;
 mod parity;
 #[path = "../../cabochon-burin/examples/render_all/sample.rs"]
 mod sample;
+
+#[path = "pdf/generated.rs"]
+mod generated;

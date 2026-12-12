@@ -38,7 +38,7 @@ fn render(job: &Job) -> Result<(), Error> {
 }
 
 /// Inspect the actual raster, including alpha, independently of the writer.
-fn pixels(png: &[u8]) -> Result<(u32, u32, Vec<u8>), Error> {
+pub(super) fn pixels(png: &[u8]) -> Result<(u32, u32, Vec<u8>), Error> {
     let mut reader = png::Decoder::new(std::io::Cursor::new(png)).read_info()?;
     let mut data = vec![0; reader.output_buffer_size().ok_or("too large")?];
     let info = reader.next_frame(&mut data)?;
