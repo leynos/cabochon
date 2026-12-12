@@ -15,7 +15,7 @@ use rstest::rstest;
 fn check_edges(package: &str, actual: &BTreeSet<&str>) -> Result<(), String> {
     if let Some((name, layer)) = actual
         .iter()
-        .find_map(|name| ownership::upper_layer(name).map(|layer| (name, layer)))
+        .find_map(|name| ownership::upper_layer(package, name).map(|layer| (name, layer)))
     {
         return Err(format!(
             "move {name} out of {package}: the substrate must not depend on the {layer} layer"
@@ -79,8 +79,8 @@ fn unlisted_dependencies_name_the_rule_to_repair(#[case] name: &str) {
 #[case("cabochon-enfilade", "enfilade")]
 #[case("cabochon-runtime", "runtime")]
 #[case("portal-client", "portal")]
-fn upper_layers_stay_out_of_every_crate(#[case] name: &str, #[case] layer: &str) {
-    for package in ownership::members() {
+fn upper_layers_stay_out_of_the_substrate(#[case] name: &str, #[case] layer: &str) {
+    for package in ownership::members().filter(|member| ownership::is_substrate(member)) {
         let error = check_edges(package, &BTreeSet::from([name]))
             .expect_err("upper-layer dependency accepted");
         assert!(
@@ -100,5 +100,30 @@ fn missing_edges_and_unknown_members_fail() {
         check_edges("new-member", &BTreeSet::new()),
         Err("add a dependency policy for new-member".to_owned()),
         "a new member needs its own policy"
+    );
+}
+
+#[rstest]
+#[case("cabochon-lapidary", true)]
+#[case("cabochon-substrate-testkit", true)]
+#[case("new-member", true)]
+#[case("cabochon-enfilade", false)]
+#[case("cabochon-runtime", false)]
+fn only_named_members_sit_above_the_substrate(#[case] package: &str, #[case] substrate: bool) {
+    assert_eq!(
+        ownership::is_substrate(package),
+        substrate,
+        "wrong layer for {package}"
+    );
+}
+
+/// The exemption admits only the edges in the table.
+#[test]
+fn the_graph_does_not_depend_on_the_runtime() {
+    let error = check_edges("cabochon-enfilade", &BTreeSet::from(["cabochon-runtime"]))
+        .expect_err("reversed dependency accepted");
+    assert!(
+        error.contains("cabochon-enfilade dependency allow-list"),
+        "missing policy in {error}"
     );
 }

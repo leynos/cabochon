@@ -31,6 +31,10 @@ repository = "https://github.com/leynos/cabochon"
 
 [workspace.dependencies]
 trybuild = "1.0.119"
+inventory = "0.3.25"
+monotony = "1.0.0"
+newt-hype = "0.2.0"
+tracing = "0.1.44"
 nutype = "0.8.0"
 the-newtype = "0.1.1"
 unicode-segmentation = "1.14.0"
