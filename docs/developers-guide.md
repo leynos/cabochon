@@ -718,3 +718,13 @@ compiler reports at most 128 structural issues with one-based lines and
 columns. The reserved commands are `dialog.ok`, `dialog.cancel` and
 `window.close`. Resolve shortcuts at application scope. Pass the fallback chord
 from the same physical event when the active keyboard layout requires it.
+
+The checker and host share `cabochon_escutcheon::compile`. The compiler accepts
+at most 32 installed locales, 16 preferences and 64 icons. The SVG reader
+limits the XML tree to 1,024 nodes and the viewport to 4,096 pixels per axis.
+Only the icon adapter converts those coordinates to EMU. The manifest reader
+also limits slash-dash comments to 32 openers. After installing a recorder, call
+`describe_compile_metrics()` and collect `escutcheon_compile_total` by
+outcome. The `escutcheon.compile` span covers the full attempt. The telemetry
+integration test uses an isolated process to avoid concurrent tracing call-site
+registration.

@@ -51,6 +51,20 @@ impl Parser<'_> {
     pub(super) fn optional(&mut self, node: &KdlNode, key: &str) -> Option<String> {
         let value = node.get(key)?;
         if let Some(id) = value.as_string().filter(|s| valid(s)) {
+            if matches!(
+                key,
+                "label"
+                    | "text"
+                    | "title"
+                    | "status"
+                    | "a11y-label"
+                    | "a11y-description"
+                    | "tooltip"
+            ) {
+                self.model
+                    .messages
+                    .push((StringKey(id.into()), self.span(site(node, key))));
+            }
             return Some(id.to_owned());
         }
         self.issue(site(node, key), Code::Schema, format!("invalid {key}"));

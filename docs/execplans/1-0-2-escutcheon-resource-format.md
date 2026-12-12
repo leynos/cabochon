@@ -132,6 +132,10 @@ decision made for the task-level plans.
 
 ## Progress
 
+- [x] Compile Fluent messages, pseudo-locales and bounded SVG paths. Exercise
+  the resource checker in a child process and the shared compiler through the
+  French fallback scenario.
+
 - [x] Validate KDL 2 declarations and references, directory and embedded
   resources, canonical shortcuts and located errors. The hello fixture also
   includes print, palette, zoom, appearance and diagnostics from the UI

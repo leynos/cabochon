@@ -369,6 +369,10 @@ contract must remain the same across both modes.
 
 ### 8.2. Escutcheon resource system
 
+[Escutcheon version 1](escutcheon-v1.md) reserves `dialog.ok`, `dialog.cancel`
+and `window.close` for the shell. The compiled bundle owns localized messages,
+validated icon contours and the command catalogue.
+
 Escutcheon compiles declarative resources for Clerestory applications: menus,
 dialogs, icons, strings, accelerators, command metadata, inspector layouts, and
 accessibility annotations. Resources are textual, versionable, localizable, and
@@ -773,6 +777,9 @@ runtime. The session service owns runtime instrumentation initialization;
 libraries only emit events and metrics.
 
 ## 15. Decisions and open questions
+
+[ADR 0010](adrs/adr-0010-compile-application-resources.md) records the KDL,
+Fluent and SVG application resource boundary.
 
 | Decision                                   | Status                                                                 | Resolution path                                                                                                                               |
 | ------------------------------------------ | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
