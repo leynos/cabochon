@@ -163,6 +163,15 @@ pub(crate) fn render(source: &Scene) -> Result<Outputs, Error> {
     let page = SceneDocument::decode(&SceneDocument::encode(source)?)?;
     let engine = ParleyTextLayout::new(vec![LATIN.into(), HEBREW.into()])?;
     let resolved = resolve(&page, &engine)?;
+    let mut paper = page;
+    if !matches!(paper.output_intent, OutputIntent::Print(_)) {
+        let media = paper.page.media;
+        paper.output_intent = OutputIntent::Print(PrintIntent {
+            trim: media,
+            bleed: media,
+        });
+    }
+    let printed = resolve(&paper, &engine)?;
     let scale = Scale120::new(120).ok_or("invalid scale")?;
     let mapping = DeviceMapping {
         origin: Point::ORIGIN,
@@ -178,7 +187,7 @@ pub(crate) fn render(source: &Scene) -> Result<Outputs, Error> {
     Ok(Outputs {
         screen,
         pdf: PdfWorkstation.render(&resolved, &())?,
-        print: PrintWorkstation.render(&resolved, &())?.pdf,
+        print: PrintWorkstation.render(&printed, &())?.pdf,
         raster: RasterWorkstation.render(&resolved, &request)?,
         thumbnail: ThumbnailWorkstation.render(&resolved, &120)?,
         accessible: AccessibilityWorkstation.render(&resolved, &())?,
