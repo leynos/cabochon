@@ -4,6 +4,18 @@ use std::fmt;
 
 use super::{Emu, LengthOutOfRange};
 
+/// Maximum significant decimal places supported by the exact scale factors.
+pub(super) const MAX_FRACTION_DIGITS: usize = 5;
+
+/// Supported interchange suffixes and their exact EMU scales.
+pub(super) const UNIT_SCALES: [(&str, i64); 5] = [
+    ("pt", 12_700),
+    ("mm", 36_000),
+    ("in", 914_400),
+    ("px", 9_525),
+    ("emu", 1),
+];
+
 /// Distinguish malformed, inexact and excessive coordinates.
 #[derive(Debug, Clone, Copy, thiserror::Error, PartialEq, Eq)]
 pub enum LengthParseError {
@@ -65,16 +77,9 @@ impl Emu {
 
 /// Identify the suffix before parsing, so "1emu" uses the integer grammar.
 fn split_unit(text: &str) -> Result<(&str, i64), LengthParseError> {
-    let scales = [
-        ("pt", 12_700),
-        ("mm", 36_000),
-        ("in", 914_400),
-        ("px", 9_525),
-        ("emu", 1),
-    ];
-    scales
-        .into_iter()
-        .find_map(|(suffix, scale)| text.strip_suffix(suffix).map(|value| (value, scale)))
+    UNIT_SCALES
+        .iter()
+        .find_map(|(suffix, scale)| text.strip_suffix(*suffix).map(|value| (value, *scale)))
         .ok_or(LengthParseError::InvalidSyntax)
 }
 
@@ -84,9 +89,11 @@ fn digits(text: &str) -> bool { !text.is_empty() && text.bytes().all(|byte| byte
 /// Convert the fractional digits exactly, e.g. "5" at 12,700 gives 6,350.
 fn fractional_units(text: &str, scale: i64) -> Result<i64, LengthParseError> {
     let significant = text.trim_end_matches('0');
-    // None of the scales contains more than five factors of two or five.
-    // After removing trailing zeroes a longer decimal cannot cancel 10^n.
-    if significant.len() > 5 {
+    // `tests::unit_scales_bound_fraction_digits` checks the actual parser
+    // scales modulo 2^6 and 5^6. For a longer decimal, its denominator leaves
+    // at least one factor of each after scaling. The trimmed numerator ends
+    // in a nonzero digit, so it cannot cancel both factors of ten.
+    if significant.len() > MAX_FRACTION_DIGITS {
         return Err(LengthParseError::InexactLength);
     }
     let (numerator, denominator) = significant.bytes().fold((0_i64, 1_i64), |(n, d), byte| {
