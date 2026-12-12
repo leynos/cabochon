@@ -155,7 +155,7 @@ impl TryFrom<Item> for model::Node {
                 path: path.try_into()?,
                 paint: paint.try_into()?,
             }),
-            Item::Text(record) => Self::Text(record.try_into()?),
+            Item::Text(record) => Self::Text(decode_text(record)?),
             Item::Image(id, l, image, b) => Self::Image(model::ImageNode {
                 id: NodeId(id),
                 layer: LayerId(l),
@@ -168,7 +168,7 @@ impl TryFrom<Item> for model::Node {
                 region: model::HitRegionId(region),
                 path: path.try_into()?,
             }),
-            Item::Subscene(record) => Self::Subscene(record.try_into()?),
+            Item::Subscene(record) => Self::Subscene(decode_embed(record)?),
         })
     }
 }
@@ -176,32 +176,30 @@ impl TryFrom<Item> for model::Node {
 /// Positional version 1 fields for a text placement.
 type PlacedRun = (u32, u32, Pair, Run, Option<Label>);
 
-impl TryFrom<PlacedRun> for model::TextNode {
-    type Error = Error;
-    fn try_from((id, l, origin, run, annotation): PlacedRun) -> Result<Self, Error> {
-        Ok(Self {
-            id: NodeId(id),
-            layer: LayerId(l),
-            origin: point(origin)?,
-            run: run.try_into()?,
-            annotation: annotation.map(Into::into),
-        })
-    }
+/// Keep the `PlacedRun` tuple and its record types private to the decoder.
+fn decode_text((id, l, origin, run, annotation): PlacedRun) -> Result<model::TextNode, Error> {
+    Ok(model::TextNode {
+        id: NodeId(id),
+        layer: LayerId(l),
+        origin: point(origin)?,
+        run: run.try_into()?,
+        annotation: annotation.map(Into::into),
+    })
 }
 
 /// Positional version 1 fields for a subscene placement.
 type Embedding = (u32, u32, Vec<u8>, Matrix, Option<Bounds>, Box<Page>);
 
-impl TryFrom<Embedding> for model::Subscene {
-    type Error = Error;
-    fn try_from((id, l, origin, transform, clip, page): Embedding) -> Result<Self, Error> {
-        Ok(Self {
-            id: NodeId(id),
-            layer: LayerId(l),
-            origin: model::OpaqueOrigin(origin),
-            transform: transform.try_into()?,
-            clip: clip.map(rect).transpose()?,
-            scene: Arc::new((*page).try_into()?),
-        })
-    }
+/// Keep the `Embedding` tuple and its record types private to the decoder.
+fn decode_embed(
+    (id, l, origin, transform, clip, page): Embedding,
+) -> Result<model::Subscene, Error> {
+    Ok(model::Subscene {
+        id: NodeId(id),
+        layer: LayerId(l),
+        origin: model::OpaqueOrigin(origin),
+        transform: transform.try_into()?,
+        clip: clip.map(rect).transpose()?,
+        scene: Arc::new((*page).try_into()?),
+    })
 }
