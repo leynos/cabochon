@@ -28,6 +28,10 @@ pub enum DiagnosticCode {
     Duplicate,
     /// Missing target.
     Reference,
+    /// Translation or locale error.
+    Locale,
+    /// Unsupported or malformed icon.
+    Icon,
 }
 
 /// A located problem, with no host directory or input excerpts.
@@ -68,4 +72,52 @@ impl fmt::Display for CompileDiagnostics {
         }
         Ok(())
     }
+}
+
+impl Diagnostic {
+    /// Errors without a narrower token name the start of the relevant file.
+    pub(crate) fn at_start(file: &ResourcePath, code: DiagnosticCode, message: &str) -> Self {
+        Self {
+            file: file.clone(),
+            span: SourceSpan { line: 1, column: 1 },
+            code,
+            message: message.into(),
+        }
+    }
+
+    /// Attach translation and icon failures to their original input coordinates.
+    pub(crate) fn located(
+        file: &ResourcePath,
+        (text, offset): (&str, usize),
+        code: DiagnosticCode,
+        message: &str,
+    ) -> Self {
+        let prefix = text.get(..offset).unwrap_or_default();
+        let line = prefix.matches('\n').count() + 1;
+        let column = prefix
+            .rsplit('\n')
+            .next()
+            .unwrap_or_default()
+            .chars()
+            .count()
+            + 1;
+        Self {
+            span: SourceSpan { line, column },
+            ..Self::at_start(file, code, message)
+        }
+    }
+
+    /// An ill-formed application directory has no particular input file.
+    pub(crate) fn root(message: &str) -> Self {
+        Self::at_start(&ResourcePath::default(), DiagnosticCode::Source, message)
+    }
+
+    /// Do not disclose the absolute host directory.
+    pub(crate) fn source(path: &ResourcePath) -> Self {
+        Self::at_start(path, DiagnosticCode::Source, "cannot read resource")
+    }
+}
+
+impl From<Diagnostic> for CompileDiagnostics {
+    fn from(issue: Diagnostic) -> Self { Self(vec![issue]) }
 }

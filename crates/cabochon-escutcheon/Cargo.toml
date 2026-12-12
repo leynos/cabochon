@@ -11,12 +11,21 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+cabochon-lapidary = { path = "../cabochon-lapidary", version = "0.1.0" }
+fluent-bundle = "0.16.0"
+fluent-pseudo = "0.3.3"
+unic-langid = "0.9.6"
+usvg = { version = "0.48.1", default-features = false }
+metrics = "0.24.3"
+tracing.workspace = true
 kdl = { version = "6.7.1", default-features = false, features = ["span"] }
 cap-std = { version = "4.0.2", features = ["fs_utf8"] }
 camino = "1.2.5"
 thiserror.workspace = true
 
 [dev-dependencies]
+metrics-util = { version = "0.20.1", default-features = false, features = ["debugging"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["registry"] }
 rstest.workspace = true
 rstest-bdd.workspace = true
 rstest-bdd-macros.workspace = true

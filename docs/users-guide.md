@@ -68,3 +68,16 @@ directory containing a PDF, PNG and geometry. The 240 by 160 screen buffer in
 row order. The example leaves the system clipboard and printer untouched. If
 writing fails, correct the directory permissions or available space and repeat
 the command to replace any partial output.
+
+## Validate application resources
+
+Check the [example bundle](escutcheon-v1.md) from the repository root.
+
+```sh
+cargo run -p cabochon-escutcheon --bin escutcheon-check -- \
+  crates/cabochon-escutcheon/tests/fixtures/hello-window --locale en-GB
+```
+
+A valid bundle produces a summary on standard output. An invalid bundle returns
+a non-zero exit code. Diagnostics name the relative resource and give one-based
+line and column numbers. Try `en-XA` or `ar-XB` to select a generated locale.
