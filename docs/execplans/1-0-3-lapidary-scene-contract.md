@@ -1559,3 +1559,13 @@ record deviations in `Decision log`.
 - 2026-12-12: recorded the signed transform implementation and solver
   experiment. The next work must connect production bounds to the theorem and
   continue the scene model.
+
+## Generated scene evidence for EP-M2
+
+- [x] Resolve generated documents before and after encoding. Compare complete
+  scene trees, shaped items and hit contours under rotation, placement,
+  clipping, embedded references and each output intent. Exercise damage with up
+  to eight edits and check both the complete result and the union of published
+  spans. See the [Burin plan](1-0-4-burin-output-contract.md). The behavioural
+  criteria in roadmap 1.0.3 and 1.0.4 are independent of the outstanding proof
+  obligations and ADR 0009.

@@ -217,6 +217,7 @@ pub(crate) fn paint(
     let fonts = scene
         .fonts()
         .iter()
+        .filter(|(_, face)| crate::text::readable(face))
         .map(|(key, font)| {
             (
                 *key,

@@ -19,7 +19,7 @@ use rstest::{fixture, rstest};
 use super::{Error, observe, within};
 
 /// Express fixture measurements in exact typographic points.
-fn pt(x: i32, y: i32) -> Point {
+pub(super) fn pt(x: i32, y: i32) -> Point {
     Point {
         x: Emu::from(x * 12700),
         y: Emu::from(y * 12700),
@@ -28,7 +28,7 @@ fn pt(x: i32, y: i32) -> Point {
 
 /// A non-zero media origin distinguishes absolute coordinates from PDF offsets.
 #[fixture]
-fn page() -> Result<Scene, Error> {
+pub(super) fn page() -> Result<Scene, Error> {
     let mut scene = Scene::blank(Rect::new(pt(10, 20), pt(190, 120))?);
     scene.root.annotation = Some(Annotation {
         role: SemanticRole::Group,
@@ -60,7 +60,7 @@ fn page() -> Result<Scene, Error> {
 }
 
 /// Use the same face as the precision probe.
-fn layout() -> Result<ParleyTextLayout, Error> {
+pub(super) fn layout() -> Result<ParleyTextLayout, Error> {
     Ok(ParleyTextLayout::new(vec![cabochon_fonts::LATIN.into()])?)
 }
 

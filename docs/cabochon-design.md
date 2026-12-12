@@ -883,3 +883,26 @@ normal rename can only replace an empty directory. On Linux a forced
 replacement uses an atomic exchange with the staged directory. The application
 owns cleanup after publication. Failed staging leaves the original directory in
 place. This is a visibility guarantee, without a power-loss durability promise.
+
+### Raster font admission
+
+Burin's text adapter owns the check that a retained face can be read by the
+glyph engine. A layout implementation can return synthetic bytes. The Vello
+adapter must admit each face once per frame before passing it to the glyph
+library. A missing face reports the affected placement and prevents publication
+of that frame. This check establishes readability of the selected face header.
+It does not certify the contents of every font table.
+
+### Workstation comparison for section 13.1
+
+The
+[generated pages](../crates/cabochon-substrate-testkit/tests/pdf/generated.rs)
+exercise one authored scene through all eight outputs. Resolve again when
+selecting paper visibility. Compare vector vertices and baseline origins within
+0.01 point. Hayro reports image transforms in source pixel units. Rectangle
+comparisons accept a cyclic change of starting corner while preserving winding.
+Compare semantic geometry in exact EMU. Require matching screen and PNG alpha,
+check marker interiors outside a one-pixel edge band at both raster scales, and
+compare every pick with the scene hit test. Incremental publication must match
+fresh pixels exactly. Written spans must equal the union of snapped damage
+enlarged by one antialiasing pixel and intersected with the viewport.

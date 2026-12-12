@@ -179,3 +179,9 @@ impl TextLayout for ParleyTextLayout {
     }
     fn font_data(&self, key: FontKey) -> Option<FontData> { self.faces.get(&key).cloned() }
 }
+
+/// Glifo assumes this lookup succeeds. A custom layout may supply a
+/// synthetic face, for example when exercising geometry without a font.
+pub(crate) fn readable(face: &FontData) -> bool {
+    FontRef::from_index(&face.bytes, face.index).is_ok()
+}

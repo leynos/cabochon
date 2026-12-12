@@ -179,7 +179,7 @@ decision made for the task-level plans.
   image through the raster path. Check spans, counters and elapsed time.
 - [ ] EP-M3: hit map, accessibility, clipboard geometry, failure handling,
   and metrics.
-- [ ] EP-M4: PDF read-back device and precision spike.
+- [x] EP-M4: PDF read-back device and precision spike.
 - [x] Verify PDF and clipboard bytes, marked Hebrew text, print boxes, an ICC
   profile, display-only curves, image placement and corrupt-image rejection.
   The reader maps source image pixels from the top left.
@@ -821,3 +821,15 @@ starts):
 - 2026-11-05: the combining-mark case of `OB-TEXT-FALLBACK` now independently
   asserts one shared cluster, because the font oracle trusts the
   implementation's cluster values.
+
+## Additional parity evidence for EP-M5
+
+- [x] Reproduced a panic while drawing the testkit's synthetic face through
+  the interactive workstation. The glyph library assumes a readable font.
+- [x] Check each retained font index before handing bytes to the raster
+  backend. Require a placed error and an unchanged previous frame.
+- [x] Generate variations of the shared eight-target example, read back both
+  vector documents and compare pixels, physical bounds and hit paths. Compare
+  incremental edits against fresh frames and the exact permitted write area. Run
+  `cargo test -p cabochon-substrate-testkit --test pdf` and the workspace
+  gates. Preserve separate tracking for proof and cross-host evidence.
