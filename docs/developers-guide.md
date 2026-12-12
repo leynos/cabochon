@@ -444,3 +444,13 @@ change what the lint reports). CI installs the same pinned versions with the
 `install-yaml-lint` action of `leynos/shared-actions` before it runs
 `make lint`. The `YAMLLINT` and `ACTIONLINT` variables name the commands when
 they are not on `PATH`.
+
+## Constructing a Lapidary scene
+
+Start with `cabochon_lapidary::scene::Scene::blank` and a non-empty media
+rectangle. Allocate a distinct node identifier for each child, including groups
+and placements. The default layer and root both use zero in separate
+namespaces. Call `Scene::validate` after editing and before exchange or
+resolution. A shared child can reuse its parent's identifiers. All placements
+contribute to the
+[expansion limits](cabochon-design.md#83-lapidary-virtual-device-interface).

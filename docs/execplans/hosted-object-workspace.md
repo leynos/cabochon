@@ -36,6 +36,8 @@ with an independent scene oracle. Exercise recovery after each durable write.
 - [x] Record
       [the identity decision](../adrs/adr-0014-separate-object-identity-from-presentation.md)
   for roadmap 1.1.1.
+- [x] Establish physical units, affine bounds and retained scene validation
+  in the [Lapidary plan](1-0-3-lapidary-scene-contract.md).
 - [ ] Complete step 1.0 and establish the remaining workspace boundaries.
 - [ ] Validate authority and recovery and compare authoring routes.
 - [ ] Reopen currency embeds through both authoring routes.

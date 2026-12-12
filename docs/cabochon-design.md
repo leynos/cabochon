@@ -375,6 +375,19 @@ the presentation must cross into the graphics world through a Lapidary contract
 when Cabochon renders, prints, exports, thumbnails, or exposes geometry for
 accessibility.
 
+The Lapidary scene module owns the retained tree and structural validation.
+Each scene has its own node, layer and image identifiers. An embedding has a
+distinct node identifier in its parent even when several placements share the
+same source. Its opaque origin carries at most 64 bytes of provenance and
+confers no authority. Hidden layers undergo the same checks as visible layers.
+
+Validation charges each placement to a single budget so sharing a subtree
+cannot disguise the cost of expanding it. The limits are 16 group levels
+(including embedded roots), 65,536 nodes, layer and image declarations and path
+segments combined, and 16 MiB of strings and encoded raster data. These limits
+bound structural work before rendering. Burin must separately check PNG
+decoding, pixel dimensions and the declared SHA-256 digest before use.
+
 ### 8.4. Burin renderer
 
 Burin turns Lapidary scenes into concrete output: Wayland buffers, software

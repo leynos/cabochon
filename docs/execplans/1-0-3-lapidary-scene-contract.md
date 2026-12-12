@@ -234,6 +234,8 @@ plan, and `T` a decision made for this task-level plan.
   mathematical enclosure lemma in Verus. Production refinement remains open.
 - [ ] EP-M0a: workspace, prover tooling, guards, and spikes.
 - [ ] EP-M0b: Kani route and `OB-KANI-COMPAT`, with Cranelift retained.
+- [x] (2026-12-12) Add retained content, page-local references, print boxes
+  and validation with a shared budget across embedded scenes.
 - [ ] EP-M1: scene model and scene documents.
 - [ ] EP-M2: resolution, device mapping, hit testing, damage, and
   accessibility nodes.
