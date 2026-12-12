@@ -170,7 +170,7 @@ from the reviewed step-level plan, `T` decision made for the task-level plans.
 - [x] EP-M1: session, state machines, routing, and the headless shell.
 - [x] EP-M2: layout, furniture, text input, inspector, and accessibility
   tree.
-- [ ] EP-M3: the hello-window application under the headless shell.
+- [x] EP-M3: the hello-window application under the headless shell.
 - [ ] EP-M4: the hosted shell adapter and its CI job.
 - [ ] EP-M5: documentation reconciliation and step closure.
 
@@ -186,6 +186,12 @@ from the reviewed step-level plan, `T` decision made for the task-level plans.
   Impact: use `mockable` 3 and correct the guide in EP-M3.
 
 ## Decision log
+
+- (2026-12-12) EP-M3 uses Logos and Chumsky for bounded input scripts.
+  Stage exports with `cap-tempfile` in the destination parent. On Linux,
+  `rustix` exchanges directory names for explicit forced replacement so a
+  failed rename leaves the previous bundle available. Other platforms refuse
+  replacement of a populated directory.
 
 - (2026-12-12) EP-M2 reuses workspace `unicode-segmentation` in
   `text_input`. Shaped caret stops describe visual placement and cannot segment

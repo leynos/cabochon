@@ -1,5 +1,7 @@
 //! Inspect module imports and qualified paths, resolving Cargo package aliases.
 
+#[path = "architecture/applications.rs"]
+mod applications;
 #[path = "architecture/rules.rs"]
 mod rules;
 
@@ -22,6 +24,9 @@ type Error = Box<dyn std::error::Error>;
 
 /// The Lapidary model is free of serialization and proof-specific types.
 fn permitted(package: &str, module: &str, external: &str) -> bool {
+    if package == "cabochon-hello-window" {
+        return applications::sample_dependency(module, external);
+    }
     if package == "cabochon-clerestory" {
         return session_dependency(module, external);
     }
@@ -251,7 +256,7 @@ fn workspace_imports_match_module_ownership() -> Result<(), Error> {
             let relative = file.trim_start_matches("./").trim_end_matches(".rs");
             let module = if matches!(
                 package.name.as_str(),
-                "cabochon-burin" | "cabochon-escutcheon"
+                "cabochon-burin" | "cabochon-escutcheon" | "cabochon-hello-window"
             ) {
                 relative
             } else {

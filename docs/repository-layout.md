@@ -190,3 +190,10 @@ clients. No resource declaration grants authority.
 Application adapters supply commands and content. Host adapters deliver events
 and present resolved scenes. Reuse the headless adapter for scripted checks
 without importing it into window or input policy.
+
+### Resource-driven sample application
+
+`crates/cabochon-hello-window` owns the example application, its canonical
+resource bundle, script driver and publication of a conformance export. The
+sample composes the public substrate contracts without depending on Enfilade.
+Other applications reuse those contracts and keep independent resources.
