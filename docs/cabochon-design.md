@@ -378,9 +378,9 @@ confers no authority. Hidden layers undergo the same checks as visible layers.
 Validation charges each placement to a single budget so sharing a subtree
 cannot disguise the cost of expanding it. The limits are 16 group levels
 (including embedded roots), 65,536 nodes, layer and image declarations and path
-segments combined, and 16 MiB of strings and encoded raster data. These limits
-bound structural work before rendering. Burin must separately check PNG
-decoding, pixel dimensions and the declared SHA-256 digest before use.
+segments combined, and 16 MiB of strings, origin bytes and encoded raster data.
+These limits bound structural work before rendering. Burin must separately
+check PNG decoding, pixel dimensions and the declared SHA-256 digest before use.
 
 The private Lapidary document adapter owns Serde, JSON and base64. Its
 [version 1 records](lapidary-scene-document-v1.md) preserve integer coordinates

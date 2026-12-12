@@ -65,7 +65,8 @@ object with one of the following keys. Array positions below are significant.
   interaction token (unsigned 32-bit integer) and path.
 - `Subscene` contains an array of node identifier, layer identifier, opaque
   origin (an array of at most 64 bytes), transform, optional clip rectangle and
-  embedded page without an envelope.
+  embedded page without an envelope. Count each placement’s origin bytes
+  towards the expanded scene’s 16 MiB limit.
 
 ## Drawing values
 

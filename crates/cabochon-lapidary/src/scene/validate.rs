@@ -74,7 +74,7 @@ impl Scene {
     ///
     /// Returns the first [`SceneError`] in traversal order. The root counts
     /// towards the 16 group levels, including embedded roots. Expanded scenes
-    /// may contain 65,536 elements and 16 MiB of string and raster data.
+    /// may contain 65,536 elements and 16 MiB of strings, origins and raster data.
     pub fn validate(&self) -> Result<(), SceneError> {
         let mut budget = Budget {
             elements: 65_536,
@@ -90,6 +90,19 @@ impl Scene {
                 return Err(SceneError::InvalidDimensions);
             }
         }
+        let layers = self.validate_layers(budget)?;
+        self.validate_images(budget)?;
+        Namespace {
+            scene: self,
+            layers,
+            nodes: BTreeSet::new(),
+            budget,
+        }
+        .group(&self.root, depth)
+    }
+
+    /// Establish the identifiers available to nodes on this page.
+    fn validate_layers(&self, budget: &mut Budget) -> Result<BTreeSet<LayerId>, SceneError> {
         charge(&mut budget.elements, self.layers.len())?;
         let mut layers = BTreeSet::new();
         for layer in &self.layers {
@@ -98,6 +111,11 @@ impl Scene {
                 return Err(SceneError::DuplicateLayer);
             }
         }
+        Ok(layers)
+    }
+
+    /// Charge stored bytes even for images on hidden layers.
+    fn validate_images(&self, budget: &mut Budget) -> Result<(), SceneError> {
         charge(&mut budget.elements, self.images.len())?;
         for image in self.images.values() {
             charge(&mut budget.bytes, image.png.len())?;
@@ -107,13 +125,7 @@ impl Scene {
                 return Err(SceneError::InvalidDimensions);
             }
         }
-        Namespace {
-            scene: self,
-            layers,
-            nodes: BTreeSet::new(),
-            budget,
-        }
-        .group(&self.root, depth)
+        Ok(())
     }
 }
 
@@ -186,6 +198,7 @@ impl Namespace<'_> {
         if sub.origin.0.len() > 64 {
             return Err(SceneError::OriginTooLong);
         }
+        charge(&mut self.budget.bytes, sub.origin.0.len())?;
         sub.scene.visit(self.budget, depth + 1)
     }
 

@@ -43,6 +43,7 @@ use crate::{
 /// Resolve a validated root. All budgets span every embedded instance.
 pub(super) fn build(scene: &Scene, layout: &dyn TextLayout) -> Result<ResolvedScene, ResolveError> {
     let state = Placement {
+        printable: true,
         path: NodePath::default(),
         map: Transform::IDENTITY,
         clip: Clip {
@@ -72,6 +73,8 @@ pub(super) fn build(scene: &Scene, layout: &dyn TextLayout) -> Result<ResolvedSc
 /// Inherited state for a single placement.
 #[derive(Clone)]
 struct Placement {
+    /// Inherited print policy.
+    printable: bool,
     /// Namespace of the current subtree.
     path: NodePath,
     /// Composed local-to-page transform.
@@ -94,6 +97,7 @@ impl Placement {
             clip.restrict(map, rect)?;
         }
         Ok(Self {
+            printable: self.printable,
             map,
             clip,
             path: self.path.child(id),
@@ -103,6 +107,7 @@ impl Placement {
     /// Each paint item retains exactly the clip used by its siblings.
     fn item(&self, id: NodeId, content: Content, bounds: Option<Rect>) -> ResolvedItem {
         ResolvedItem {
+            printable: self.printable,
             path: self.path.child(id),
             transform: self.map,
             clip: self.clip.clone(),
@@ -118,6 +123,8 @@ struct Page<'a> {
     scene: &'a Scene,
     /// Layers selected for the root destination.
     active: BTreeSet<LayerId>,
+    /// Visible layers excluded from paper.
+    excluded: BTreeSet<LayerId>,
     /// Resource cache for this page instance.
     images: BTreeMap<ImageId, Arc<ImageResource>>,
 }
@@ -159,6 +166,12 @@ impl Resolver<'_> {
         let mut page = Page {
             scene,
             active,
+            excluded: scene
+                .layers
+                .iter()
+                .filter(|l| !l.printable)
+                .map(|l| l.id)
+                .collect(),
             images: BTreeMap::new(),
         };
         if !page.active.contains(&scene.root.layer) {
@@ -174,7 +187,8 @@ impl Resolver<'_> {
         parent: &Placement,
         page: &mut Page<'_>,
     ) -> Result<(), ResolveError> {
-        let state = parent.enter(group.id, group.transform, group.clip)?;
+        let mut state = parent.enter(group.id, group.transform, group.clip)?;
+        state.printable &= !page.excluded.contains(&group.layer);
         let start = self.output.items.len();
         let index = self.output.groups.len();
         let children = self.output.accessible.len();
@@ -219,13 +233,21 @@ impl Resolver<'_> {
         if !page.active.contains(&node.layer()) {
             return Ok(());
         }
+        let mut restricted;
+        let placement = if state.printable && page.excluded.contains(&node.layer()) {
+            restricted = state.clone();
+            restricted.printable = false;
+            &restricted
+        } else {
+            state
+        };
         match node {
-            Node::Group(group) => self.group(group, state, page)?,
-            Node::Subscene(child) => self.embed(child, state)?,
-            Node::Shape(shape) => self.shape(shape, state)?,
-            Node::Image(image) => self.image(image, state, page)?,
-            Node::Text(text) => self.text(text, state)?,
-            Node::HitRegion(region) => self.hit(region, state)?,
+            Node::Group(group) => self.group(group, placement, page)?,
+            Node::Subscene(child) => self.embed(child, placement)?,
+            Node::Shape(shape) => self.shape(shape, placement)?,
+            Node::Image(image) => self.image(image, placement, page)?,
+            Node::Text(text) => self.text(text, placement)?,
+            Node::HitRegion(region) => self.hit(region, placement)?,
         }
         Ok(())
     }

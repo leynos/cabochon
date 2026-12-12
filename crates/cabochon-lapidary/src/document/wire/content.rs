@@ -249,23 +249,24 @@ pub(super) struct Path {
     segments: Vec<Op>,
 }
 
-impl From<&model::Path> for Path {
-    fn from(p: &model::Path) -> Self {
+impl From<model::Segment> for Op {
+    fn from(segment: model::Segment) -> Self {
         use model::Segment as S;
-        let segments = p
-            .segments
-            .iter()
-            .map(|&s| match s {
-                S::Move(a) => Op::Move(pair(a)),
-                S::Line(a) => Op::Line(pair(a)),
-                S::Quadratic(a, b) => Op::Quadratic(pair(a), pair(b)),
-                S::Cubic(a, b, c) => Op::Cubic(pair(a), pair(b), pair(c)),
-                S::Close => Op::Close,
-            })
-            .collect();
+        match segment {
+            S::Move(a) => Self::Move(pair(a)),
+            S::Line(a) => Self::Line(pair(a)),
+            S::Quadratic(a, b) => Self::Quadratic(pair(a), pair(b)),
+            S::Cubic(a, b, c) => Self::Cubic(pair(a), pair(b), pair(c)),
+            S::Close => Self::Close,
+        }
+    }
+}
+
+impl From<&model::Path> for Path {
+    fn from(path: &model::Path) -> Self {
         Self {
-            rule: p.rule,
-            segments,
+            rule: path.rule,
+            segments: path.segments.iter().copied().map(Op::from).collect(),
         }
     }
 }

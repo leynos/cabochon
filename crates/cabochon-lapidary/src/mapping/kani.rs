@@ -69,8 +69,16 @@ fn representative_scales() {
     let Ok(end) = Emu::from_emu(Emu::LIMIT) else {
         return;
     };
-    let at_origin = |factor, unit| backend_axis(Emu::ZERO, Emu::ZERO, factor, unit).is_ok();
-    let distant = |factor, unit| backend_axis(end, Emu::ZERO, factor, unit).is_err();
+    let at_origin = |factor, unit| {
+        let result = backend_axis(Emu::ZERO, Emu::ZERO, factor, unit);
+        assert_eq!(result, Ok(0), "origin quantization must be exact");
+        result.is_ok()
+    };
+    let distant = |factor, unit| {
+        let result = backend_axis(end, Emu::ZERO, factor, unit);
+        assert!(result.is_err(), "out-of-range endpoint must be rejected");
+        result.is_err()
+    };
     kani::cover!(at_origin(120, DENOMINATOR));
     kani::cover!(distant(120, DENOMINATOR));
     kani::cover!(at_origin(150, DENOMINATOR));
