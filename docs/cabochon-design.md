@@ -474,6 +474,13 @@ module first checks the PNG dimensions against the scene and charges the full
 decoded area against a per-frame pixel budget. Only the device adapter handles
 premultiplied pixels. Callers receive PNG bytes or a typed failure.
 
+The interactive surface owns its last successful scene and mapping. It unions
+caller-supplied damage with Lapidary's computed change, snaps and dilates each
+region, then applies a device-space clip. A private frame sink prepares
+disjoint row spans before writing to the displayed buffer. Its report describes
+every committed span. A failed preparation leaves both the scene and the
+displayed pixels unchanged.
+
 ### 8.5. Enfilade object graph
 
 Enfilade resolves object identifiers, revisions, selectors, semantic links, and
