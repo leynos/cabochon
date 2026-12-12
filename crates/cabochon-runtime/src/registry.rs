@@ -59,10 +59,39 @@ pub enum RegistryError {
     Duplicate,
 }
 
+/// A validated method owned by the registry after the source is released.
+#[derive(Debug, Clone, Eq, PartialEq)]
+pub struct Declaration {
+    /// Owner of the method implementation.
+    pub provider: ProviderId,
+    /// Name within that provider.
+    pub selector: SelectorId,
+    /// Required authority.
+    pub access: Access,
+    /// Declared argument kind.
+    pub input: Kind,
+    /// Declared result kind.
+    pub result: Kind,
+}
+
+impl TryFrom<Registration> for Declaration {
+    type Error = RegistryError;
+
+    fn try_from(entry: Registration) -> Result<Self, Self::Error> {
+        Ok(Self {
+            provider: ProviderId::try_new(entry.provider).map_err(|_| RegistryError::InvalidKey)?,
+            selector: SelectorId::try_new(entry.selector).map_err(|_| RegistryError::InvalidKey)?,
+            access: entry.access,
+            input: entry.input,
+            result: entry.result,
+        })
+    }
+}
+
 /// Provider-local selector indices, ordered by selector for presentation.
 pub struct Registry {
     /// Each name pair identifies exactly one declaration.
-    providers: HashMap<ProviderId, BTreeMap<SelectorId, Registration>>,
+    providers: HashMap<ProviderId, BTreeMap<SelectorId, Declaration>>,
 }
 
 impl Registry {
@@ -83,16 +112,31 @@ impl Registry {
     pub fn from_entries(
         entries: impl IntoIterator<Item = Registration>,
     ) -> Result<Self, RegistryError> {
+        Self::index(entries.into_iter().map(Declaration::try_from))
+    }
+
+    /// Index validated methods, e.g. loaded from a compact declaration.
+    ///
+    /// # Errors
+    ///
+    /// Reject a repeated selector within one provider.
+    pub fn from_declarations(
+        entries: impl IntoIterator<Item = Declaration>,
+    ) -> Result<Self, RegistryError> {
+        Self::index(entries.into_iter().map(Ok))
+    }
+
+    /// Apply one collision policy to both authoring routes.
+    fn index(
+        entries: impl Iterator<Item = Result<Declaration, RegistryError>>,
+    ) -> Result<Self, RegistryError> {
         let mut providers: HashMap<_, BTreeMap<_, _>> = HashMap::new();
-        for entry in entries {
-            let provider =
-                ProviderId::try_new(entry.provider).map_err(|_| RegistryError::InvalidKey)?;
-            let selector =
-                SelectorId::try_new(entry.selector).map_err(|_| RegistryError::InvalidKey)?;
+        for candidate in entries {
+            let entry = candidate?;
             if providers
-                .entry(provider)
+                .entry(entry.provider.clone())
                 .or_default()
-                .insert(selector, entry)
+                .insert(entry.selector.clone(), entry)
                 .is_some()
             {
                 return Err(RegistryError::Duplicate);
@@ -105,7 +149,7 @@ impl Registry {
     pub(super) fn methods(
         &self,
         provider: &ProviderId,
-    ) -> Option<&BTreeMap<SelectorId, Registration>> {
+    ) -> Option<&BTreeMap<SelectorId, Declaration>> {
         self.providers.get(provider)
     }
 }

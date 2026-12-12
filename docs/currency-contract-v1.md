@@ -118,3 +118,12 @@ evaluation has a 4096-operation limit, eight call levels, expression depth
 limits of 32 at top level and 16 in functions, 256-byte strings and collections
 of at most 16 elements. These limits bound the example. Running third-party
 code would require a separate isolation decision.
+
+## Persistent bindings
+
+The [production tests](../crates/cabochon-currency/tests/provider.rs) use the
+same fixture for the compact and direct providers. Each route opens a local
+project, checks the provider contract, then reads the committed edit through
+the other route. The
+[output scenario](../crates/cabochon-currency/tests/output.rs) projects the
+converted amount through all eight workstations.

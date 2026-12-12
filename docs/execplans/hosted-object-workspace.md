@@ -62,7 +62,7 @@ with an independent scene oracle. Exercise recovery after each durable write.
 - [x] Run the Rhai trait comparison and record the 1.3.4 selection in
   [ADR 0016](../adrs/adr-0016-start-with-compact-currency-declarations.md).
   Script mutations establish that dispatch actually used both methods.
-- [ ] Exercise real provider recovery through the persistent adapter.
+- [x] Exercise real provider recovery through the persistent adapter.
 - [ ] Reopen currency embeds through both authoring routes.
 - [ ] Exercise knowledge workflows and record the evaluation decision.
 - [ ] Validate formula discovery, refresh and recovery, then audit the stack.
@@ -295,3 +295,33 @@ visibility and recovery order, while the process tests exercise the adapter.
   full abort table rejects preparation before the store becomes uncertain. The
   process checks cover interruption on local storage. Media faults and power
   loss remain outside the test model.
+
+## EP-M2b Bind and render a currency provider
+
+For roadmap 2.1.2 use the compact grammar and direct bindings from
+[ADR 0016](../adrs/adr-0016-start-with-compact-currency-declarations.md).
+Promote the prototype's grammar for compact declarations only. Accept an owned
+declaration from a file as well as linked Rust metadata. Drop the source before
+discovery to rule out accidental static-only registration. Declare access and
+kinds from method roles. Reject duplicate names, ambiguous presentations,
+excessive source length and invalid rates before binding. Keep the selector
+fingerprint independent of presentation rates.
+
+Validate both routes against the same external currency fixture, including
+read-only writes, missing grants, conflicts, expiry at publication, durable
+restart and extension preservation. Reuse the history, capability and
+publication contracts. A grant must match the actual target, provider, selector
+and active transaction at dispatch and at the final decision. Use checked wider
+multiplication for exact rational conversions. Reject fractional minor units
+and overflow. Derive scene and accessible text from the same projection. Render
+all eight workstation outputs in integration tests. Run the workspace gates,
+`cargo test -p cabochon-currency` and `make test-hosted`. Preserve the common
+document placement for 2.1.3.
+
+- [x] Both bindings can create an object, reject unauthorized calls, reopen
+  one another's edits and retain the fixture extension. The presentation
+  scenario checks all eight outputs. An expiry between preparation and
+  publication preserves the old head.
+- [x] Isolate the trace consumer in its own integration executable. Shared
+  call-site interest during concurrent plain Cargo tests could otherwise hide
+  dispatch events from a thread-local subscriber.

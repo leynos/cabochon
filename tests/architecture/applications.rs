@@ -76,3 +76,25 @@ fn reject_store_leaks(#[case] name: &str, #[case] module: &str) {
         .expect("valid probe");
     assert!(!findings.is_empty(), "accepted {name} inside {module}");
 }
+
+/// The grammar, payload codec and rendering contract have separate owners.
+pub(super) fn currency(module: &str, external: &str) -> bool {
+    match external {
+        "chumsky" | "logos" => module == "syntax",
+        "serde" | "serde_json" => module == "payload",
+        "cabochon-lapidary" => module == "scene",
+        "monotony" => module == "invocation",
+        _ => true,
+    }
+}
+
+#[rstest::rstest]
+#[case("chumsky", "payload")]
+#[case("serde", "scene")]
+#[case("cabochon-lapidary", "lib")]
+fn reject_currency_leaks(#[case] name: &str, #[case] module: &str) {
+    let aliases = super::Aliases::from([("dep".into(), name.into())]);
+    let findings = super::evaluate("cabochon-currency", module, &aliases, "use dep::Thing;")
+        .expect("valid probe");
+    assert!(!findings.is_empty(), "accepted {name} inside {module}");
+}

@@ -168,7 +168,7 @@ presentation contracts form a usable loop. See `cabochon-design.md` §§7-10.
   - [Generated transfers](../crates/cabochon-store/tests/portable.rs) retain
     object identity and
     reachable links.
-- [ ] 2.1.2. Implement the currency provider and two currency presentations.
+- [x] 2.1.2. Implement the currency provider and two currency presentations.
   - Requires 2.1.1, 1.0.3, and 1.0.4.
   - Use the authoring path selected by 1.3.4 and provide the equivalent direct
     Rust route.
@@ -176,7 +176,8 @@ presentation contracts form a usable loop. See `cabochon-design.md` §§7-10.
     and the Burin output contracts to an interactive view, a thumbnail, a
     PDF-oriented export, raster export, clipboard geometry, accessibility
     geometry, and hit-testing output.
-  - Success: both routes produce objects satisfying the same provider contract.
+  - Both routes pass the
+    [provider contract](../crates/cabochon-currency/tests/provider.rs).
 - [ ] 2.1.3. Implement a minimal document host that inserts and reopens a
   currency embed.
   - Requires 2.1.2, 1.0.1, and 1.0.2.

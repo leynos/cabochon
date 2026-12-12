@@ -15,6 +15,7 @@ mod transaction;
 pub use grant::{Grant, Policy};
 pub use registry::{
     Access,
+    Declaration,
     Kind,
     Registration,
     Registry,
@@ -145,7 +146,7 @@ impl<C: MonotonicClock> Broker<C> {
     /// Return declarations in selector order, as in [`Broker`].
     #[tracing::instrument(skip_all)]
     #[must_use]
-    pub fn discover(&self, object: ObjectId) -> Vec<&Registration> {
+    pub fn discover(&self, object: ObjectId) -> Vec<&Declaration> {
         self.bindings
             .get(&object)
             .and_then(|p| self.registry.methods(p))
@@ -156,7 +157,7 @@ impl<C: MonotonicClock> Broker<C> {
 
     /// Look up the method on the current target without trusting the caller's
     /// description of its mutability.
-    fn resolve(&self, call: &Call) -> Result<(&Rc<ProviderId>, &Registration), Denial> {
+    fn resolve(&self, call: &Call) -> Result<(&Rc<ProviderId>, &Declaration), Denial> {
         let binding = self.bindings.get(&call.object).ok_or(Denial::Unavailable)?;
         let method = self
             .registry
@@ -226,7 +227,7 @@ impl<C: MonotonicClock> Broker<C> {
 
     /// Resolve before checking grants and check transactions last to keep
     /// transaction state private from unauthorized callers.
-    fn authorize(&self, call: &Call, grant: Option<&Grant>) -> Result<&Registration, Denial> {
+    fn authorize(&self, call: &Call, grant: Option<&Grant>) -> Result<&Declaration, Denial> {
         let (binding, method) = self.resolve(call)?;
         let access = grant
             .ok_or(Denial::MissingGrant)?
@@ -251,7 +252,7 @@ impl<C: MonotonicClock> Broker<C> {
         &self,
         attempt: Attempt<'_>,
         audit: &mut Option<Audit>,
-        invoke: impl FnOnce(&Registration) -> R,
+        invoke: impl FnOnce(&Declaration) -> R,
     ) -> Result<R, Denial> {
         let Attempt { call, grant } = attempt;
         let decision = self.authorize(call, grant);
