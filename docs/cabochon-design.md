@@ -449,6 +449,14 @@ fallbacks, PDF, SVG where appropriate, raster images, thumbnails, clipboard
 formats, and CUPS-bound print output. Rendering failure must never corrupt
 object identity or silently flatten semantic content.
 
+Burin owns the software raster context under `backend::vello`. Only this
+adapter may select a SIMD dispatch level or handle Vello pixels. It selects the
+scalar fallback through the `fearless_simd` feature `force_support_fallback`
+with zero worker threads. This makes workstation tests independent of runtime
+CPU detection. The separate data-only `cabochon-fonts` crate supplies static,
+licensed subsets to callers for explicit registration. It performs no discovery
+or shaping.
+
 ### 8.5. Enfilade object graph
 
 Enfilade resolves object identifiers, revisions, selectors, semantic links, and

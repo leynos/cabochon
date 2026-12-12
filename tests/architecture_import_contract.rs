@@ -22,6 +22,17 @@ type Error = Box<dyn std::error::Error>;
 
 /// The Lapidary model is free of serialization and proof-specific types.
 fn permitted(package: &str, module: &str, external: &str) -> bool {
+    if package == "cabochon-fonts" {
+        return false;
+    }
+    if package == "cabochon-burin" {
+        return match external {
+            "vello_cpu" | "fearless_simd" => {
+                module == "backend/vello" || module.starts_with("backend/vello/")
+            }
+            _ => false,
+        };
+    }
     if package != "cabochon-lapidary" {
         return true;
     }
@@ -191,12 +202,12 @@ fn workspace_imports_match_module_ownership() -> Result<(), Error> {
             })
             .collect();
         for (file, text) in sources(&source, Utf8Path::new("."))? {
-            let module = file
-                .trim_start_matches("./")
-                .split('/')
-                .next()
-                .unwrap_or_default()
-                .trim_end_matches(".rs");
+            let relative = file.trim_start_matches("./").trim_end_matches(".rs");
+            let module = if package.name.as_str() == "cabochon-burin" {
+                relative
+            } else {
+                relative.split('/').next().unwrap_or_default()
+            };
             for issue in evaluate(package.name.as_str(), module, &aliases, &text)? {
                 failed.push(format!("{} {file}: {issue}", package.name));
             }
@@ -242,4 +253,16 @@ fn accepts_adapter_and_exempts_unit_tests() {
             "unexpected violation for {source}"
         );
     }
+}
+
+#[rstest]
+#[case("cabochon-burin", "backend/krilla")]
+#[case("cabochon-fonts", "lib")]
+fn rendering_dependencies_have_one_home(#[case] package: &str, #[case] module: &str) {
+    let aliases = Aliases::from([("engine".to_owned(), "vello_cpu".to_owned())]);
+    let findings = evaluate(package, module, &aliases, "use engine::Pixmap;").expect("parse probe");
+    assert!(
+        !findings.is_empty(),
+        "unexpected Vello access in {package}/{module}"
+    );
 }

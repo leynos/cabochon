@@ -1,0 +1,16 @@
+[package]
+name = "cabochon-fonts"
+version = "0.1.0"
+publish = false
+rust-version = "1.89"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+rstest.workspace = true
+sha2.workspace = true
+hex = "0.4.3"
