@@ -262,3 +262,36 @@ with the dependent provider and application work.
 2026-12-12. Recorded the durable identity decision independently of the
 remaining graphics work. The persistence and undo examples now supply
 acceptance cases for M2 and M3.
+
+## EP-M2a Preserve provider data through project moves
+
+Use the existing history transition for each imported or prepared batch. Keep
+all committed JSON records, including fields the reader does not know. Link
+targets are semantic identities. Missing external targets remain links. Retain
+opaque bytes separately from revision metadata. Compare object and revision
+identity, links and exact payload bytes after generated round trips. Reject a
+stale parent, changed provider, reused token, malformed record, size overrun or
+missing blob before exposing a new snapshot.
+
+Use a single redb database opened through a directory capability. Stage one
+validated batch in private durable storage. Serialize writers, repeat expected
+read and grant checks at publication, and publish a single decision with the
+new project snapshot. Discard undecided work on restart. Keep the last snapshot
+visible to readers until commit. A retry by transaction identifier must
+distinguish a lost reply from a new request. Probe process termination both
+before and after publication and verify that two related heads are always old
+together or new together. Exclude grants from project exports.
+
+Run `cargo test -p cabochon-store`, the desktop and workspace gates above,
+`make audit` and the recovery model. Treat any split observation, missing
+extension or unbounded allocation from a declared length as a failed gate.
+Storage engine guarantees remain premises. The existing finite model checks
+visibility and recovery order, while the process tests exercise the adapter.
+
+- [x] Generated cyclic graphs of unknown objects retain their reachable
+  identities, links, payloads and extensions through repeated imports.
+- [x] Abrupt process exits before and after the decision recover two related
+  revisions together. Denied or divergent transfers preserve the prior log. A
+  full abort table rejects preparation before the store becomes uncertain. The
+  process checks cover interruption on local storage. Media faults and power
+  loss remain outside the test model.

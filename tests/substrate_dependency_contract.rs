@@ -14,6 +14,7 @@ fn check_edges(package: &str, actual: &BTreeSet<&str>) -> Result<(), String> {
     let expected = match package {
         "cabochon" | "cabochon-fonts" => BTreeSet::new(),
         "cabochon-hello-window" => sample_edges(),
+        "cabochon-store" => store_edges(),
         "cabochon-clerestory-hosted" => host_edges(),
         "cabochon-clerestory" => BTreeSet::from([
             "unicode-segmentation",
@@ -98,6 +99,7 @@ fn workspace_respects_substrate_boundaries() {
             "cabochon-lapidary",
             "cabochon-provider-testkit",
             "cabochon-runtime",
+            "cabochon-store",
             "cabochon-substrate-testkit"
         ]),
         "every workspace member needs an explicit dependency policy"
@@ -163,5 +165,23 @@ fn host_edges() -> BTreeSet<&'static str> {
         "softbuffer",
         "accesskit",
         "accesskit_winit",
+    ])
+}
+
+/// Explicit storage and wire-format adapters for portable history.
+fn store_edges() -> BTreeSet<&'static str> {
+    BTreeSet::from([
+        "redb",
+        "cabochon-enfilade",
+        "cap-std",
+        "bytebudget",
+        "base64",
+        "sha2",
+        "serde",
+        "serde_json",
+        "serde_path_to_error",
+        "memchr",
+        "uuid",
+        "thiserror",
     ])
 }

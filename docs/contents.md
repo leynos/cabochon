@@ -71,6 +71,7 @@ Decision records live under `docs/adrs/` as `adr-nnnn-title-slug.md`, per the
   defines preparation, atomic visibility and restart recovery.
 
 - [ADR 0016: Start with compact currency declarations](adrs/adr-0016-start-with-compact-currency-declarations.md)
+- [ADR 0017. Retain portable project records](adrs/adr-0017-local-project-log.md)
   selects the first accessible currency binding alongside Rust.
 
 ## Execution plans

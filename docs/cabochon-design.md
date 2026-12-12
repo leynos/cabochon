@@ -906,3 +906,11 @@ check marker interiors outside a one-pixel edge band at both raster scales, and
 compare every pick with the scene hit test. Incremental publication must match
 fresh pixels exactly. Written spans must equal the union of snapped damage
 enlarged by one antialiasing pixel and intersected with the viewport.
+
+### Local project revisions
+
+The bounded local store in [ADR 0017](adrs/adr-0017-local-project-log.md)
+replays committed transaction batches through Enfilade history. Providers
+interpret their own payloads. A resolver follows semantic links independently
+of object availability and presentation. The database is a private adapter
+format. Project transfers use the versioned portable records.

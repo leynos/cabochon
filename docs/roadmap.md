@@ -161,11 +161,12 @@ developer model is coherent enough to support richer documents.
 This step answers whether identity, provider activation, persistence, and
 presentation contracts form a usable loop. See `cabochon-design.md` §§7-10.
 
-- [ ] 2.1.1. Implement object envelopes, revisions, and provider-owned payload
+- [x] 2.1.1. Implement object envelopes, revisions, and provider-owned payload
   storage.
   - Requires steps 1.1-1.3.
   - Preserve unknown fields and unknown object types through round trips.
-  - Success: property-generated export/import cycles retain object identity and
+  - [Generated transfers](../crates/cabochon-store/tests/portable.rs) retain
+    object identity and
     reachable links.
 - [ ] 2.1.2. Implement the currency provider and two currency presentations.
   - Requires 2.1.1, 1.0.3, and 1.0.4.
