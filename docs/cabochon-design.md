@@ -930,3 +930,16 @@ share validation, the authority broker and the local store. Keep presentation
 rates outside object identity. The caller chooses an authenticated principal
 and consent policy. The provider constructs the target call, checks its
 binding, and repeats authorization before publication.
+
+### Currency exercise host
+
+Use a separate local project for the exercise. Its initial source, document,
+placement and base revision use the opaque identifiers from the currency
+fixture. This keeps the two routes comparable across independent projects.
+Subsequent revisions are fresh. Creating the source and inserting its
+presentation are two user actions. Placement content stores the source, the
+presentation key and head tracking. The enclosing envelope records the source
+as a link. A document update validates the observed source head at publication.
+A source edit leaves the document revision unchanged. The inspector derives
+selector metadata from discovery and scope from current host policy. Keep
+grants and editor state out of the serialized document.

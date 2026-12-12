@@ -98,3 +98,39 @@ fn reject_currency_leaks(#[case] name: &str, #[case] module: &str) {
         .expect("valid probe");
     assert!(!findings.is_empty(), "accepted {name} inside {module}");
 }
+
+/// Delegate each application or provider to its own adapter policy.
+pub(super) fn permitted(package: &str, module: &str, external: &str) -> Option<bool> {
+    Some(match package {
+        "cabochon-currency" => currency(module, external),
+        "cabochon-store" => store(module, external),
+        "cabochon-clerestory-hosted" => desktop(module, external),
+        "cabochon-hello-window" => sample_dependency(module, external),
+        "cabochon-desk" => desk(module, external),
+        _ => return None,
+    })
+}
+
+/// Do not let native event delivery or CLI details leak into project edits.
+fn desk(module: &str, external: &str) -> bool {
+    match external {
+        "cabochon-clerestory-hosted" | "cabochon-escutcheon" => module == "window",
+        "clap" => matches!(module, "options" | "output"),
+        "cap-std" => module == "options",
+        "monotony" => module == "route",
+        "serde_json" => matches!(module, "placement" | "window"),
+        _ => true,
+    }
+}
+
+#[rstest::rstest]
+#[case("cabochon-clerestory-hosted")]
+#[case("cap-std")]
+#[case("clap")]
+#[case("serde_json")]
+fn reject_desk_leaks(#[case] name: &str) {
+    let aliases = super::Aliases::from([("dep".into(), name.into())]);
+    let findings = super::evaluate("cabochon-desk", "project", &aliases, "use dep::Thing;")
+        .expect("valid probe");
+    assert!(!findings.is_empty(), "accepted {name} in project commands");
+}

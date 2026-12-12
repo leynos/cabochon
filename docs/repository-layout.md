@@ -223,3 +223,10 @@ presentation arithmetic and placement-independent scenes. Document hosts supply
 presentation choices and grants. Keep file selection, window policy and native
 handles outside the provider. Production rendering uses the host's text layout
 and output adapters.
+
+### Hosted documents
+
+`crates/cabochon-desk` owns the hosted project application and the direct
+exercise commands. The application composes providers through the broker. Keep
+semantic placements and project operations independent of window resources,
+native handles and command-line parsing.

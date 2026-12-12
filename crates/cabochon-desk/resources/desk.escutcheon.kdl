@@ -1,0 +1,59 @@
+escutcheon version=1
+command "source.create" label="create" shortcut="Ctrl+N"
+command "document.insert" label="insert" shortcut="Ctrl+E"
+command "source.save" label="save" shortcut="Ctrl+S"
+command "document.select" label="select" shortcut="Ctrl+G"
+command "view.inspector" label="inspector" shortcut="Ctrl+I"
+command "app.quit" label="quit" shortcut="Ctrl+Q"
+menu-bar {
+    menu label="file" {
+        item command="source.create"
+        item command="source.save"
+        item command="app.quit"
+    }
+    menu label="document" {
+        item command="document.insert"
+        item command="document.select"
+        item command="view.inspector"
+    }
+}
+window "desk" title="title" menu="main" inspector="object" status="status" {
+    column {
+        label text="heading"
+        label text="instructions"
+        row {
+            button command="source.create"
+            button command="document.insert"
+            button command="source.save"
+            button command="document.select"
+        }
+    }
+}
+inspector "object" title="inspector" {
+    column {
+        property-row label="minor" {
+            text-field property="minor" a11y-label="minor"
+        }
+        property-row label="view" {
+            text-field property="view" a11y-label="view"
+        }
+        property-row label="identity" {
+            text-field property="identity" a11y-label="identity"
+        }
+        property-row label="provider" {
+            text-field property="provider" a11y-label="provider"
+        }
+        property-row label="read" {
+            text-field property="read" a11y-label="read"
+        }
+        property-row label="write" {
+            text-field property="write" a11y-label="write"
+        }
+        property-row label="views" {
+            text-field property="views" a11y-label="views"
+        }
+        property-row label="access" {
+            text-field property="access" a11y-label="access"
+        }
+    }
+}

@@ -178,7 +178,7 @@ presentation contracts form a usable loop. See `cabochon-design.md` §§7-10.
     geometry, and hit-testing output.
   - Both routes pass the
     [provider contract](../crates/cabochon-currency/tests/provider.rs).
-- [ ] 2.1.3. Implement a minimal document host that inserts and reopens a
+- [x] 2.1.3. Implement a minimal document host that inserts and reopens a
   currency embed.
   - Requires 2.1.2, 1.0.1, and 1.0.2.
   - Present the host inside a Clerestory window whose menu, commands, and
@@ -197,17 +197,17 @@ This step answers whether the canonical exercise teaches the next layer rather
 than hiding it. It also tests failure behaviour before richer providers arrive.
 See `cabochon-design.md` §§9.1, 11, and 14.
 
-- [ ] 2.2.1. Expose object identity, selectors, presentations, and capabilities
+- [x] 2.2.1. Expose object identity, selectors, presentations, and capabilities
   in a developer inspector.
   - Requires 2.1.3.
   - Success: the inspector traces a currency embed back to its provider and
     declared selector contract.
-- [ ] 2.2.2. Add bounded diagnostics for missing providers, denied
+- [x] 2.2.2. Add bounded diagnostics for missing providers, denied
   capabilities, malformed payloads, and revision conflicts.
   - Requires 2.1.3.
   - Success: each failure preserves the last committed object and explains the
     unavailable operation.
-- [ ] 2.2.3. Add an end-to-end currency exercise for hosted and direct-runtime
+- [x] 2.2.3. Add an end-to-end currency exercise for hosted and direct-runtime
   modes.
   - Requires 2.2.1 and 2.2.2.
   - Exercise accessible authoring, direct Rust, provider restart, capability

@@ -130,3 +130,44 @@ In the application, File → Export uses `run --export-dir DIRECTORY`. Without
 that argument an alert explains how to select a directory. Print prepares a
 print-ready page. The appearance and zoom panels report the sample's fixed
 palette and scale.
+
+## Reopen a live currency document
+
+Use an empty, existing directory for each exercise. Build the host with
+`cargo build -p cabochon-desk`. On Linux, start a window with
+`target/debug/cabochon-desk --project DIR`, substituting the directory for
+`DIR`. Choose **Create amount** (Ctrl+N) and **Insert** (Ctrl+E). The document
+shows EUR 15.00 for the GBP 12.50 source. Open **Object** (Ctrl+I), change
+**Hundredths** to `1500` and choose **Save amount** (Ctrl+S). The document now
+shows EUR 18.00. Set **View** to `sterling` and choose **Apply view** (Ctrl+G)
+to see GBP 15.00. Quit with Ctrl+Q and reopen the same directory. The two
+values are views of one balance. The example uses a fixed rate of six fifths
+and refuses fractions of a minor unit.
+
+For a second exercise in a fresh directory, run these commands from the
+repository root.
+
+```sh
+project=$(mktemp -d)
+desk=target/debug/cabochon-desk
+"$desk" --project "$project" create
+"$desk" --project "$project" insert
+"$desk" --project "$project" --binding rust save --minor 1500
+"$desk" --project "$project" inspect
+"$desk" --project "$project" inspect --emit print > currency.pdf
+```
+
+Use `--hosted` for window delivery of a single command. Direct inspection also
+accepts `--emit pdf`, `raster`, `thumbnail`, `clipboard`, `accessibility` or
+`hits`. Clipboard output describes the page geometry. Save accepts `--expected`
+with the 32 hexadecimal digits from the inspector revision. After a conflict
+inspect again before editing. Use `--read-only` to withhold write access, or
+`--binding offline` to check provider absence. To recover, reopen with the
+matching provider. A damaged object requires restoration from a known good
+project copy. Close one host before opening another.
+
+To change the compact definition, copy
+`crates/cabochon-currency/currency.selectors` into the project and supply
+`--declaration currency.selectors` on each invocation. Use a separate project
+when changing the provider or selector contract. The host supports one exercise
+balance and one placement per project.
