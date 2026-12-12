@@ -386,7 +386,9 @@ The private Lapidary document adapter owns Serde, JSON and base64. Its
 [version 1 records](lapidary-scene-document-v1.md) preserve integer coordinates
 and resource declarations. Version dispatch precedes payload conversion.
 Validation runs before encoding and after import. The public API exposes domain
-errors and keeps JSON values and decoder diagnostics private.
+errors and keeps JSON values and decoder diagnostics private. Decode placement
+tuples with private functions. A trait implementation on a domain type can
+expose those private tuple elements in generated documentation.
 
 Lapidary subtracts the physical origin before scaling. Display coordinates
 retain a whole pixel and a non-negative remainder over 1,143,000 (9,525 EMU per

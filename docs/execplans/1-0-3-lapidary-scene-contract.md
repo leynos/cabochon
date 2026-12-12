@@ -264,6 +264,11 @@ plan, and `T` a decision made for this task-level plan.
 - [x] (2026-12-12) Implement signed fixed-point scaling, half-open rectangles,
   checked point transforms and corner bounds. Verify scaling in Kani and the
   mathematical enclosure lemma in Verus. Production refinement remains open.
+- [x] (2026-12-12) Exercise the module and public type guards.
+  `public-api` 0.53.1 and `rustdoc-json` 0.9.11 accept the repository's pinned
+  nightly. The seeded alias and return type are both reported. Private tuple
+  decoder signatures also appeared in the generated public view and were
+  replaced by private functions.
 - [ ] EP-M0a: workspace, prover tooling, guards, and spikes.
 - [ ] EP-M0b: Kani route and `OB-KANI-COMPAT`, with Cranelift retained.
 - [x] (2026-12-12) Add retained content, page-local references, print boxes
