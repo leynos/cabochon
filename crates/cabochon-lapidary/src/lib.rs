@@ -13,3 +13,19 @@ pub use document::{SceneDecodeError, SceneDocument, SceneEncodeError};
 
 mod mapping;
 pub use mapping::{BackendPoint, DeviceMapping, DevicePoint, PageMapping, PixelRect, Scale120};
+
+mod text;
+pub use text::{
+    CaretStop,
+    FontData,
+    FontKey,
+    FontSet,
+    ShapedGlyph,
+    ShapedRun,
+    TextLayout,
+    TextLayoutError,
+};
+
+mod kernel;
+mod resolution;
+pub use resolution::*;

@@ -232,6 +232,11 @@ plan, and `T` a decision made for this task-level plan.
 - [x] (2026-12-12) Implement signed fixed-point scaling, half-open rectangles,
   checked point transforms and corner bounds. Verify scaling in Kani and the
   mathematical enclosure lemma in Verus. Production refinement remains open.
+- [x] (2026-12-12) Exercise the module and public type guards.
+  `public-api` 0.53.1 and `rustdoc-json` 0.9.11 accept the repository's pinned
+  nightly. The seeded alias and return type are both reported. Private tuple
+  decoder signatures also appeared in the generated public view and were
+  replaced by private functions.
 - [ ] EP-M0a: workspace, prover tooling, guards, and spikes.
 - [ ] EP-M0b: Kani route and `OB-KANI-COMPAT`, with Cranelift retained.
 - [x] (2026-12-12) Add retained content, page-local references, print boxes
@@ -242,8 +247,20 @@ plan, and `T` a decision made for this task-level plan.
 - [x] (2026-12-12) Implement display and page projection, exact inverse
   round trips, outward snapping and the explicit antialiasing margin. Verus
   checks the mathematical split, interval and pixel coverage lemmas.
+- [x] (2026-12-12) Define baseline-relative text geometry, retained faces
+  and the test-only monospace adapter. Exercise grapheme boundaries, visual
+  order, missing faces, empty labels and range limits.
+- [x] (2026-12-12) Resolve nested placements, clips and text. Check hit
+  ordering and winding against independent scanline expectations. Exercise
+  damage and accessibility through the public snapshot. Broader edit and
+  resolution generators and proof refinement remain open.
 - [ ] EP-M2: resolution, device mapping, hit testing, damage, and
   accessibility nodes.
+- [x] (2026-12-12) Add Kani configuration probes, proof hygiene checks,
+  the scheduled verification workflow and the Verus semantic models for
+  winding, selection and damage. The integrated run reports 28 verified. The
+  proof inventory does not imply token correspondence. Keep the production
+  refinement gate and ADR 0009 open.
 - [ ] EP-M3: Verus proofs, formal CI workflow, and ADR 0009 accepted.
 
 ## Surprises & discoveries
@@ -333,6 +350,24 @@ plan, and `T` a decision made for this task-level plan.
   job, and this plan's ADR is ADR 0009 under `docs/adrs/`.
 
 ## Decision log
+
+- 2026-12-12. For the rest of EP-M2, use signed crossings per contour,
+  half-open clip rectangles and a shared subdivision budget. Compute
+  transformed control hulls independently of the approximation used by hit
+  testing. Match unchanged paint prefixes and suffixes by direct equality,
+  avoiding a separate interning pass when only aligned pairs are compared.
+  Verify with the independent scanline oracle, scene scenarios and the
+  workspace gates. Keep formal refinement obligations in EP-M3.
+
+- 2026-12-12. EP-M2 text. Keep font bytes, collection index and glyph
+  clusters in the layout result's scene-local namespace. Preserve an empty run
+  as one caret with no ink. Check UTF-8 offsets and availability of each used
+  face before handing glyphs to output adapters. The deterministic fake uses
+  extended graphemes, reversing their order for a right-to-left run. Compare
+  stops to generated logical boundaries, exercise missing fonts and range
+  errors, and run `cargo test -p cabochon-substrate-testkit --test text` before
+  the workspace gates. Mixed direction and real outlines remain Burin
+  obligations.
 
 Inherited decisions from the reviewed step-level plan. Those the reviewer
 accepted on 2026-10-22 say so; the rest were proposed in the step plan and are

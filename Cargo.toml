@@ -30,6 +30,7 @@ license = "ISC"
 repository = "https://github.com/leynos/cabochon"
 
 [workspace.dependencies]
+unicode-segmentation = "1.14.0"
 inventory = "0.3.25"
 monotony = "1.0.0"
 newt-hype = "0.2.0"
@@ -134,6 +135,10 @@ invalid_codeblock_attributes        = "deny"
 unescaped_backticks                 = "deny"
 
 [dev-dependencies]
+proc-macro2 = "1.0.107"
+syn = { version = "3.0.3", features = ["full","visit"] }
+public-api = { version = "0.53.1", default-features = false }
+rustdoc-json = "0.9.11"
 tempfile = "3.27.0"
 cargo_metadata = "0.23.1"
 camino = "1.2.5"

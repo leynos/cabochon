@@ -1,5 +1,6 @@
 //! Half-open lattice geometry and checked affine transforms.
 
+mod compose;
 use crate::{Emu, LengthOutOfRange};
 
 #[cfg(kani)]
@@ -33,7 +34,7 @@ impl Point {
     };
 
     /// Advance both coordinates by one EMU, e.g. to make a maximum exclusive.
-    fn offset(self, amount: i64) -> Result<Self, GeometryOutOfRange> {
+    pub(crate) fn offset(self, amount: i64) -> Result<Self, GeometryOutOfRange> {
         Ok(Self {
             x: Emu::from_emu(self.x.to_emu() + amount)?,
             y: Emu::from_emu(self.y.to_emu() + amount)?,

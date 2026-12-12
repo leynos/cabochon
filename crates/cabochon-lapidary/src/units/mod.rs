@@ -15,6 +15,11 @@ pub struct LengthOutOfRange;
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub struct Emu(i64);
 
+/// All signed 32-bit counts fit the physical domain without rounding.
+impl From<i32> for Emu {
+    fn from(count: i32) -> Self { Self(i64::from(count)) }
+}
+
 impl Emu {
     /// Largest permitted absolute coordinate.
     pub const LIMIT: i64 = 1 << 47;

@@ -30,7 +30,9 @@ compact and omits build output such as `target/`.
 │   ├── users-guide.md
 │   └── ...
 ├── crates/
+│   ├── cabochon-burin/
 │   ├── cabochon-enfilade/
+│   ├── cabochon-fonts/
 │   ├── cabochon-lapidary/
 │   ├── cabochon-provider-testkit/
 │   ├── cabochon-runtime/
@@ -65,8 +67,14 @@ compact and omits build output such as `target/`.
   names and checked in-memory history. Runtime coordinators may submit a
   complete publication batch. Storage adapters may read history for
   persistence. Host and rendering crates must not depend on this crate.
+- `crates/cabochon-burin/` adapts scenes to output devices. Rendering
+  dependencies stay behind workstation interfaces.
+- `crates/cabochon-fonts/` distributes deterministic text fixtures and their
+  licences. Callers register the bytes explicitly.
 - `crates/cabochon-lapidary/` owns device-independent geometry for presentation
-  authors and output adapters. It cannot depend on a provider or host.
+  authors and output adapters, including the text layout port and resolved face
+  data. The resolver owns clipping, hit geometry, paint order, accessibility
+  and damage. It cannot depend on a provider or host.
 - `tests/fixtures/currency-v1.json` belongs to the provider contract tests.
   Authoring candidates share this independent example. Production providers
   cannot use its expected answers to implement a selector or presentation.
@@ -80,9 +88,10 @@ compact and omits build output such as `target/`.
   authenticated subject and target binding. Providers contribute static
   declarations and receive only checked invocations.
 - `crates/cabochon-substrate-testkit/` owns cross-crate fixtures for integration
-  tests only. Production, build and unit-test code cannot import it.
-- `verus/` contains proof entry points. Tool revisions under `tools/` govern
-  separate Kani and Verus checks.
+  tests only. Its monospace adapter supplies synthetic glyph geometry.
+  Production, build and unit-test code cannot import it.
+- `verus/` contains the geometry proof entry point and the winding and selection
+  models. Tool revisions under `tools/` govern separate Kani and Verus checks.
 - `.cargo/config.toml`: Configures the default LLVM development backend,
   parallel frontend, and Linux linker. Cranelift is disabled and opt-in only,
   under review on 14 May 2027

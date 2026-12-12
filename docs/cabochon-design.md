@@ -407,7 +407,9 @@ The private Lapidary document adapter owns Serde, JSON and base64. Its
 [version 1 records](lapidary-scene-document-v1.md) preserve integer coordinates
 and resource declarations. Version dispatch precedes payload conversion.
 Validation runs before encoding and after import. The public API exposes domain
-errors and keeps JSON values and decoder diagnostics private.
+errors and keeps JSON values and decoder diagnostics private. Decode placement
+tuples with private functions. A trait implementation on a domain type can
+expose those private tuple elements in generated documentation.
 
 Lapidary subtracts the physical origin before scaling. Display coordinates
 retain a whole pixel and a non-negative remainder over 1,143,000 (9,525 EMU per
@@ -422,12 +424,38 @@ floor directly to 1/256 pixel or 1/256 point with a signed 128-bit
 intermediate. Both conversions reject quantized magnitudes at or above 2^24.
 Page output uses 12,700 EMU per point regardless of display scale.
 
+Lapidary owns the `TextLayout` contract. Its caller supplies the adapter once
+per resolution. Glyph positions and ink are baseline-relative physical
+coordinates. Each glyph refers to a face in the adapter's local namespace and a
+UTF-8 byte offset. A resolved scene retains the bytes and collection index for
+each used face. Output adapters must use those faces and positions. Empty text
+contributes a caret at the origin and no ink. The test kit owns a deterministic
+one-cell-per-grapheme adapter for geometry tests. Real shaping and font
+selection belong to Burin.
+
+Lapidary resolution owns the ordered paint list and hit list. Nested transforms
+compose in parent order with checked 16.16 coefficients. Hit contours use a
+shared budget of 262,144 vertices. Integer subdivision stops when control
+points differ from the chord's corresponding points by at most 16 EMU on each
+axis. At depth 24 a curve still outside tolerance fails. Clip rectangles become
+polygons after mapping. The resolved scene retains group spans and namespaced
+node paths for accessibility and hit delivery. Output adapters reuse these
+lists. No adapter repeats layout or resolves object identity.
+
 ### 8.4. Burin renderer
 
 Burin turns Lapidary scenes into concrete output: Wayland buffers, software
 fallbacks, PDF, SVG where appropriate, raster images, thumbnails, clipboard
 formats, and CUPS-bound print output. Rendering failure must never corrupt
 object identity or silently flatten semantic content.
+
+Burin owns the software raster context under `backend::vello`. Only this
+adapter may select a SIMD dispatch level or handle Vello pixels. It selects the
+scalar fallback through the `fearless_simd` feature `force_support_fallback`
+with zero worker threads. This makes workstation tests independent of runtime
+CPU detection. The separate data-only `cabochon-fonts` crate supplies static,
+licensed subsets to callers for explicit registration. It performs no discovery
+or shaping.
 
 ### 8.5. Enfilade object graph
 

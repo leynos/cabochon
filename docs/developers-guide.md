@@ -529,3 +529,86 @@ and Chumsky on static declarations of up to 4096 bytes, `hex` for the shared
 identity tokens and Serde JSON to reopen placement records. Authoring
 dependencies stay in the runtime's development dependencies. The behavioural
 case rebinds a Rust object twice, preserving its document placement.
+
+## Exercising text geometry
+
+Use `MonospaceTextLayout` from the substrate test kit in integration tests.
+Each extended grapheme advances one em. Runs above 65,536 cells fail before
+allocating another glyph. The adapter uses `unicode-segmentation` and reverses
+whole cells in right-to-left runs. Its synthetic face has no renderable font
+outlines. Run `cargo test -p cabochon-substrate-testkit --test text` for the
+geometry and failure cases.
+
+## Resolving a retained scene
+
+Pass a validated source and a layout service to `cabochon_lapidary::resolve`.
+An error discards the partial output. Use `items()` in back-to-front order,
+using each item's transform and full clip. The outer page selects printable
+layers for print and visible layers otherwise. Embedded pages introduce a fresh
+namespace and another clip. Glyph and hit vertex budgets each allow 262,144
+entries across all instances.
+
+Use `hit_test` for delivery and `hit_test_all` for front-to-back selection.
+Accessibility nodes use the same item extents. `damage` compares equal paint
+prefixes and disjoint suffixes and includes both changed middles. Snap each
+region outwards and add the explicit antialiasing margin at the device. Run
+`cargo test -p cabochon-substrate-testkit --test resolution` for examples.
+
+## Formal verification scope
+
+The [formal workflow](../.github/workflows/formal.yml) runs on manual dispatch
+and Mondays at 04:17 UTC. It installs the pinned tools and runs `make kani` and
+`make verus` with a one-hour job timeout. It uses the development linker for
+build scripts. The verification toolchains control the checked code.
+
+- Kani checks bounded unit construction, scaling and device projection. The
+  division checks split the parameter space as documented in the
+  [Lapidary plan](execplans/1-0-3-lapidary-scene-contract.md). The
+  configuration test checks the supported Cargo backend positions and compiler
+  routing.
+- Verus verifies the mathematical transform and snapping lemmas,
+  [winding](../verus/lapidary_winding.rs), and
+  [selection and damage](../verus/lapidary_scan.rs). The closed contour model
+  adds a vertex by replacing the closing edge. The reverse scan proves the
+  greatest eligible index. The damage lemma assumes coverage implies
+  containment in the supplied bound and proves equality of the ordered paint
+  sequence outside both changed middles.
+- The `proc-macro2` check rejects trusted proof shortcuts by identifier inside
+  token groups. It does not establish that the abstract functions and Rust
+  implementations coincide. Keep the independent public-boundary tests.
+  Production refinement, completeness of raster coverage and cross-target
+  rendering remain separate obligations.
+
+## Checking adapter and public type boundaries
+
+The [import test](../tests/architecture_import_contract.rs) reads the workspace
+through a directory capability and parses Rust modules with `syn`. Cargo
+metadata maps aliases to package names. Lapidary can name Serde, JSON and
+base64 only under `document`. Paths in macro token streams and derive arguments
+are outside this check. The package dependency test checks every
+non-development edge separately.
+
+The [public interface test](../tests/public_api_contract.rs) uses
+`rustdoc-json` with the repository nightly and `public-api` to inspect
+qualified type paths, including aliases. It allows Lapidary and the standard
+library. The fixture must expose two deliberate serialization leaks. The child
+build uses an isolated target directory with instrumentation flags cleared and
+offline Cargo resolution. Nextest runs one such check at a time. On a clean
+machine, let Cargo fetch the locked workspace dependencies before running the
+tests offline.
+
+### Burin text fixtures
+
+The data crate carries four regular faces from
+[Google Fonts](https://github.com/google/fonts/tree/main/ofl). Each directory
+contains its upstream Open Font Licence with trailing spaces trimmed. Run
+`sha256sum -c SHA256SUMS` inside `crates/cabochon-fonts` after checkout. The
+subsets cover examples only. They are unsuitable as desktop defaults.
+
+The inputs are the variable TrueType files in `notosans`, `notosansarabic`,
+`notosanshebrew` and `notosanssc`. FontTools 4.69.1 instantiated weight 400 and
+width 100 where available. Subsetting retained all layout features and name
+IDs. Latin covers U+0020–007E, U+00A0–00FF, U+0300–036F, U+2000–206F, U+20AC
+and U+FFFD. Arabic and Hebrew cover their respective Unicode blocks, space and
+U+200C–200F. Simplified Chinese includes space and `你好世界`. When updating
+fonts, review coverage and licences before renewing the hashes.
