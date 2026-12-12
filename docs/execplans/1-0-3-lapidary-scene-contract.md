@@ -251,6 +251,11 @@ plan, and `T` a decision made for this task-level plan.
   resolution generators and proof refinement remain open.
 - [ ] EP-M2: resolution, device mapping, hit testing, damage, and
   accessibility nodes.
+- [x] (2026-12-12) Add Kani configuration probes, proof hygiene checks,
+  the scheduled verification workflow and the Verus semantic models for
+  winding, selection and damage. The integrated run reports 28 verified. The
+  proof inventory does not imply token correspondence. Keep the production
+  refinement gate and ADR 0009 open.
 - [ ] EP-M3: Verus proofs, formal CI workflow, and ADR 0009 accepted.
 
 ## Surprises & discoveries

@@ -1,4 +1,6 @@
-//! Verify fixed-point rounding and the lattice bounds of an affine image.
+//! Verify physical bounds, polygon coverage, hit order and invalidation.
+mod lapidary_winding;
+mod lapidary_scan;
 use vstd::prelude::*;
 
 verus! {

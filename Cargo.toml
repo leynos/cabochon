@@ -135,6 +135,7 @@ invalid_codeblock_attributes        = "deny"
 unescaped_backticks                 = "deny"
 
 [dev-dependencies]
+proc-macro2 = "1.0.107"
 tempfile = "3.27.0"
 cargo_metadata = "0.23.1"
 camino = "1.2.5"
