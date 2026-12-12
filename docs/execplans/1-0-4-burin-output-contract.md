@@ -657,6 +657,12 @@ changes only after confirming an intended contract change.
 
 ## Artefacts and notes
 
+S-INVAL passed a clipped recolour and generated translation and colour
+sequences up to eight edits long. The first expectation omitted the one-EMU
+control cell at the final vertex. The corrected case checks the exact half-open
+interval [3, 38) for every write. The full frame is the separate pixel oracle.
+Sharp stroke and combining-mark locality remain open.
+
 S-VELLO passed in both LLVM profiles. Each compared 50 premultiplied pixels to
 the same handwritten mask. All 508 cases passed in each run.
 

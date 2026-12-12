@@ -643,3 +643,19 @@ The software backend allows 4,194,304 destination pixels and a separate
 decoded area. A failed decode includes the placement path in the typed error.
 Keep that path out of telemetry. Run the output contract with
 `cargo test -p cabochon-burin --test output`.
+
+### Interactive redraw
+
+Create an `InteractiveSurface` with the viewport dimensions. Supply a snapshot,
+extra exposure damage, and the device mapping to `redraw`. The first frame and
+any remapping replace the complete buffer. A stationary viewport adds the
+computed edit damage even when the host supplies no exposure events. Each
+changed rectangle is rounded outwards and dilated by one pixel. The frame
+report lists actual row-major writes into the premultiplied RGBA buffer. Pixel
+words use native byte order.
+
+The backend clips playback into a full-sized temporary frame. Only reported
+spans reach the committed buffer. Per update, the surface accepts up to 65,536
+clipped rectangles, 262,144 projected row spans before merging and 33,554,432
+pixels of aggregate rectangle area. The caller can retry a failed update on a
+fresh surface. Failed renders preserve the old frame.
