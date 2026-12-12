@@ -75,9 +75,44 @@ Check the [example bundle](escutcheon-v1.md) from the repository root.
 
 ```sh
 cargo run -p cabochon-escutcheon --bin escutcheon-check -- \
-  crates/cabochon-escutcheon/tests/fixtures/hello-window --locale en-GB
+  crates/cabochon-hello-window/resources --locale en-GB
 ```
 
 A valid bundle produces a summary on standard output. An invalid bundle returns
 a non-zero exit code. Diagnostics name the relative resource and give one-based
 line and column numbers. Try `en-XA` or `ar-XB` to select a generated locale.
+
+## Run the hello window without a display
+
+Run a complete keyboard, menu and input-method script from the repository root.
+
+```sh
+cargo run -p cabochon-hello-window -- run --shell headless --fonts bundled \
+  --script crates/cabochon-hello-window/tests/fixtures/hello.script
+```
+
+The transcript includes the localized title, menu labels, accessibility node
+count, dispatched commands and remaining window count. Select `--locale en-XA`
+to lengthen labels or `--locale ar-XB` for a mirrored layout. To try a
+different title, copy `crates/cabochon-hello-window/resources`, edit
+`locales/en-GB/hello.ftl` and pass the copy's path with `--resources`.
+
+Use an empty directory for the document bundle.
+
+```sh
+out=$(mktemp -d)
+cargo run -p cabochon-hello-window -- export --out "$out" --fonts bundled
+ls "$out"
+```
+
+Compare `content.png`, `thumbnail.png`, `content.pdf` and `content-print.pdf`.
+The bundle includes `accessibility.json`, `hit-map.json`, clipboard formats and
+`export.json` with the fonts and fallbacks used. The system clipboard and print
+queue remain unchanged. On Linux, **`--force` replaces the entire output
+directory, including unrelated files**. The parent directory must exist. The
+application refuses to replace its working directory or an ancestor.
+
+In the application, File → Export uses `run --export-dir DIRECTORY`. Without
+that argument an alert explains how to select a directory. Print prepares a
+print-ready page. The appearance and zoom panels report the sample's fixed
+palette and scale.

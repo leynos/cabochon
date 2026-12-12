@@ -21,7 +21,7 @@ pub type Error = Box<dyn std::error::Error>;
 /// Compile the same directory as the resource checker.
 pub fn resources() -> Result<ResourceBundle, Error> {
     Ok(compile(
-        &DirectorySource::open("../cabochon-escutcheon/tests/fixtures/hello-window")?,
+        &DirectorySource::open("../cabochon-hello-window/resources")?,
         &LocaleChain::new(&[])?,
     )?)
 }

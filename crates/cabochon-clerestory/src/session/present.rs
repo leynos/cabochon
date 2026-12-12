@@ -59,6 +59,7 @@ impl Surface {
             cursor: presentation.cursor,
         };
         host.shell.present(host.id, &update)?;
+        self.document = Some(update.document);
         self.prior = Some(update.scene);
         self.dirty = Some(Damage::default());
         Ok(())

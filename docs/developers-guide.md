@@ -789,3 +789,24 @@ Implement `Application::inspector` to supply text properties and
 or status text through `Application::label`. Run
 `cargo test -p cabochon-clerestory --test furniture` to check the scripted
 application, generated panel layouts and localized snapshots.
+
+### Scripted hello-window checks
+
+`cargo test -p cabochon-hello-window` drives the executable outside the
+repository with the default embedded bundle and a directory override.
+`mockable::DefaultEnv` supplies `LC_ALL`, `LC_MESSAGES` and `LANG` in that
+order when no explicit locale is supplied. Run sessions allow a regular DejaVu
+Sans system fallback on Debian and Fedora after the bundled faces. Exports
+default to bundled faces alone.
+
+The script reader accepts a regular UTF-8 file up to 64 KiB and 256 lines.
+Logos and Chumsky validate the entire script before the first event. Each line
+names one operation. Use `key F1`, `menu 2`, `item 2 0`, `text "two words"`,
+`ime-on`, `preedit ni`, `commit 你`, `ime-off` or `close`. Positions start at
+zero in resource order. Quit and the final close stop processing. The child
+reports dispatch outcomes and window counts on standard output.
+
+The export adapter stages the bundle with `cap-tempfile`. Only
+`export::publish` may use the Linux `rustix` rename exchange for forced
+replacement. Only `export::wire` serializes the application manifest and
+combines the accessible controls with Burin's semantic output.

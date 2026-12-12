@@ -1,0 +1,16 @@
+menu 0
+key Escape
+
+key F1
+key Tab
+key Escape
+menu 2
+item 2 0
+key Escape
+key Shift+Tab
+ime-on
+preedit ni
+commit 你
+ime-off
+key Tab
+key Ctrl+Q

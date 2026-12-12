@@ -63,6 +63,8 @@ pub enum Responder {
 /// A command request may be declined, handled or vetoed.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CommandOutcome {
+    /// Open a specific declared dialog by resource key.
+    Panel(&'static str),
     /// Offer to the next responder.
     Pass,
     /// Consumed without closing this window.
@@ -79,6 +81,8 @@ pub enum CommandOutcome {
 
 /// Effects requested by a responder are collected before returning to the shell.
 pub struct CommandContext {
+    /// Document from the last successful presentation.
+    pub document: Option<Arc<DocumentSnapshot>>,
     /// Originating window.
     pub window: WindowId,
     /// Destination within this window.
@@ -135,4 +139,13 @@ pub trait Application {
     fn content(&self, view: &ViewContext) -> Option<ContentFrame>;
     /// Return bound inspector values, for example the greeting.
     fn inspector(&self, window: WindowId) -> Option<InspectorModel>;
+}
+
+/// Presentation-independent page and its controls at document coordinates.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct DocumentSnapshot {
+    /// Retained page shared by screen and exports.
+    pub scene: Arc<Scene>,
+    /// Semantic controls before translation to window coordinates.
+    pub controls: crate::AccessibleNode,
 }

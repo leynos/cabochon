@@ -8,7 +8,7 @@ use rstest::{fixture, rstest};
 type Error = Box<dyn std::error::Error>;
 
 /// Shared fixture also consumed by the checker and hosted sample.
-const HELLO: &str = include_str!("fixtures/hello-window/hello.escutcheon.kdl");
+const HELLO: &str = include_str!("../../cabochon-hello-window/resources/hello.escutcheon.kdl");
 
 #[fixture]
 fn path() -> Result<ResourcePath, ResourceReadError> {
@@ -23,7 +23,7 @@ fn reads_both_sources(path: Result<ResourcePath, ResourceReadError>) -> Result<(
         (key.clone(), HELLO.into()),
         (ResourcePath::new("icons/hello.svg")?, String::new()),
     ]);
-    let disk = DirectorySource::open("tests/fixtures/hello-window")?;
+    let disk = DirectorySource::open("../cabochon-hello-window/resources")?;
     let a = parse_manifest(&key, &ram.read(&key)?)?;
     let b = parse_manifest(&key, &disk.read(&key)?)?;
     assert_eq!(a, b, "source adapter changed meaning");
@@ -212,7 +212,7 @@ proptest! {
 
 #[rstest]
 fn source_failures() -> Result<(), Error> {
-    let disk = DirectorySource::open("tests/fixtures/hello-window")?;
+    let disk = DirectorySource::open("../cabochon-hello-window/resources")?;
     let ram = MemorySource::default();
     let absent = ResourcePath::new("no.ftl")?;
     for source in [&disk as &dyn ResourceSource, &ram] {

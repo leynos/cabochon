@@ -13,6 +13,7 @@ use rstest::rstest;
 fn check_edges(package: &str, actual: &BTreeSet<&str>) -> Result<(), String> {
     let expected = match package {
         "cabochon" | "cabochon-fonts" => BTreeSet::new(),
+        "cabochon-hello-window" => sample_edges(),
         "cabochon-clerestory" => BTreeSet::from([
             "unicode-segmentation",
             "cabochon-lapidary",
@@ -88,6 +89,7 @@ fn workspace_respects_substrate_boundaries() {
             "cabochon",
             "cabochon-burin",
             "cabochon-clerestory",
+            "cabochon-hello-window",
             "cabochon-escutcheon",
             "cabochon-fonts",
             "cabochon-enfilade",
@@ -121,4 +123,27 @@ fn unlisted_dependencies_name_the_rule_to_repair(#[case] name: &str) {
         error.contains(name) && error.contains("cabochon-lapidary dependency allow-list"),
         "missing dependency or policy in {error}"
     );
+}
+
+/// Boundary dependencies of the substrate-only sample application.
+fn sample_edges() -> BTreeSet<&'static str> {
+    BTreeSet::from([
+        "logos",
+        "chumsky",
+        "cabochon-burin",
+        "cabochon-clerestory",
+        "cabochon-escutcheon",
+        "cabochon-lapidary",
+        "cabochon-fonts",
+        "camino",
+        "cap-std",
+        "cap-tempfile",
+        "clap",
+        "mockable",
+        "serde",
+        "serde_json",
+        "tracing",
+        "tracing-subscriber",
+        "rustix",
+    ])
 }

@@ -859,3 +859,13 @@ takes focus.
 Use the same measured control tree to produce Lapidary furniture, hit targets
 and accessibility nodes. The session positions content inside the canvas.
 Exports consume the original content frame independently of the host.
+
+### Publishing a hello-window export
+
+Resolve the document carried by the presented frame with the same text service.
+Generate every output before replacing a directory. Use a temporary directory
+under the chosen parent and restrict publication to one validated child name. A
+normal rename can only replace an empty directory. On Linux a forced
+replacement uses an atomic exchange with the staged directory. The application
+owns cleanup after publication. Failed staging leaves the original directory in
+place. This is a visibility guarantee, without a power-loss durability promise.
