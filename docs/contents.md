@@ -5,6 +5,9 @@ set.
 
 ## Project guides
 
+- [Currency authoring contract version 1](currency-contract-v1.md) fixes the
+  shared example for comparing language bindings.
+
 - [Lapidary scene document version 1](lapidary-scene-document-v1.md) specifies
   the exchange format for scene authors.
 - [User guide](users-guide.md) explains how to use the generated project and

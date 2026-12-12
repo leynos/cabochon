@@ -116,12 +116,13 @@ This step answers which route gives Python- or JavaScript-aware developers a
 rewarding first result while preserving a direct Rust path. The result is an
 ADR, not three permanent runtimes. See `cabochon-design.md` §§7.1, 9.1, and 15.
 
-- [ ] 1.3.1. Define one language-neutral currency-object contract fixture.
+- [x] 1.3.1. Define one language-neutral currency-object contract fixture.
   - Requires 1.1.1, 1.2.1, and 1.2.2.
   - Specify identity, base currency, selectors, capabilities, transactions,
     presentations, and document insertion without committing to syntax.
-  - Success: every candidate authoring path targets the same identity,
-    selector, capability, transaction, and presentation semantics.
+  - Complete: the [version 1 contract](currency-contract-v1.md) and
+    [shared fixture](../tests/fixtures/currency-v1.json) define the same
+    observations for every authoring path.
 - [ ] 1.3.2. Prototype the currency object through direct Rust and
   selector-declaration prototypes, including one Objective Rust-shaped
   candidate.

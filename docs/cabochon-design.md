@@ -530,6 +530,10 @@ than ambient authority.
 
 ### 9.1. Currency object in a resource-defined Cabochon window
 
+The [currency authoring contract](currency-contract-v1.md) fixes one source,
+two presentations and a live placement. Every candidate uses the same example
+and compares results against the independent fixture in `tests/fixtures/`.
+
 The first slice creates a currency object with a base-currency identity, at
 least two currency presentations, and a document embed. It must run inside a
 Clerestory window whose menu, commands, strings, and basic layout come from
