@@ -553,3 +553,28 @@ Accessibility nodes use the same item extents. `damage` compares equal paint
 prefixes and disjoint suffixes and includes both changed middles. Snap each
 region outwards and add the explicit antialiasing margin at the device. Run
 `cargo test -p cabochon-substrate-testkit --test resolution` for examples.
+
+## Formal verification scope
+
+The [formal workflow](../.github/workflows/formal.yml) runs on manual dispatch
+and Mondays at 04:17 UTC. It installs the pinned tools and runs `make kani` and
+`make verus` with a one-hour job timeout. It uses the development linker for
+build scripts. The verification toolchains control the checked code.
+
+- Kani checks bounded unit construction, scaling and device projection. The
+  division checks split the parameter space as documented in the
+  [Lapidary plan](execplans/1-0-3-lapidary-scene-contract.md). The
+  configuration test checks the supported Cargo backend positions and compiler
+  routing.
+- Verus verifies the mathematical transform and snapping lemmas,
+  [winding](../verus/lapidary_winding.rs), and
+  [selection and damage](../verus/lapidary_scan.rs). The closed contour model
+  adds a vertex by replacing the closing edge. The reverse scan proves the
+  greatest eligible index. The damage lemma assumes coverage implies
+  containment in the supplied bound and proves equality of the ordered paint
+  sequence outside both changed middles.
+- The `proc-macro2` check rejects trusted proof shortcuts by identifier inside
+  token groups. It does not establish that the abstract functions and Rust
+  implementations coincide. Keep the independent public-boundary tests.
+  Production refinement, completeness of raster coverage and cross-target
+  rendering remain separate obligations.
