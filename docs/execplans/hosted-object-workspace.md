@@ -49,6 +49,9 @@ with an independent scene oracle. Exercise recovery after each durable write.
   faults into the reference adapter and check the first failed observation.
 - [x] Define 1.3.1 in the [shared contract](../currency-contract-v1.md).
   Check identities, selector declarations, decisions and both conversions.
+- [x] Run 1.3.2 through Rust, compact and Objective Rust-shaped
+  definitions. The cross-binding scenario retains the original document
+  placement and shows the new euro amount.
 - [ ] Exercise real provider recovery and compare authoring routes.
 - [ ] Reopen currency embeds through both authoring routes.
 - [ ] Exercise knowledge workflows and record the evaluation decision.

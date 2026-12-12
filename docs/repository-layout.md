@@ -72,6 +72,9 @@ compact and omits build output such as `target/`.
   cannot use its expected answers to implement a selector or presentation.
 - `crates/cabochon-provider-testkit/` checks public provider behaviour.
   Provider integration tests may depend on the kit for development only.
+- `crates/cabochon-runtime/tests/authoring/` owns the temporary language
+  comparison and its fixture driver. Only the authoring integration test
+  composes these candidates. No candidate defines runtime authority.
 - `crates/cabochon-runtime/` owns the trusted session broker, linked selector
   registry and pre-dispatch transaction checks. Application adapters supply the
   authenticated subject and target binding. Providers contribute static

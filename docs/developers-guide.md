@@ -539,3 +539,12 @@ retains an in-memory journal across broker replacement. Durable adapters need
 process interruption tests as well. Run
 `cargo test -p cabochon-runtime --test provider` to check the reference adapter
 and negative controls.
+
+## Comparing currency declarations
+
+Run `cargo test -p cabochon-runtime --test authoring` for the
+[currency exercise](currency-contract-v1.md). The integration test uses Logos
+and Chumsky on static declarations of up to 4096 bytes, `hex` for the shared
+identity tokens and Serde JSON to reopen placement records. Authoring
+dependencies stay in the runtime's development dependencies. The behavioural
+case rebinds a Rust object twice, preserving its document placement.

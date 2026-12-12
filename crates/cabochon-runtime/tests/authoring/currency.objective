@@ -1,0 +1,6 @@
+@implementation cabochon.currency : GBP
+- (Currency) amount.read;
+- (Unit) amount.replace: (Currency) value;
+@view sterling GBP 1/1;
+@view euro EUR 6/5;
+@end
