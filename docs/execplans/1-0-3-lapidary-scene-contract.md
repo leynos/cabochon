@@ -229,14 +229,35 @@ plan, and `T` a decision made for this task-level plan.
 - [x] (2026-11-04) Reviewer approval of this plan.
 - [x] (2026-12-12) Introduce the workspace, proof tool pins, lint and
   dependency checks, behavioural fixture and checked unit constructors.
+- [x] (2026-12-12) Implement signed fixed-point scaling, half-open rectangles,
+  checked point transforms and corner bounds. Verify scaling in Kani and the
+  mathematical enclosure lemma in Verus. Production refinement remains open.
 - [ ] EP-M0a: workspace, prover tooling, guards, and spikes.
 - [ ] EP-M0b: Kani route and `OB-KANI-COMPAT`, with Cranelift retained.
+- [x] (2026-12-12) Add retained content, page-local references, print boxes
+  and validation with a shared budget across embedded scenes.
+- [x] (2026-12-12) Exchange version 1 scenes through private records and
+  exercise all six node kinds, output targets and gamut intents.
 - [ ] EP-M1: scene model and scene documents.
+- [x] (2026-12-12) Implement display and page projection, exact inverse
+  round trips, outward snapping and the explicit antialiasing margin. Verus
+  checks the mathematical split, interval and pixel coverage lemmas.
 - [ ] EP-M2: resolution, device mapping, hit testing, damage, and
   accessibility nodes.
 - [ ] EP-M3: Verus proofs, formal CI workflow, and ADR 0009 accepted.
 
 ## Surprises & discoveries
+
+- 2026-12-12. A combined symbolic quotient and signed interval comparison
+  exceeded the 150-second Kani run budget. Separate the production numerator
+  and narrowing checks. Use Verus for the mathematical floor interval, Kani
+  witnesses for both results at three display scales and on paper, and an
+  independent rational property test for the composed API. CaDiCaL verified the
+  production numerator for every displacement on paper and at 100%, 125% and
+  200% in 41.8 seconds. Z3 checked both extreme displacements at every scale
+  and narrowing over all signed 128-bit inputs. A single exhaustive check of
+  the composed quotient remains open. Inverse mapping returns a range error
+  because host pointer coordinates can exceed the scene domain.
 
 - Observation: the lint baseline denies `float_arithmetic` and the lossy cast
   lints. Impact: integer geometry is the natural representation and makes the
@@ -1196,6 +1217,23 @@ checks and zero errors under Verus 0.2026.12.06.d8ac11a, Rust 1.100.1 and the
 explicitly selected Z3. This establishes the probe only. The single-source
 trial, production kernels and architecture checks remain in progress.
 
+The geometry increment verified the production scaling harness in 13.23 seconds
+and the constructor harness in 4.79 seconds. CaDiCaL exceeded the 90-second
+fixed-point trial and default Z3 exceeded 120 seconds. Replaying the same
+solver input with `smt.bv.solver=2` produced an unsatisfiable result. The
+Kani-only launcher now uses this strategy. Neither the bounds nor the
+arithmetic premises changed. Replacing the shift with truncating division
+failed two unit cases. The symbolic mutation run timed out after 90 seconds.
+Kani rejected the concrete witness of a coefficient of 32,768 and a length of
+minus one EMU with the diagnostic `rounded above product`.
+
+Verus verified eight checks including the mathematical enclosure lemma. The
+lemma proves the step from floored bounds at all four corners to containment of
+every exact image. It still needs the production refinement link. Generated
+tests compare both output axes with exhaustive enumeration of the points of
+small rectangles. The local coverage run measured 131 of 131 executable lines
+with cargo-llvm-cov 0.9.0.
+
 ## Interfaces and dependencies
 
 ### Workspace and Makefile
@@ -1325,7 +1363,7 @@ pub fn resolve(scene: &Scene, layout: &dyn TextLayout) -> Result<ResolvedScene, 
 pub struct DeviceMapping { pub origin: Point, pub scale: Scale120 }
 impl DeviceMapping {
     pub fn scene_to_device(&self, point: Point) -> DevicePoint;
-    pub fn device_to_scene(&self, point: DevicePoint) -> Point;
+    pub fn device_to_scene(self, point: DevicePoint) -> Result<Point, GeometryOutOfRange>;
     pub fn snap_out(&self, rect: Rect) -> PixelRect; // no margin; see dilated_by_one
     pub fn to_backend_units(&self, point: Point) -> Result<BackendPoint, GeometryOutOfRange>; // 1/256 px, |v| < 2^24
 }
@@ -1483,3 +1521,6 @@ record deviations in `Decision log`.
 - 2026-12-12: began workspace implementation. Both installers provision Z3
   because the signed conversion harness requires it. The Kani recipe prepends
   the local solver directory to its own process path.
+- 2026-12-12: recorded the signed transform implementation and solver
+  experiment. The next work must connect production bounds to the theorem and
+  continue the scene model.

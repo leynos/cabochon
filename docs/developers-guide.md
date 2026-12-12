@@ -385,7 +385,9 @@ Run `make install-kani` and `make install-verus` to provision the versions under
 for Lapidary harnesses and `make verus` for the standalone proof entry point.
 These checks run separately from development builds. Kani uses its own nightly
 and model checker. Both installers provision the pinned Z3 solver. The Kani
-recipe puts its directory first on the child process search path. Verus uses
+recipe prepends `tools/kani` to the child process search path. Its `z3`
+launcher selects `smt.bv.solver=2` for signed bit-vector proofs and forwards
+all solver arguments to the pinned binary via `CABOCHON_KANI_Z3`. Verus uses
 its release toolchain and an explicit solver path. Neither check establishes
 host linker or rendering behaviour.
 
@@ -442,3 +444,37 @@ change what the lint reports). CI installs the same pinned versions with the
 `install-yaml-lint` action of `leynos/shared-actions` before it runs
 `make lint`. The `YAMLLINT` and `ACTIONLINT` variables name the commands when
 they are not on `PATH`.
+
+## Constructing a Lapidary scene
+
+Start with `cabochon_lapidary::scene::Scene::blank` and a non-empty media
+rectangle. Allocate a distinct node identifier for each child, including groups
+and placements. The default layer and root both use zero in separate
+namespaces. Call `Scene::validate` after editing and before exchange or
+resolution. A shared child can reuse its parent's identifiers. All placements
+contribute to the
+[expansion limits](cabochon-design.md#83-lapidary-virtual-device-interface).
+
+## Mapping a scene
+
+Use `DeviceMapping::scene_to_device` for exact display positions and
+`device_to_scene` for input. Use `snap_out` to obtain half-open device
+coverage. Apply `PixelRect::dilated_by_one` once when antialiasing requires a
+margin. Submit points to the renderer through `to_backend_units` on a display or
+`PageMapping::to_page_units` for page output. Propagate `GeometryOutOfRange`
+if conversion fails. The
+[design](cabochon-design.md#83-lapidary-virtual-device-interface) defines the
+rounding and precision limits.
+
+## Publishing semantic history
+
+Use `cabochon_enfilade::Token` for byte-preserving conversion of object and
+revision identifiers. The shared implementation uses `the_newtype::Newtype` for
+the two validated wrappers. `nutype` restricts provider keys to 1–96 ASCII
+letters, digits, dots, hyphens and underscores. Allocate tokens outside the
+graph. Keep the history private to the coordinator and submit the complete set
+of changes to `History::publish` in one call. A successful call advances
+in-memory heads together. Durability requires a separate storage commit.
+
+Run `cargo test -p cabochon-enfilade` to exercise token conversion, stale draft
+rejection, undo, restoration and opaque content preservation.

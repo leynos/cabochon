@@ -36,6 +36,8 @@ with an independent scene oracle. Exercise recovery after each durable write.
 - [x] Record
       [the identity decision](../adrs/adr-0014-separate-object-identity-from-presentation.md)
   for roadmap 1.1.1.
+- [x] Establish physical units, affine bounds and retained scene validation
+  in the [Lapidary plan](1-0-3-lapidary-scene-contract.md).
 - [ ] Complete step 1.0 and establish the remaining workspace boundaries.
 - [ ] Validate authority and recovery and compare authoring routes.
 - [ ] Reopen currency embeds through both authoring routes.
@@ -52,6 +54,13 @@ The root still ships a greeting. The four approved plans reserve ADR numbers
 - 2026-12-12. Retain the root executable during substrate work. Use the
   ExecPlans and GitHub Stacks skills for delivery. Firecrawl returned a preview
   article for the SwiftUI link, so do not infer authoring performance from it.
+
+- 2026-12-12. Start the independent 1.1.3 history boundary after the 1.1.1
+  and 1.1.2 decisions. Continue substrate work in the approved dependency
+  order. Exercise creation, conflicts, stale undo, tombstones and mixed batches
+  through `cargo test -p cabochon-enfilade` and the workspace gates. Preserve
+  provider bytes exactly and reject a conflicting last change without
+  publishing an earlier one.
 
 ## Outcomes & retrospective
 

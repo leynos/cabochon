@@ -30,6 +30,14 @@ license = "ISC"
 repository = "https://github.com/leynos/cabochon"
 
 [workspace.dependencies]
+nutype = "0.8.0"
+the-newtype = "0.1.1"
+png = "0.18.1"
+sha2 = "0.11.0"
+base64 = "0.22.1"
+insta = "1.44.3"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["raw_value"] }
 googletest = "0.14.4"
 pretty_assertions = "1.4.1"
 rstest-bdd = "0.6.0"
