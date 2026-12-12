@@ -24,6 +24,12 @@ set.
 - [Cabochon technical design](cabochon-design.md) defines the GEM-inspired
   application and graphics substrate, Enfilade object contracts, security
   model, hosted boundary, and verification invariants.
+- [Reflective object protocol](object-protocol-design.md) proposes typed
+  dispatch, versioned bindings, activation and recovery.
+- [Developer workbench](developer-workbench-design.md) follows the converter
+  through inspection, evaluation, interface design and debugging.
+- [Language toolkit](language-toolkit-design.md) compares language paths,
+  shared execution and independent distribution.
 - [Cabochon context](context.md) defines the shared domain vocabulary used by
   the terms of reference and technical design.
 - [Roadmap](roadmap.md) sequences Cabochon's delivery as GIST-oriented,
@@ -71,14 +77,19 @@ Decision records live under `docs/adrs/` as `adr-nnnn-title-slug.md`, per the
   defines preparation, atomic visibility and restart recovery.
 
 - [ADR 0016: Start with compact currency declarations](adrs/adr-0016-start-with-compact-currency-declarations.md)
+  selects the first accessible currency binding alongside Rust.
 - [ADR 0017. Retain portable project records](adrs/adr-0017-local-project-log.md)
 - [ADR 0018. Narrow live tools](adrs/adr-0018-narrow-live-tools.md)
 - [ADR 0019. Keep formula scope](adrs/adr-0019-keep-formula-scope.md)
+- [ADR 0020. Bind behaviour through object protocols](adrs/adr-0020-bind-behaviour-through-object-protocols.md)
+  proposes a shared boundary for live development.
 - [Knowledge workflow comparison](knowledge-workflows.md)
-  selects the first accessible currency binding alongside Rust.
+  compares document continuity and recovery in two environments.
 
 ## Execution plans
 
+- [Live development design plan](execplans/live-development-design.md)
+  tracks the phase 7 documentation proposal.
 - [Hosted object workspace](execplans/hosted-object-workspace.md) coordinates
   phases 1–4 and records acceptance and delivery order.
 - `execplans/` holds the approved task-level plans for roadmap step 1.0, which
