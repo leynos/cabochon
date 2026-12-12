@@ -52,6 +52,7 @@ const RULES: [(&str, &[Row]); 10] = [
             ("metrics", &["observe"]),
             ("thiserror", &[]),
             ("tracing", &["observe"]),
+            ("unicode-segmentation", &["text_input"]),
         ],
     ),
     (

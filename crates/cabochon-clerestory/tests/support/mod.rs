@@ -28,6 +28,8 @@ pub fn resources() -> Result<ResourceBundle, Error> {
 
 #[derive(Default)]
 pub struct App {
+    /// Optional editable property.
+    pub greeting: Option<String>,
     /// Required command declarations.
     pub required: Vec<CommandId>,
     /// Observed responder order.
@@ -70,7 +72,24 @@ impl Application for App {
         }
     }
     fn content(&self, _: &ViewContext) -> Option<ContentFrame> { self.frame.clone() }
-    fn inspector(&self, _: WindowId) -> Option<InspectorModel> { None }
+    fn inspector(&self, _: WindowId) -> Option<InspectorModel> {
+        Some(InspectorModel::from([(
+            "greeting".into(),
+            self.greeting.clone()?,
+        )]))
+    }
+    fn label(&self, _: WindowId, key: &cabochon_escutcheon::StringKey) -> Option<String> {
+        self.greeting
+            .clone()
+            .filter(|s| key.0 == "greeting" && !s.is_empty())
+    }
+    fn set_property(&mut self, _: WindowId, key: &str, value: &str) -> Result<(), EditError> {
+        if key != "greeting" || value == "forbidden" {
+            return Err(EditError::Rejected);
+        }
+        self.greeting = Some(value.to_owned());
+        Ok(())
+    }
     fn woken(&mut self, token: WakeToken) { self.token = Some(token); }
 }
 
