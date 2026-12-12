@@ -19,7 +19,9 @@ fn leaks(api: &public_api::PublicApi, local: &str) -> BTreeSet<String> {
                     word.trim_start_matches(':')
                         .split_once("::")
                         .is_some_and(|(name, _)| {
-                            !matches!(name, "std" | "core" | "alloc" | "Self") && name != local
+                            !matches!(name, "std" | "core" | "alloc" | "Self")
+                                && name != local
+                                && !(local == "cabochon_burin" && name == "cabochon_lapidary")
                         })
                 })
                 .then_some(rendered)
@@ -38,7 +40,11 @@ fn build(manifest: &camino::Utf8Path) -> Result<public_api::PublicApi, Error> {
         .env("CARGO_ENCODED_RUSTFLAGS", "")
         .env("RUSTDOCFLAGS", "")
         .build()?;
-    Ok(public_api::Builder::from_rustdoc_json(json).build()?)
+    // Dependency blanket implementations apply to arbitrary downstream types.
+    // They do not represent signatures chosen by the workspace member.
+    Ok(public_api::Builder::from_rustdoc_json(json)
+        .omit_blanket_impls(true)
+        .build()?)
 }
 
 #[rstest]

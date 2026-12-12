@@ -163,7 +163,7 @@ decision made for the task-level plans.
 - [x] (2026-10-23) Decomposed into four task-level plans; this is the second.
 - [x] (2026-11-04) Reviewer approval of this plan.
 - [ ] The 1.0.3 plan implemented and merged.
-- [ ] Validate scalar dispatch against an independent rectangle mask on both
+- [x] Validate scalar dispatch against an independent rectangle mask on both
   LLVM profiles. Use the tested Lapidary draft stack as the base for
   experiments. Keep merge and outstanding proof criteria open.
 - [ ] EP-M1: fonts, text layout, float boundary, raster, and thumbnail.
@@ -652,6 +652,15 @@ requested directory and overwrites its own files. Accept `insta` snapshot
 changes only after confirming an intended contract change.
 
 ## Artefacts and notes
+
+S-VELLO passed in both LLVM profiles. Each compared 50 premultiplied pixels to
+the same handwritten mask. All 508 cases passed in each run.
+
+The initial Parley probe split a Latin letter and a Hebrew mark across two
+faces and exposed a mid-grapheme caret. Extend the text dependency row to reuse
+the workspace's `unicode-segmentation` and Skrifa 0.44 for coverage checks and
+measured glyph bounds. The original dependency list lacked access to glyph
+bounds. This records the dependency deviation for the unattended draft stack.
 
 Record S-VELLO, S-INVAL, and S-PDF results, build-time measurements, the final
 vector tolerance, and red, green, and refactor transcripts here.
