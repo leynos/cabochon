@@ -484,3 +484,12 @@ margin. Submit points to the renderer through `to_backend_units` on a display or
 if conversion fails. The
 [design](cabochon-design.md#83-lapidary-virtual-device-interface) defines the
 rounding and precision limits.
+
+## Exercising text geometry
+
+Use `MonospaceTextLayout` from the substrate test kit in integration tests.
+Each extended grapheme advances one em. Runs above 65,536 cells fail before
+allocating another glyph. The adapter uses `unicode-segmentation` and reverses
+whole cells in right-to-left runs. Its synthetic face has no renderable font
+outlines. Run `cargo test -p cabochon-substrate-testkit --test text` for the
+geometry and failure cases.

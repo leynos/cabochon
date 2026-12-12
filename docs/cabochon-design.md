@@ -401,6 +401,15 @@ floor directly to 1/256 pixel or 1/256 point with a signed 128-bit
 intermediate. Both conversions reject quantized magnitudes at or above 2^24.
 Page output uses 12,700 EMU per point regardless of display scale.
 
+Lapidary owns the `TextLayout` contract. Its caller supplies the adapter once
+per resolution. Glyph positions and ink are baseline-relative physical
+coordinates. Each glyph refers to a face in the adapter's local namespace and a
+UTF-8 byte offset. A resolved scene retains the bytes and collection index for
+each used face. Output adapters must use those faces and positions. Empty text
+contributes a caret at the origin and no ink. The test kit owns a deterministic
+one-cell-per-grapheme adapter for geometry tests. Real shaping and font
+selection belong to Burin.
+
 ### 8.4. Burin renderer
 
 Burin turns Lapidary scenes into concrete output: Wayland buffers, software

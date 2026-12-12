@@ -59,9 +59,11 @@ compact and omits build output such as `target/`.
 ## Path responsibilities
 
 - `crates/cabochon-lapidary/` owns device-independent geometry for presentation
-  authors and output adapters. It cannot depend on a provider or host.
+  authors and output adapters, including the text layout port and resolved face
+  data. It cannot depend on a provider or host.
 - `crates/cabochon-substrate-testkit/` owns cross-crate fixtures for integration
-  tests only. Production, build and unit-test code cannot import it.
+  tests only. Its monospace adapter supplies synthetic glyph geometry.
+  Production, build and unit-test code cannot import it.
 - `verus/` contains proof entry points. Tool revisions under `tools/` govern
   separate Kani and Verus checks.
 - `.cargo/config.toml`: Configures the default LLVM development backend,

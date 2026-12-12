@@ -274,6 +274,9 @@ plan, and `T` a decision made for this task-level plan.
 - [x] (2026-12-12) Implement display and page projection, exact inverse
   round trips, outward snapping and the explicit antialiasing margin. Verus
   checks the mathematical split, interval and pixel coverage lemmas.
+- [x] (2026-12-12) Define baseline-relative text geometry, retained faces
+  and the test-only monospace adapter. Exercise grapheme boundaries, visual
+  order, missing faces, empty labels and range limits.
 - [ ] EP-M2: resolution, device mapping, hit testing, damage, and
   accessibility nodes.
 - [ ] EP-M3: Verus proofs, formal CI workflow, and ADR 0009 accepted.
@@ -365,6 +368,16 @@ plan, and `T` a decision made for this task-level plan.
   job, and this plan's ADR is ADR 0009 under `docs/adrs/`.
 
 ## Decision log
+
+- 2026-12-12. EP-M2 text. Keep font bytes, collection index and glyph
+  clusters in the layout result's scene-local namespace. Preserve an empty run
+  as one caret with no ink. Check UTF-8 offsets and availability of each used
+  face before handing glyphs to output adapters. The deterministic fake uses
+  extended graphemes, reversing their order for a right-to-left run. Compare
+  stops to generated logical boundaries, exercise missing fonts and range
+  errors, and run `cargo test -p cabochon-substrate-testkit --test text` before
+  the workspace gates. Mixed direction and real outlines remain Burin
+  obligations.
 
 Inherited decisions from the reviewed step-level plan. Those the reviewer
 accepted on 2026-10-22 say so; the rest were proposed in the step plan and are
