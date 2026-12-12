@@ -40,6 +40,14 @@ pub enum WorkstationKind {
 /// Output failure with no source strings or image bytes in diagnostics.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum RenderError {
+    /// The selected device cannot represent a required operation.
+    #[error("unsupported operation in {workstation:?}")]
+    UnsupportedFeature {
+        /// Requested target.
+        workstation: WorkstationKind,
+        /// Affected placement.
+        node: NodePath,
+    },
     /// Invalid or corrupt PNG.
     #[error("cannot decode scene image")]
     UndecodableImage {

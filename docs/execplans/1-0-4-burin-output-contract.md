@@ -175,6 +175,8 @@ decision made for the task-level plans.
 - [x] Serialize accessibility and exact clip geometry, compare device picks
   against the resolved scene and decode the clipboard PNG. Add the requested
   `bytebudget` dependency to the wire module for bounded writes.
+- [x] Exercise six typed failures through an injected workstation and a corrupt
+  image through the raster path. Check spans, counters and elapsed time.
 - [ ] EP-M3: hit map, accessibility, clipboard geometry, failure handling,
   and metrics.
 - [ ] EP-M4: PDF read-back device and precision spike.
