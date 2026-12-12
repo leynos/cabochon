@@ -21,7 +21,7 @@ const ABOVE_SUBSTRATE: [&str; 3] = [
 
 /// Normal and build dependencies of each workspace member. Every row must
 /// match an actual dependency, so an empty metadata read cannot pass.
-const RULES: [(&str, &[Row]); 8] = [
+const RULES: [(&str, &[Row]); 9] = [
     ("cabochon", &[]),
     (
         "cabochon-burin",
@@ -47,6 +47,15 @@ const RULES: [(&str, &[Row]); 8] = [
     (
         "cabochon-enfilade",
         &[("nutype", &[]), ("the-newtype", &[]), ("thiserror", &[])],
+    ),
+    (
+        "cabochon-escutcheon",
+        &[
+            ("camino", &["source"]),
+            ("cap-std", &["source"]),
+            ("kdl", &["parse"]),
+            ("thiserror", &[]),
+        ],
     ),
     ("cabochon-fonts", &[]),
     (
