@@ -14,6 +14,7 @@ fn check_edges(package: &str, actual: &BTreeSet<&str>) -> Result<(), String> {
     let expected = match package {
         "cabochon" | "cabochon-substrate-testkit" => BTreeSet::new(),
         "cabochon-enfilade" => BTreeSet::from(["nutype", "the-newtype", "thiserror"]),
+        "cabochon-provider-testkit" => BTreeSet::from(["cabochon-enfilade", "thiserror"]),
         "cabochon-runtime" => BTreeSet::from([
             "cabochon-enfilade",
             "inventory",
@@ -45,6 +46,7 @@ fn workspace_respects_substrate_boundaries() {
             "cabochon",
             "cabochon-enfilade",
             "cabochon-lapidary",
+            "cabochon-provider-testkit",
             "cabochon-runtime",
             "cabochon-substrate-testkit"
         ]),

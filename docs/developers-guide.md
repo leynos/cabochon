@@ -504,3 +504,19 @@ with Stateright. The negative controls must still find mixed generations. The
 restart scenario exercises idempotent cleanup. Keep adapter fault injection
 separate from the model so both sides of the storage contract remain
 independently testable.
+
+## Checking editable providers
+
+Add `cabochon-provider-testkit` as a development dependency. Implement `Driver`
+against the public provider interface in an integration test. Seed one
+disposable object, two distinct values and a non-empty future field. Derive the
+expected descriptor from the contract independently of discovery. Count handler
+entries even when a call returns an error.
+
+Call `verify` with the driver and fixture. Interrupt before the decision and
+after commit before installation. Reopen the same backing data on every
+restart. The [reference adapter](../crates/cabochon-runtime/tests/provider.rs)
+retains an in-memory journal across broker replacement. Durable adapters need
+process interruption tests as well. Run
+`cargo test -p cabochon-runtime --test provider` to check the reference adapter
+and negative controls.

@@ -32,6 +32,7 @@ compact and omits build output such as `target/`.
 ├── crates/
 │   ├── cabochon-enfilade/
 │   ├── cabochon-lapidary/
+│   ├── cabochon-provider-testkit/
 │   ├── cabochon-runtime/
 │   └── cabochon-substrate-testkit/
 ├── scripts/
@@ -66,6 +67,8 @@ compact and omits build output such as `target/`.
   persistence. Host and rendering crates must not depend on this crate.
 - `crates/cabochon-lapidary/` owns device-independent geometry for presentation
   authors and output adapters. It cannot depend on a provider or host.
+- `crates/cabochon-provider-testkit/` checks public provider behaviour.
+  Provider integration tests may depend on the kit for development only.
 - `crates/cabochon-runtime/` owns the trusted session broker, linked selector
   registry and pre-dispatch transaction checks. Application adapters supply the
   authenticated subject and target binding. Providers contribute static
