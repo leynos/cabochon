@@ -27,17 +27,38 @@ fn creation() -> Result<Change, Box<dyn std::error::Error>> {
 }
 
 #[rstest]
-fn last_conflict_cannot_publish_first_change(creation: Result<Change, Box<dyn std::error::Error>>) {
+#[case::shared_revision(true, HistoryError::RevisionCollision)]
+#[case::shared_object(false, HistoryError::DuplicateChange)]
+fn conflicting_creations_leave_no_heads_or_records(
+    creation: Result<Change, Box<dyn std::error::Error>>,
+    #[case] share_revision: bool,
+    #[case] expected: HistoryError,
+) {
     let first = creation.expect("fixture");
     let mut history = History::default();
     let mut second = first.clone();
-    second.object = ObjectId::from_bytes([3; 16]).expect("new identity");
+    if share_revision {
+        second.object = ObjectId::from_bytes([3; 16]).expect("new identity");
+    } else {
+        second.revision = Revision::from_bytes([3; 16]).expect("distinct revision");
+    }
     assert_eq!(
-        history.publish(vec![first.clone(), second]),
-        Err(HistoryError::RevisionCollision),
-        "shared token accepted"
+        history.publish(vec![first.clone(), second.clone()]),
+        Err(expected),
+        "the error must identify the conflicting key"
     );
-    assert_eq!(history.head(first.object), None, "partial publication");
+    for change in [first, second] {
+        assert_eq!(
+            history.head(change.object),
+            None,
+            "published a partial head"
+        );
+        assert_eq!(
+            history.record(change.revision),
+            None,
+            "retained a partial record"
+        );
+    }
 }
 
 #[rstest]
@@ -195,20 +216,6 @@ fn foreign_revision_is_not_an_ancestor(creation: Result<Change, Box<dyn std::err
         Err(HistoryError::RevisionCollision),
         "overwrote another history"
     );
-}
-
-#[rstest]
-fn duplicate_targets_are_rejected(creation: Result<Change, Box<dyn std::error::Error>>) {
-    let first = creation.expect("fixture");
-    let mut history = History::default();
-    let mut second = first.clone();
-    second.revision = Revision::from_bytes([3; 16]).expect("distinct token");
-    assert_eq!(
-        history.publish(vec![first.clone(), second]),
-        Err(HistoryError::DuplicateChange),
-        "duplicate subject"
-    );
-    assert_eq!(history.head(first.object), None, "partial creation");
 }
 
 #[rstest]
