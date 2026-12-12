@@ -32,6 +32,7 @@ fn permitted(package: &str, module: &str, external: &str) -> bool {
                 module.starts_with("text/")
             }
             "serde" | "serde_json" | "bytebudget" => module == "wire",
+            "metrics" | "monotony" | "tracing" => module == "observe",
             "png" => module == "image",
             "vello_cpu" | "fearless_simd" => {
                 module == "backend/vello" || module.starts_with("backend/vello/")

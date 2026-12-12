@@ -674,3 +674,14 @@ positions are transient and differ from a document's own region identifiers.
 The pick budget allows 67,108,864 vertex and clip operations across the
 viewport. Clipboard preparation returns the exact geometry and PNG together and
 leaves host publication to the caller.
+
+### Observing Burin output
+
+The application installs its recorder and tracing subscriber and calls
+`cabochon_burin::describe_render_metrics()` before the first preview. Each
+workstation opens a synchronous `burin.render` span. The host can collect
+`burin_render_total` by workstation and outcome, `burin_render_failures_total`
+by workstation and class, and `burin_render_seconds` by workstation. Only the
+private observation module translates enum variants to labels and measures
+elapsed time with Monotony. Keep identifiers in the separate diagnostic scene.
+The output tests exercise both paths with a thread-local debugging recorder.

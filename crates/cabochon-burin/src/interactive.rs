@@ -69,22 +69,24 @@ impl InteractiveSurface {
         extra: &Damage,
         mapping: &DeviceMapping,
     ) -> Result<FrameReport, RenderError> {
-        let regions = self.regions(scene, extra, *mapping)?;
-        if regions.is_empty() {
+        crate::observe::observe(WorkstationKind::Interactive, || {
+            let regions = self.regions(scene, extra, *mapping)?;
+            if regions.is_empty() {
+                self.previous = Some((*mapping, scene.clone()));
+                return Ok(FrameReport::default());
+            }
+            let request = RasterRequest {
+                width: self.width,
+                height: self.height,
+                mapping: *mapping,
+            };
+            let report = FrameReport::plan(&regions, self.width)?;
+            let frame = vello::paint(scene, request, WorkstationKind::Interactive, &regions)?;
+            let mut sink = FrameSink(&mut self.pixels);
+            sink.publish(&frame, &report)?;
             self.previous = Some((*mapping, scene.clone()));
-            return Ok(FrameReport::default());
-        }
-        let request = RasterRequest {
-            width: self.width,
-            height: self.height,
-            mapping: *mapping,
-        };
-        let report = FrameReport::plan(&regions, self.width)?;
-        let frame = vello::paint(scene, request, WorkstationKind::Interactive, &regions)?;
-        let mut sink = FrameSink(&mut self.pixels);
-        sink.publish(&frame, &report)?;
-        self.previous = Some((*mapping, scene.clone()));
-        Ok(report)
+            Ok(report)
+        })
     }
 
     /// Bound both the clip path and total scratch-to-display copy work.

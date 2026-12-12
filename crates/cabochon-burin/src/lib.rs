@@ -14,3 +14,7 @@ pub use interactive::{FrameReport, InteractiveSurface};
 mod semantic;
 mod wire;
 pub use semantic::*;
+mod fallback;
+mod observe;
+pub use fallback::{RenderOutcome, render_with_fallback};
+pub use observe::describe_render_metrics;

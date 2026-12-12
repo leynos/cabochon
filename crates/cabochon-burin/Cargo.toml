@@ -11,6 +11,9 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+metrics = "0.24.3"
+monotony.workspace = true
+tracing.workspace = true
 bytebudget = "0.0.1-rc.1"
 serde.workspace = true
 serde_json.workspace = true
@@ -27,6 +30,11 @@ fearless_simd = { version = "0.7.0", features = ["force_support_fallback"] }
 png.workspace = true
 
 [dev-dependencies]
+monotony = { workspace = true, features = ["test-util"] }
+metrics-util = { version = "0.20.1", default-features = false, features = ["debugging"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["registry"] }
+rstest-bdd.workspace = true
+rstest-bdd-macros.workspace = true
 insta.workspace = true
 pretty_assertions.workspace = true
 googletest.workspace = true
