@@ -685,3 +685,15 @@ by workstation and class, and `burin_render_seconds` by workstation. Only the
 private observation module translates enum variants to labels and measures
 elapsed time with Monotony. Keep identifiers in the separate diagnostic scene.
 The output tests exercise both paths with a thread-local debugging recorder.
+
+### PDF read-back tests
+
+The testkit requires Rust 1.92 for Krilla and Hayro Interpret.
+
+Run `cargo test -p cabochon-substrate-testkit --test pdf`. The integration test
+owns a Hayro recording device for single-page fixtures. It records page-space
+points with the origin at the top left. A handwritten fixture checks the reader
+independently of the writer. Preserve its cross-reference offsets and line
+endings. The Krilla probe uses glyph indices from the checked-in font subsets.
+Recheck the indices when updating fonts. Keep both libraries behind test
+boundaries in this crate.
