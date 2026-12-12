@@ -60,8 +60,7 @@ fn encloses(outer: Rect, inner: Rect) -> bool {
 
 /// Compare products separately so even extreme signed coefficients fit.
 fn check_transform(matrix: Transform) -> Result<(), SceneError> {
-    let bits = |v: Fixed16| i64::from(v.to_bits());
-    if bits(matrix.xx) * bits(matrix.yy) == bits(matrix.xy) * bits(matrix.yx) {
+    if matrix.is_singular() {
         return Err(SceneError::SingularTransform);
     }
     Ok(())

@@ -1,0 +1,224 @@
+//! Compile a validated tree to immutable scene-space output and interaction data.
+
+use std::{ops::Range, sync::Arc};
+
+use crate::{
+    FontSet,
+    GeometryOutOfRange,
+    Point,
+    Rect,
+    ShapedRun,
+    TextLayout,
+    TextLayoutError,
+    Transform,
+    scene::{
+        Annotation,
+        ColourIntent,
+        HitRegionId,
+        ImageNode,
+        ImageResource,
+        NodeId,
+        OpaqueOrigin,
+        OutputIntent,
+        Scene,
+        SceneError,
+        Shape,
+        TextNode,
+    },
+};
+mod bounds;
+mod damage;
+mod hit;
+mod walk;
+pub use damage::{Damage, damage};
+pub use hit::{Clip, Contours};
+
+/// Failed resolution never exposes a partial display list.
+#[derive(Debug, Clone, Copy, Eq, PartialEq, thiserror::Error)]
+pub enum ResolveError {
+    /// References, dimensions or structural limits failed validation.
+    #[error(transparent)]
+    Invalid(#[from] SceneError),
+    /// Composed coordinates or coefficients cannot be represented.
+    #[error(transparent)]
+    Geometry(#[from] GeometryOutOfRange),
+    /// Text could not be shaped or retained.
+    #[error(transparent)]
+    TextLayout(#[from] TextLayoutError),
+    /// Subdivision or resolved layout would exceed the work budget.
+    #[error("resolution budget exhausted")]
+    Limit,
+}
+
+/// Namespace of a node, including all enclosing group and placement identifiers.
+#[derive(Clone, Debug, Eq, PartialEq, Default)]
+pub struct NodePath {
+    /// Root-to-leaf path.
+    pub nodes: Vec<NodeId>,
+    /// Opaque provenance of embedded ancestors, outermost first.
+    pub origins: Vec<OpaqueOrigin>,
+}
+
+impl NodePath {
+    /// Extend an immutable parent path for a new sibling.
+    fn child(&self, id: NodeId) -> Self {
+        let mut next = self.clone();
+        next.nodes.push(id);
+        next
+    }
+}
+
+/// Retained local-space content with all external resources resolved.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum Content {
+    /// Original Bézier control points and paint.
+    Shape(Shape),
+    /// Logical text and physical glyphs relative to the baseline.
+    Text(TextNode, ShapedRun),
+    /// Local destination and immutable encoded raster.
+    Image(ImageNode, Arc<ImageResource>),
+}
+
+/// One visible paint operation.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ResolvedItem {
+    /// Placement-specific identity.
+    pub path: NodePath,
+    /// Local to scene mapping.
+    pub transform: Transform,
+    /// Ancestor and page restrictions.
+    pub clip: Clip,
+    /// Conservative pre-clip ink extent, absent for empty geometry.
+    pub bounds: Option<Rect>,
+    /// Authoritative painting data.
+    pub content: Content,
+}
+
+/// A group occupies a contiguous half-open range in paint order.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct GroupSpan {
+    /// Path of the enclosing group.
+    pub path: NodePath,
+    /// Paint indices below this group.
+    pub items: Range<usize>,
+    /// Union of the descendants' bounds.
+    pub bounds: Option<Rect>,
+}
+
+/// One accessible group or run, ordered like the display list.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct AccessibilityNode {
+    /// Corresponding scene identity.
+    pub path: NodePath,
+    /// Name and role, including text defaults.
+    pub annotation: Annotation,
+    /// Matching resolved extent.
+    pub bounds: Option<Rect>,
+    /// Nearest annotated descendants.
+    pub children: Vec<Self>,
+}
+
+/// Top-level accessible objects.
+pub type AccessibilityNodes = Vec<AccessibilityNode>;
+
+/// An interaction token together with its placement namespace.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct HitPath {
+    /// Path to the region.
+    pub path: NodePath,
+    /// Local token given to the author.
+    pub region: HitRegionId,
+}
+
+/// Geometry query shared by all output targets.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ResolvedHit {
+    /// Author and placement identity.
+    pub target: HitPath,
+    /// Effective clip.
+    pub clip: Clip,
+    /// Flattened geometry in scene units.
+    pub contours: Contours,
+}
+
+impl ResolvedHit {
+    /// A hit needs both ancestor coverage and local path coverage.
+    fn covers(&self, p: Point) -> bool { self.clip.contains(p) && self.contours.contains(p) }
+}
+
+/// Snapshot shared by display, export and interaction.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ResolvedScene {
+    /// Physical page box.
+    media: Rect,
+    /// Root destination policy.
+    intent: OutputIntent,
+    /// Gamut mapping policy.
+    colour: ColourIntent,
+    /// Ordered operations.
+    items: Vec<ResolvedItem>,
+    /// Nested paint ranges.
+    groups: Vec<GroupSpan>,
+    /// Back-to-front interaction geometry.
+    hits: Vec<ResolvedHit>,
+    /// Retained glyph resources.
+    fonts: FontSet,
+    /// Accessible roots accumulated in paint order.
+    accessible: AccessibilityNodes,
+}
+
+impl ResolvedScene {
+    /// Original physical page extent.
+    #[must_use]
+    pub const fn media(&self) -> Rect { self.media }
+    /// Requested destination.
+    #[must_use]
+    pub const fn intent(&self) -> OutputIntent { self.intent }
+    /// Requested gamut mapping.
+    #[must_use]
+    pub const fn colour(&self) -> ColourIntent { self.colour }
+    /// Back-to-front paint list.
+    #[must_use]
+    pub fn items(&self) -> &[ResolvedItem] { &self.items }
+    /// Groups in opening order.
+    #[must_use]
+    pub fn groups(&self) -> &[GroupSpan] { &self.groups }
+    /// Hit regions in painting order.
+    #[must_use]
+    pub fn hits(&self) -> &[ResolvedHit] { &self.hits }
+    /// Retained face data for glyph playback.
+    #[must_use]
+    pub const fn fonts(&self) -> &FontSet { &self.fonts }
+    /// Accessible tree in logical painting order.
+    #[must_use]
+    pub const fn accessibility_nodes(&self) -> &AccessibilityNodes { &self.accessible }
+    /// Frontmost target, for example when delivering a click.
+    #[must_use]
+    pub fn hit_test(&self, p: Point) -> Option<HitPath> {
+        self.hits
+            .iter()
+            .rev()
+            .find(|h| h.covers(p))
+            .map(|h| h.target.clone())
+    }
+    /// All targets, frontmost first, for example when cycling overlapping objects.
+    #[must_use]
+    pub fn hit_test_all(&self, p: Point) -> Vec<HitPath> {
+        self.hits
+            .iter()
+            .rev()
+            .filter(|h| h.covers(p))
+            .map(|h| h.target.clone())
+            .collect()
+    }
+}
+
+/// Resolve one page, e.g. `resolve(&scene, &layout)?.hit_test(point)`.
+///
+/// # Errors
+///
+/// Rejects invalid scenes, excessive work, missing fonts and geometry overflow.
+pub fn resolve(scene: &Scene, layout: &dyn TextLayout) -> Result<ResolvedScene, ResolveError> {
+    scene.validate()?;
+    walk::build(scene, layout)
+}
