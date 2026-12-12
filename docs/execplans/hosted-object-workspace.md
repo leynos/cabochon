@@ -33,6 +33,8 @@ with an independent scene oracle. Exercise recovery after each durable write.
 ## Progress
 
 - [x] Inspect baseline, approved plans, interface guidelines and references.
+- [x] Establish physical units, affine bounds and retained scene validation
+  in the [Lapidary plan](1-0-3-lapidary-scene-contract.md).
 - [ ] Deliver step 1.0 and the identity and workspace decisions.
 - [ ] Validate authority and recovery and compare authoring routes.
 - [ ] Reopen currency embeds through both authoring routes.
