@@ -388,6 +388,12 @@ segments combined, and 16 MiB of strings and encoded raster data. These limits
 bound structural work before rendering. Burin must separately check PNG
 decoding, pixel dimensions and the declared SHA-256 digest before use.
 
+The private Lapidary document adapter owns Serde, JSON and base64. Its
+[version 1 records](lapidary-scene-document-v1.md) preserve integer coordinates
+and resource declarations. Version dispatch precedes payload conversion.
+Validation runs before encoding and after import. The public API exposes domain
+errors and keeps JSON values and decoder diagnostics private.
+
 ### 8.4. Burin renderer
 
 Burin turns Lapidary scenes into concrete output: Wayland buffers, software
