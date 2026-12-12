@@ -50,9 +50,13 @@ Decision records live under `docs/adrs/` as `adr-nnnn-title-slug.md`, per the
 - [ADR 0008: Keep Enfilade out of rendering authority](adrs/adr-0008-keep-enfilade-out-of-rendering-authority.md)
   records that Cabochon display, print, export, thumbnail, clipboard, and
   accessibility output crosses Lapidary and Burin contracts.
+- [ADR 0009: Use integer geometry and fixed-point transforms](adrs/adr-0009-use-integer-geometry-and-fixed-point-transforms.md)
+  proposes exact physical units and a common rounding rule.
 
 ## Execution plans
 
+- [Hosted object workspace](execplans/hosted-object-workspace.md) coordinates
+  phases 1–4 and records acceptance and delivery order.
 - `execplans/` holds the approved task-level plans for roadmap step 1.0, which
   settles the Clerestory, Escutcheon, Lapidary, and Burin contracts. Implement
   them in this order:

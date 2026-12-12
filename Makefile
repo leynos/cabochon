@@ -204,3 +204,35 @@ yamllint: ## Lint every tracked YAML file strictly
 
 actionlint: ## Lint the GitHub Actions workflows (and their shell scripts when ShellCheck is on PATH)
 	$(ACTIONLINT)
+
+.PHONY: install-kani install-verus verus kani
+override PROVER_TOOLS_REF_FILE := tools/rust-prover-tools/REF
+override PROVER_TOOLS_REF := $(shell awk '/^ref:/ { print $$2 }' $(PROVER_TOOLS_REF_FILE))
+ifeq ($(shell printf '%s' '$(PROVER_TOOLS_REF)' | grep -Ec '^[0-9a-f]{40}$$'),0)
+$(error PROVER_TOOLS_REF missing or malformed; expected "ref: <40-hex>" in $(PROVER_TOOLS_REF_FILE))
+endif
+override PROVER_TOOLS_SOURCE := git+https://github.com/leynos/rust-prover-tools.git@$(PROVER_TOOLS_REF)
+PROVER_TOOLS_ORIGINS := $(origin PROVER_TOOLS_CONTRACT_TEST),$(origin PROVER_TOOLS)
+ifeq ($(PROVER_TOOLS_ORIGINS),command line,command line)
+else
+override PROVER_TOOLS := $(UVX) --from "$(PROVER_TOOLS_SOURCE)" prover-tools
+endif
+KANI_VERSION := $(shell cat tools/kani/VERSION)
+KANI_INSTALLATION ?= $(HOME)/.kani/kani-$(KANI_VERSION)
+VERUS_PROOF_FILE ?= verus/lapidary_proofs.rs
+
+install-kani: ## Install the pinned Kani release and its Z3 solver
+	$(PROVER_TOOLS) z3 install --repo-root . --install-dir .verus/z3
+	$(PROVER_TOOLS) kani install --repo-root .
+
+kani: ## Run the Kani harnesses for the Lapidary kernels
+	$(PROVER_TOOLS) kani check-version --repo-root .
+	PATH="$(CURDIR)/.verus/z3:$$PATH" $(PROVER_TOOLS) kani exec --installation "$(KANI_INSTALLATION)" --cwd crates/cabochon-lapidary \
+		--extra-arg=--package=cabochon-lapidary
+
+install-verus: ## Install the pinned Verus release and its Z3 solver
+	$(PROVER_TOOLS) verus install --repo-root .
+	$(PROVER_TOOLS) z3 install --repo-root . --install-dir .verus/z3
+
+verus: ## Run the Verus proofs
+	VERUS_Z3_PATH="$(CURDIR)/.verus/z3/z3" $(PROVER_TOOLS) verus run --repo-root . --proof-file "$(VERUS_PROOF_FILE)"

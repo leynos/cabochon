@@ -1,0 +1,64 @@
+//! Keep provider, runtime and host dependencies outside the substrate.
+
+#[path = "architecture/rules.rs"]
+mod rules;
+
+use std::collections::BTreeSet;
+
+use cargo_metadata::DependencyKind;
+use rstest::rstest;
+
+/// Check production edges by real package name. For example, importing the
+/// testkit as a build dependency in Lapidary is still a forbidden edge.
+fn check_edges(package: &str, actual: &BTreeSet<&str>) -> Result<(), String> {
+    let expected = match package {
+        "cabochon" | "cabochon-substrate-testkit" => BTreeSet::new(),
+        "cabochon-lapidary" => BTreeSet::from(["thiserror"]),
+        _ => return Err(format!("add a dependency policy for {package}")),
+    };
+    if *actual != expected {
+        return Err(format!(
+            "review the {package} dependency allow-list: expected {expected:?}, found {actual:?}"
+        ));
+    }
+    Ok(())
+}
+
+#[test]
+fn workspace_respects_substrate_boundaries() {
+    let metadata = rules::workspace().expect("read locked workspace metadata");
+    let packages = metadata.workspace_packages();
+    let names: BTreeSet<_> = packages.iter().map(|p| p.name.as_str()).collect();
+    assert_eq!(
+        names,
+        BTreeSet::from([
+            "cabochon",
+            "cabochon-lapidary",
+            "cabochon-substrate-testkit"
+        ]),
+        "every workspace member needs an explicit dependency policy"
+    );
+    for package in packages {
+        let edges = package
+            .dependencies
+            .iter()
+            .filter(|dep| dep.kind != DependencyKind::Development)
+            .map(|dep| dep.name.as_str())
+            .collect();
+        check_edges(package.name.as_str(), &edges).expect("check dependency direction");
+    }
+}
+
+#[rstest]
+#[case("cabochon-enfilade")]
+#[case("cabochon-substrate-testkit")]
+#[case("other-renderer")]
+fn unlisted_dependencies_name_the_rule_to_repair(#[case] name: &str) {
+    let edges = BTreeSet::from(["thiserror", name]);
+    let error =
+        check_edges("cabochon-lapidary", &edges).expect_err("unexpected dependency accepted");
+    assert!(
+        error.contains(name) && error.contains("cabochon-lapidary dependency allow-list"),
+        "missing dependency or policy in {error}"
+    );
+}

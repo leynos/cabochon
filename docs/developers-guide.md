@@ -29,9 +29,28 @@ step runs the same tests `make test` runs except the doctests, which
 `cargo test --doc --workspace --all-features`. The repository used to carry an
 `act-validation.yml` workflow that ran `make test WITH_ACT=1`, but nothing reads
 `WITH_ACT` and no test is gated on Act, so that workflow ran the whole suite a
-second time and was removed. The crate declares no features, so `make test`'s
-`--all-features` selects the same tests as the coverage run's default.
-`tests/workflow_suite_contract.rs` holds the split.
+second time and was removed. No workspace package declares features, so
+`make test`'s `--all-features` selects the same tests as the coverage run's
+default. `tests/workflow_suite_contract.rs` holds the split.
+
+`.config/nextest.toml` configures a `render` test group with at most two tests
+running at once. No tests are assigned to that group yet. The default profile
+gives slow tests a 60-second period and terminates them after five such periods.
+
+## Lapidary length units
+
+`cabochon-lapidary` provides the device-independent `Emu` scene coordinate. Use
+`from_emu`, `from_inches`, `from_millimetres`, `from_points` or
+`from_reference_pixels` to construct one, then `to_emu` to retrieve its integer
+coordinate. Each constructor checks the inclusive coordinate limit and returns
+`LengthOutOfRange` when the value cannot be represented.
+
+`Emu::parse` accepts signed decimal values with the case-sensitive suffixes
+`pt`, `mm`, `in` and `px`, plus integer values with the `emu` suffix. It
+rejects malformed values, fractional EMU and coordinates outside the same limit
+through `LengthParseError`. Display uses the canonical `<integer>emu` form. The
+integer geometry and fixed-point choices are recorded in
+[ADR 0009](adrs/adr-0009-use-integer-geometry-and-fixed-point-transforms.md).
 
 ## Rust version support
 
@@ -369,17 +388,32 @@ baseline's only writer. When adding a workflow, keep CodeScene, `cs-coverage`,
 and the token out of it unless it is the publisher; the library names the
 clause a change breaks.
 
+## Workspace and proof tools
+
+The root package retains its greeting and Rust 1.85 minimum. Members under
+`crates/` inherit the workspace lint tables. Keep the geometry crate
+independent of the runtime. Share fixtures through integration tests only. The
+integration checks under `tests/` share the locked Cargo metadata reader in
+`tests/architecture/rules.rs`. They compare direct production and build edges
+by package name, verify lint inheritance and check feature declarations. Only
+policy tests may consume the reader. The lint probes compile isolated positive
+and negative controls with the same Clippy policy.
+
+Run `make install-kani` and `make install-verus` to provision the versions under
+`tools/` with the revision in `tools/rust-prover-tools/REF`. Run `make kani`
+for Lapidary harnesses and `make verus` for the standalone proof entry point.
+These checks run separately from development builds. Kani uses its own nightly
+and model checker. Both installers provision the pinned Z3 solver. The Kani
+recipe puts its directory first on the child process search path. Verus uses
+its release toolchain and an explicit solver path. Neither check establishes
+host linker or rendering behaviour.
+
 ## Lint baseline
 
-`Cargo.toml`'s `[lints.clippy]`, `[lints.rust]`, and `[lints.rustdoc]` tables
-apply the selected Concordat Rust baseline at revision
-`902d034d9da8e7ca33a0d4032770519dd1609de2`, with the measured local extension
-`missing_docs_in_private_items = "deny"`. Cabochon is a single crate rather
-than a workspace, so the tables sit directly under `[lints]` in the root
-manifest rather than under `[workspace.lints]` with per-member
-`workspace = true` inheritance. `Cargo.toml` is authoritative for the exact
-entries and levels; this section explains intent rather than duplicating the
-list.
+The root manifest's `[workspace.lints]` tables apply the Concordat Rust
+baseline at revision `902d034d9da8e7ca33a0d4032770519dd1609de2` with
+`missing_docs_in_private_items = "deny"`. Each package inherits them through
+`[lints]` with `workspace = true`.
 
 - Fix violations at source. Reserve a reasoned `#[expect]` for a proven
   macro-expansion artefact or genuine floating-point arithmetic; never use

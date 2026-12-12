@@ -312,6 +312,20 @@ mutation. Partial success without a visible recovery state is forbidden.
 
 ## 8. Cabochon component responsibilities
 
+### Workspace ownership
+
+Application and renderer crates may consume `cabochon-lapidary` for checked
+physical coordinates and scene geometry. Only Lapidary owns unit conversion and
+fixed-point rounding. It has no host, provider or renderer dependency. One inch
+is 914,400 English Metric Units (EMU), so a 96 dpi reference pixel is exactly
+9,525 EMU. The inclusive magnitude limit of 2 to the power 47 leaves space for
+intermediate arithmetic. Reject inexact input before layout. See proposed
+[ADR 0009](adrs/adr-0009-use-integer-geometry-and-fixed-point-transforms.md).
+
+Integration tests may use `cabochon-substrate-testkit` for shared scenes and
+oracles. Unit tests exercise their own crate directly to avoid cyclic test
+dependencies. Production and build dependencies must exclude the testkit.
+
 ### 8.1. Clerestory application environment
 
 Clerestory owns the Cabochon application contract: windows, menus, dialogs,
