@@ -466,6 +466,14 @@ workspace dependency graph. Only the text adapter may consume these font types.
 The private `float_boundary` module rounds to physical units and rejects
 non-finite or out-of-range coordinates.
 
+[ADR 0011](adrs/adr-0011-replay-one-resolved-scene.md) proposes shared playback
+across output targets. A Burin `Workstation` reads an immutable resolved scene
+and publishes its output only after every visible operation succeeds. Raster
+and thumbnail workstations share the Vello playback path. The private image
+module first checks the PNG dimensions against the scene and charges the full
+decoded area against a per-frame pixel budget. Only the device adapter handles
+premultiplied pixels. Callers receive PNG bytes or a typed failure.
+
 ### 8.5. Enfilade object graph
 
 Enfilade resolves object identifiers, revisions, selectors, semantic links, and

@@ -1,20 +1,5 @@
-//! Scalar CPU rasterization with runtime dispatch disabled.
-
-use fearless_simd::Level;
-use vello_cpu::{RenderContext, RenderSettings};
-
-/// Construct a single-threaded target, for example a 16 by 16 icon.
-fn context(width: u16, height: u16) -> RenderContext {
-    RenderContext::new_with(
-        width,
-        height,
-        RenderSettings {
-            level: Level::fallback(),
-            num_threads: 0,
-        },
-    )
-}
-
+//! Verify the scalar render context against a fixed mask.
+use super::context;
 #[rstest::rstest]
 fn rectangle_matches_integer_mask() {
     use vello_cpu::{

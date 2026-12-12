@@ -15,6 +15,9 @@ fn check_edges(package: &str, actual: &BTreeSet<&str>) -> Result<(), String> {
         "cabochon" | "cabochon-fonts" => BTreeSet::new(),
         "cabochon-burin" => BTreeSet::from([
             "cabochon-lapidary",
+            "vello_cpu",
+            "fearless_simd",
+            "png",
             "fontique",
             "parley",
             "skrifa",

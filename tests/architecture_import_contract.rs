@@ -31,6 +31,7 @@ fn permitted(package: &str, module: &str, external: &str) -> bool {
             "parley" | "fontique" | "skrifa" | "unicode-segmentation" => {
                 module.starts_with("text/")
             }
+            "png" => module == "image",
             "vello_cpu" | "fearless_simd" => {
                 module == "backend/vello" || module.starts_with("backend/vello/")
             }

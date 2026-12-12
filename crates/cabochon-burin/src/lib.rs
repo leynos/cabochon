@@ -1,7 +1,11 @@
 //! Concrete output devices for Lapidary scenes.
 
-#[cfg(test)]
 mod backend;
 mod float_boundary;
 mod text;
 pub use text::*;
+mod image;
+mod raster;
+mod workstation;
+pub use raster::*;
+pub use workstation::*;
