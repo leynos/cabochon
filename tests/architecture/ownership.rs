@@ -27,11 +27,14 @@ const RULES: [(&str, &[Row]); 8] = [
         "cabochon-burin",
         &[
             ("cabochon-lapidary", &[]),
+            ("fearless_simd", &["backend/vello"]),
             ("fontique", &["text"]),
             ("parley", &["text"]),
+            ("png", &["image"]),
             ("skrifa", &["text"]),
             ("thiserror", &[]),
             ("unicode-segmentation", &["text"]),
+            ("vello_cpu", &["backend/vello"]),
         ],
     ),
     (
