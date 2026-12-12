@@ -400,3 +400,10 @@ The focused process matrix passed with three independently registered adapters,
 two live placements per source, summary and unavailable views, provider
 disablement, restart and undo. The Mermaid fixture supplies the reference
 syntax for Nixie. Desktop presentation remains the next layer.
+
+The page matrix exercised private Weston for note saves and focused edits,
+native keyboard activation in Xvfb, and independent direct reopens. A multiline
+diagram exposed a single-line input limitation. Escaping only the inspector
+draft preserved both literal backslashes and newlines. Full-page output
+presents diagram edges as labelled adjacency lists. Manual desktop and
+individual assessment remain separate.

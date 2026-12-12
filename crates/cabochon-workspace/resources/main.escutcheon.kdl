@@ -1,0 +1,33 @@
+escutcheon version=1
+command "edit.save" label="save" shortcut="Ctrl+S"
+command "edit.undo" label="undo" shortcut="Ctrl+Z"
+command "view.inspector" label="inspector" shortcut="Ctrl+I"
+command "app.quit" label="quit" shortcut="Ctrl+Q"
+menu-bar {
+    menu label="file" {
+        item command="edit.save"
+        item command="edit.undo"
+        item command="view.inspector"
+        item command="app.quit"
+    }
+}
+window "workspace" title="title" menu="main" inspector="properties" status="status" {
+    column {
+        label text="header"
+        row {
+            button command="edit.save"
+            button command="edit.undo"
+            button command="view.inspector"
+        }
+    }
+}
+inspector "properties" title="inspector" {
+    column {
+        property-row label="draft" {
+            text-field property="draft" a11y-label="draft"
+        }
+        property-row label="source" {
+            text-field property="source" a11y-label="source"
+        }
+    }
+}

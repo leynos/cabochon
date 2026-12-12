@@ -972,3 +972,12 @@ ancestor. Frame rows and columns are append-only so earlier cell addresses
 remain stable. Paint retains straight alpha. The diagram adapter uses Logos and
 Chumsky to locate errors in the supported flowchart subset. It retains the
 complete draft even if projection fails.
+
+### Workspace pages
+
+The page adapter consumes a detached inspection result. It has no coordinator
+handle. It lays out headings, text, tables, directed adjacency lists and
+straight-alpha images in one Lapidary scene. Reject height overflow before
+device output. Window edits publish through the same command processor as
+direct edits. Reapply provider exclusions on every projection. Keep JSON
+escaping in the single-line inspector independent of the stored source.

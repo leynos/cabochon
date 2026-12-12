@@ -261,7 +261,7 @@ objects through shared contracts rather than private file formats. See
   - Requires 3.1.2.
   - Bound initial operations to those needed to prove editable embedding.
   - Success: edits update every presentation of the same bitmap object.
-- [ ] 3.2.4. Add cross-application end-to-end and combinatorial coverage.
+- [x] 3.2.4. Add cross-application end-to-end and combinatorial coverage.
   - Requires 3.2.1, 3.2.2, and 3.2.3.
   - Cover editor availability, provider restart, project reopen, undo, host
     desktop mode, and opaque-object combinations.

@@ -983,13 +983,21 @@ dependencies = [
 name = "cabochon-workspace"
 version = "0.1.0"
 dependencies = [
+ "cabochon-burin",
+ "cabochon-clerestory",
+ "cabochon-clerestory-hosted",
  "cabochon-enfilade",
+ "cabochon-escutcheon",
+ "cabochon-fonts",
+ "cabochon-lapidary",
  "cabochon-store",
+ "cap-std",
  "chumsky",
  "hex",
  "insta",
  "inventory",
  "logos",
+ "png",
  "pretty_assertions",
  "proptest",
  "rstest",
@@ -997,6 +1005,7 @@ dependencies = [
  "rstest-bdd-macros",
  "serde",
  "serde_json",
+ "sha2",
  "tempfile",
  "thiserror 2.0.21",
 ]

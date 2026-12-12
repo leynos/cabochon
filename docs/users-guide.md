@@ -258,3 +258,31 @@ For `cabochon.paint`, use rows of red, green, blue and alpha bytes such as
 `[[[255,0,0,255]]]` for an opaque red pixel. Set a pixel with
 `{"x":0,"y":0,"rgba":[0,255,0,255]}`. The origin is the top left. Each
 dimension is between 1 and 64 pixels.
+
+### Present a workspace page
+
+Supply a note `show` request or a focused read to the `pdf` or `accessibility`
+mode. Both modes withhold write authority. To open a window, wrap the read
+request in a `read` field and use `desktop`. These commands continue the linked
+note example.
+
+```sh
+read_note=$(echo "$note" | jq '{op:"show",id}')
+echo "$read_note" | "$workspace" "$project" pdf > report.pdf
+echo "$read_note" | "$workspace" "$project" accessibility
+echo "$read_note" | jq '{read:.}' | "$workspace" "$project" desktop
+```
+
+Choose **Edit** (Ctrl+I) to show the inspector. For a note or diagram, enter
+the text using JSON escapes without surrounding quotes. Use `\n` for a new line
+and `\\` for a literal backslash. For a dataframe or bitmap, enter the JSON
+change object. Choose **Save** (Ctrl+S), **Undo** (Ctrl+Z) or **Quit**
+(Ctrl+Q). A failed command appears in the status band. If presentation fails
+after a save, reopen the project to check its current revision.
+
+The page contains heading and body text, column headings and values, directed
+edges in reading order, bitmap placements and explicit status labels. The
+preview supports a single 720 by 960 logical pixel page. Shorten content that
+exceeds the page height before exporting. Use the direct command for large
+drafts. A focused read returns the full source even when it does not fit the
+preview.

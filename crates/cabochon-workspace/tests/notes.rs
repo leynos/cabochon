@@ -310,3 +310,6 @@ fn summary() -> Result<(), Failure> {
 
 #[path = "notes/editors.rs"]
 mod editors;
+
+#[path = "notes/pages.rs"]
+mod pages;
