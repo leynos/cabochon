@@ -39,7 +39,9 @@ with an independent scene oracle. Exercise recovery after each durable write.
 - [x] Establish physical units, affine bounds and retained scene validation
   in the [Lapidary plan](1-0-3-lapidary-scene-contract.md).
 - [ ] Complete step 1.0 and establish the remaining workspace boundaries.
-- [ ] Validate authority and recovery and compare authoring routes.
+- [x] Validate 1.2.1 selector discovery and invocation authority with linked
+  declarations, monotonic expiry, delegation and pre-dispatch checks.
+- [ ] Validate recovery and compare authoring routes.
 - [ ] Reopen currency embeds through both authoring routes.
 - [ ] Exercise knowledge workflows and record the evaluation decision.
 - [ ] Validate formula discovery, refresh and recovery, then audit the stack.
@@ -61,6 +63,13 @@ The root still ships a greeting. The four approved plans reserve ADR numbers
   through `cargo test -p cabochon-enfilade` and the workspace gates. Preserve
   provider bytes exactly and reject a conflicting last change without
   publishing an earlier one.
+
+- 2026-12-12. Establish runtime discovery and authority separately from
+  history publication. Check generated combinations of subject, target,
+  selector, access mode, expiry and delegation. Exercise absent, unknown,
+  inactive and active transactions at the callback boundary. Use a manual
+  monotonic clock, a linked registration and a captured decision sink in
+  `cargo test -p cabochon-runtime`.
 
 ## Outcomes & retrospective
 

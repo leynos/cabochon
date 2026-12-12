@@ -451,11 +451,35 @@ Host-resource access crosses XDG portals where a suitable portal exists. The
 runtime does not bypass the host merely because the user has installed
 Cabochon.[^2]
 
+The trusted `cabochon-runtime` session owns a broker and its transaction table.
+The host authenticates subjects, binds each target to the provider resolved
+from Enfilade and issues grants only on a trusted policy path. Clients cannot
+register objects or start transactions through discovery. A grant is an opaque
+in-process handle for one subject, object, provider, selector and access mode.
+It expires at the specified monotonic instant. One delegation may change
+subject, shorten the lifetime and reduce write access to read access.
+Revocation of the parent also disables that child. A different session cannot
+accept a handle.
+
+Dispatch records an audit decision before calling the provider. The event
+contains subject, object, provider, selector, optional transaction and a
+bounded decision code. Audit storage belongs to the session service. The broker
+has no payload or path fields in its events. Discovery and dispatch share
+declarations. Only the broker dispatch path checks grants and active
+transactions. The transaction table here records liveness and ownership. The
+coordinator remains responsible for atomic publication and recovery.
+
 ### 8.7. Tool registry
 
 The tool registry indexes selector declarations and availability. It answers
 applicability queries using semantic contracts and capability requirements.
 Registration does not grant access. Discovery and authority remain separate.
+
+The runtime collects linked declarations with `inventory`. Provider and
+selector together identify a declaration. Reject duplicates at startup instead
+of choosing a winner from link order. Discovery filters unavailable providers
+and returns selectors in identifier order. A selector declares its input and
+result kind and whether it requires mutation authority.
 
 ### 8.8. Transaction coordinator
 

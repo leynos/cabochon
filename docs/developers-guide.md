@@ -478,3 +478,20 @@ in-memory heads together. Durability requires a separate storage commit.
 
 Run `cargo test -p cabochon-enfilade` to exercise token conversion, stale draft
 rejection, undo, restoration and opaque content preservation.
+
+## Registering and invoking selectors
+
+Contribute a static `Registration` with `inventory::submit!`. The runtime
+indexes provider and selector names after checking them against the same
+bounded key grammar as Enfilade. Treat the broker as session-private. Its
+`bind`, `issue`, `begin` and `finish` operations belong on trusted host and
+coordinator paths. Retire transaction identifiers after use. A session retains
+the retired identifiers until shutdown to prevent accidental reactivation.
+
+Pass a `monotony` clock to the broker. Use `StdMonotonicClock` at the
+composition root and `SharedManualMonotonicClock` in deterministic tests. Keep
+the subject and transaction types distinct with separate `newt-hype` bases.
+`Broker::dispatch` fills a caller-owned audit slot on success and denial.
+Consume it before reusing the slot. Discovery and dispatch emit `tracing` spans
+without request arguments. The session service owns subscriber installation. Run
+`cargo test -p cabochon-runtime` for examples.

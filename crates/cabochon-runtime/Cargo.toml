@@ -1,0 +1,28 @@
+[package]
+name = "cabochon-runtime"
+version = "0.1.0"
+publish = false
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version = "1.85"
+
+[lints]
+workspace = true
+
+[dependencies]
+cabochon-enfilade = { path = "../cabochon-enfilade" }
+inventory.workspace = true
+monotony.workspace = true
+newt-hype.workspace = true
+nutype.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["registry"] }
+monotony = { workspace = true, features = ["test-util"] }
+proptest.workspace = true
+rstest.workspace = true
+rstest-bdd.workspace = true
+rstest-bdd-macros.workspace = true

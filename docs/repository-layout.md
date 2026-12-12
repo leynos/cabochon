@@ -32,6 +32,7 @@ compact and omits build output such as `target/`.
 ├── crates/
 │   ├── cabochon-enfilade/
 │   ├── cabochon-lapidary/
+│   ├── cabochon-runtime/
 │   └── cabochon-substrate-testkit/
 ├── scripts/
 │   ├── check-build-tools.sh
@@ -65,6 +66,10 @@ compact and omits build output such as `target/`.
   persistence. Host and rendering crates must not depend on this crate.
 - `crates/cabochon-lapidary/` owns device-independent geometry for presentation
   authors and output adapters. It cannot depend on a provider or host.
+- `crates/cabochon-runtime/` owns the trusted session broker, linked selector
+  registry and pre-dispatch transaction checks. Application adapters supply the
+  authenticated subject and target binding. Providers contribute static
+  declarations and receive only checked invocations.
 - `crates/cabochon-substrate-testkit/` owns cross-crate fixtures for integration
   tests only. Production, build and unit-test code cannot import it.
 - `verus/` contains proof entry points. Tool revisions under `tools/` govern
