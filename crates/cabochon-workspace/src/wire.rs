@@ -75,3 +75,16 @@ impl<T: Serialize> Body<'_, T> {
         }
     }
 }
+
+/// Resolve a cursor only within the parent chain of the current head.
+pub fn ancestor(p: &Project, head: Revision, token: &str) -> Result<Revision> {
+    let previous: Revision = parse(token)?;
+    let mut cursor = p.record(head).and_then(|r| r.parent);
+    while let Some(ancestor) = cursor {
+        if previous == ancestor {
+            return Ok(ancestor);
+        }
+        cursor = p.record(ancestor).and_then(|r| r.parent);
+    }
+    Err(Error::History)
+}

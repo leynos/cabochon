@@ -300,15 +300,8 @@ pub fn create(p: &Project, folder: String, title: String, text: String) -> Resul
 
 /// Never copy data from another object or a non-ancestor during undo.
 fn undo(p: &Project, id: Key, head: Revision, note: &Note) -> Result<Note> {
-    let previous: Revision = wire::parse(note.previous.as_deref().ok_or(Error::History)?)?;
-    let mut cursor = p.record(head).and_then(|r| r.parent);
-    while let Some(ancestor) = cursor {
-        if previous == ancestor {
-            return wire::read(p, id, ancestor, NOTE);
-        }
-        cursor = p.record(ancestor).and_then(|r| r.parent);
-    }
-    Err(Error::History)
+    let old = wire::ancestor(p, head, note.previous.as_deref().ok_or(Error::History)?)?;
+    wire::read(p, id, old, NOTE)
 }
 
 /// Check the requested revision and prepare the replacement.

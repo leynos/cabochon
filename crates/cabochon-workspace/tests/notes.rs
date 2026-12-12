@@ -307,3 +307,6 @@ fn summary() -> Result<(), Failure> {
     );
     Ok(())
 }
+
+#[path = "notes/editors.rs"]
+mod editors;

@@ -139,6 +139,7 @@ fn reject_desk_leaks(#[case] name: &str) {
 /// Keep token spelling private to the envelope adapter.
 fn workspace(module: &str, external: &str) -> bool {
     match external {
+        "logos" | "chumsky" | "inventory" => module == "editors",
         "hex" => module == "wire",
         "thiserror" => module == "main",
         _ => true,

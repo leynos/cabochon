@@ -57,24 +57,30 @@ impl Placement {
         if disabled.iter().any(|d| d == provider) {
             return json!({"state":"unavailable"});
         }
-        if provider != NOTE {
-            return json!({"state":"opaque"});
-        }
         if !self.valid() {
             return json!({"state":"malformed"});
         }
-        let Ok(note) = wire::read::<Note>(p, self.source, revision, NOTE) else {
-            return json!({"state":"malformed"});
-        };
         let state = if revision == head {
             "available"
         } else {
             "stale"
         };
-        let value = match self.view.as_str() {
-            "full" => note.text,
-            "summary" => note.text.chars().take(80).collect(),
-            _ => return json!({"state":"unavailable"}),
+        let value = if provider == NOTE {
+            let Ok(note) = wire::read::<Note>(p, self.source, revision, NOTE) else {
+                return json!({"state":"malformed"});
+            };
+            match self.view.as_str() {
+                "full" => Value::String(note.text),
+                "summary" => Value::String(note.text.chars().take(80).collect()),
+                _ => return json!({"state":"unavailable"}),
+            }
+        } else {
+            match crate::editors::view(p, self.source, revision, &self.view) {
+                Ok(Some(content)) => content,
+                Ok(None) => return json!({"state":"opaque"}),
+                Err(crate::Error::Missing) => return json!({"state":"unavailable"}),
+                Err(_) => return json!({"state":"malformed"}),
+            }
         };
         json!({"state":state,"revision":wire::token(revision),"value":value})
     }

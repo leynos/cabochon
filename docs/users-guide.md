@@ -216,3 +216,45 @@ the source changes, a pinned view reports `stale`. A missing source or disabled
 provider reports `unavailable`. An unknown provider reports `opaque`. A damaged
 source reports `malformed`. Reopen after restoring the provider or source.
 These states leave the placement intact.
+
+### Edit an independent object
+
+Use `focus` with a provider name and an initial value to create the source. To
+reopen, replace `initial` with the returned `id`. To change it, include
+`expected` with its current revision and `change` with one operation. Use
+`{"kind":"undo"}` to undo an edit. Insert its identity in a note using `full` or
+`summary`. The full view of a note shows its text, and its summary shows the
+first 80 Unicode scalar values.
+
+```json
+{
+  "op": "focus",
+  "editor": "cabochon.frame",
+  "initial": {
+    "columns": [{"name": "Cost", "kind": "integer"}],
+    "rows": [[5], [8]]
+  }
+}
+```
+
+A frame supports up to 128 rows and 16 named columns of `integer`, `boolean` or
+`text` (up to 128 bytes). Select a cell with `{"kind":"select","cell":[1,0]}`
+and set it with `{"kind":"set","value":9}`. Indices start at zero. Append a row
+with `{"kind":"row","values":[12]}` or a column with
+`{"kind":"column","column":{"name":"Paid","kind":"boolean"},"fill":false}`.
+
+For `cabochon.diagram`, use a string for the initial source or change. This
+editor accepts at most 8 KiB and 65 lines. Start with `flowchart LR` or
+`flowchart TD`, then one directed edge per line. Use simple identifiers and
+optional integer labels as shown below. Other Mermaid constructs remain
+editable as source with a line and column diagnostic.
+
+```mermaid
+flowchart LR
+    A[5] --> B[8]
+```
+
+For `cabochon.paint`, use rows of red, green, blue and alpha bytes such as
+`[[[255,0,0,255]]]` for an opaque red pixel. Set a pixel with
+`{"x":0,"y":0,"rgba":[0,255,0,255]}`. The origin is the top left. Each
+dimension is between 1 and 64 pixels.

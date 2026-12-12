@@ -11,6 +11,9 @@ publish = false
 workspace = true
 
 [dependencies]
+inventory.workspace = true
+chumsky = { version = "0.13.0", default-features = false, features = ["std"] }
+logos = "0.16.2"
 cabochon-enfilade = { path = "../cabochon-enfilade", version = "0.1.0" }
 cabochon-store = { path = "../cabochon-store", version = "0.1.0" }
 serde.workspace = true

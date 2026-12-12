@@ -985,8 +985,11 @@ version = "0.1.0"
 dependencies = [
  "cabochon-enfilade",
  "cabochon-store",
+ "chumsky",
  "hex",
  "insta",
+ "inventory",
+ "logos",
  "pretty_assertions",
  "proptest",
  "rstest",

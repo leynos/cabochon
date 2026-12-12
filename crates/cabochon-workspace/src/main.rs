@@ -1,4 +1,5 @@
 //! One bounded project request per process. Project state lives in the coordinator.
+mod editors;
 mod embed;
 mod notes;
 mod wire;
@@ -51,6 +52,8 @@ type Result<T> = std::result::Result<T, Error>;
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "kebab-case", deny_unknown_fields)]
 enum Request {
+    /// Open a focused editor by semantic identity.
+    Focus(editors::Focus),
     /// Group locations in folder order.
     Tree,
     /// Allocate a new note and catalogue entry.
@@ -104,6 +107,7 @@ impl Session {
     fn execute(&mut self, request: Request) -> Result<Value> {
         let snapshot = self.store.snapshot()?;
         match request {
+            Request::Focus(focus) => focus.open(self),
             Request::Tree => notes::tree(&snapshot),
             Request::Show { id, disabled } => notes::show(&snapshot, id, &disabled),
             Request::Create {
