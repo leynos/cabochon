@@ -13,6 +13,7 @@ use rstest::rstest;
 fn check_edges(package: &str, actual: &BTreeSet<&str>) -> Result<(), String> {
     let expected = match package {
         "cabochon" => BTreeSet::new(),
+        "cabochon-enfilade" => BTreeSet::from(["nutype", "the-newtype", "thiserror"]),
         "cabochon-substrate-testkit" => {
             BTreeSet::from(["cabochon-lapidary", "unicode-segmentation"])
         }
@@ -36,6 +37,7 @@ fn workspace_respects_substrate_boundaries() {
         names,
         BTreeSet::from([
             "cabochon",
+            "cabochon-enfilade",
             "cabochon-lapidary",
             "cabochon-substrate-testkit"
         ]),
