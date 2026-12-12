@@ -66,7 +66,8 @@ compact and omits build output such as `target/`.
   complete publication batch. Storage adapters may read history for
   persistence. Host and rendering crates must not depend on this crate.
 - `crates/cabochon-lapidary/` owns device-independent geometry for presentation
-  authors and output adapters. It cannot depend on a provider or host.
+  authors and output adapters, including the text layout port and resolved face
+  data. It cannot depend on a provider or host.
 - `tests/fixtures/currency-v1.json` belongs to the provider contract tests.
   Authoring candidates share this independent example. Production providers
   cannot use its expected answers to implement a selector or presentation.
@@ -80,7 +81,8 @@ compact and omits build output such as `target/`.
   authenticated subject and target binding. Providers contribute static
   declarations and receive only checked invocations.
 - `crates/cabochon-substrate-testkit/` owns cross-crate fixtures for integration
-  tests only. Production, build and unit-test code cannot import it.
+  tests only. Its monospace adapter supplies synthetic glyph geometry.
+  Production, build and unit-test code cannot import it.
 - `verus/` contains proof entry points. Tool revisions under `tools/` govern
   separate Kani and Verus checks.
 - `.cargo/config.toml`: Configures the default LLVM development backend,
