@@ -18,6 +18,8 @@ pub struct Emu(i64);
 impl Emu {
     /// Largest permitted absolute coordinate.
     pub const LIMIT: i64 = 1 << 47;
+    /// The origin of a physical axis.
+    pub const ZERO: Self = Self(0);
 
     /// Return the exact coordinate, e.g. one point yields 12,700.
     #[must_use]
