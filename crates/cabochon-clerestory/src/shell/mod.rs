@@ -60,7 +60,7 @@ pub struct Dispatch {
 #[derive(Debug, Clone, Eq, PartialEq)]
 pub struct FrameUpdate {
     /// Same document supplied to export and display.
-    pub document: std::sync::Arc<cabochon_lapidary::scene::Scene>,
+    pub document: std::sync::Arc<crate::DocumentSnapshot>,
     /// Accessibility hierarchy corresponding to this frame.
     pub accessibility: crate::AccessibilityTree,
     /// Input method insertion rectangle in surface pixels.

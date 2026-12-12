@@ -77,7 +77,7 @@ impl Furniture<'_> {
             } else {
                 format!("{label}    {chord}")
             };
-            width = width.max(self.layout.width(&text)? + 32);
+            width = width.max(self.layout.width(&text)? + 52);
             rows.push((id, label, text));
         }
         let x = if self.rtl() {
@@ -99,7 +99,7 @@ impl Furniture<'_> {
             item.enabled = (self.enabled)(id);
             item.bind(Element::Item(menu.0, index), self.nav.focus.as_ref());
             if open {
-                self.row(pass, (&item, &text), b)?;
+                self.row(pass, (&item, &text, id), b)?;
             }
             result.push(item);
         }
@@ -110,17 +110,34 @@ impl Furniture<'_> {
     fn row(
         &self,
         pass: &mut Pass,
-        row: (&AccessibleNode, &str),
+        row: (&AccessibleNode, &str, &cabochon_escutcheon::CommandId),
         bounds: Bounds,
     ) -> Result<(), SessionError> {
-        let (node, text) = row;
+        let (node, text, id) = row;
         let (fill, ink) = match (node.focused, node.enabled) {
             (true, _) => (PINE, WHITE),
             (_, false) => (HIGH, LINE),
             _ => (HIGH, INK),
         };
         pass.paint.fill(bounds, fill)?;
+        let bundle = self.layout.bundle;
+        let icon = bundle
+            .declarations
+            .commands
+            .get(id)
+            .and_then(|cmd| cmd.icon.as_ref())
+            .and_then(|key| bundle.icons.get(key));
+        if let Some(glyph) = icon {
+            let x = if self.rtl() {
+                bounds.x + bounds.w - 24
+            } else {
+                bounds.x + 8
+            };
+            pass.paint
+                .icon(glyph, crate::layout::point(x, bounds.y + 7)?, ink)?;
+        }
+        let inset = if self.rtl() { 12 } else { 32 };
         pass.paint
-            .text(&self.layout, text, TextStyle::at(bounds, 12, ink)?)
+            .text(&self.layout, text, TextStyle::at(bounds, inset, ink)?)
     }
 }

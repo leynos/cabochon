@@ -29,181 +29,70 @@ ______________________________________________________________________
 
 ### 1. Add `mockable`
 
-First, add the crate to development dependencies in `Cargo.toml`.
+Use the production trait in the application and enable the mock generator only
+for development builds.
 
 ```toml
+[dependencies]
+mockable = "3.0.0"
+
 [dev-dependencies]
-mockable = "0.3"
+mockable = { version = "3.0.0", features = ["mock"] }
 ```
 
-### 2. The untestable code (before)
+### 2. Read through the environment port
 
-Directly calling `std::env` makes it hard to test all logic paths.
+The host composition root passes `&mockable::DefaultEnv`. Keep language
+selection in a function accepting `&impl Env`. For example, ignore an empty
+message language when selecting a fallback.
 
-```rust,no_run
-pub fn get_api_key() -> Option<String> {
-    match std::env::var("API_KEY") {
-        Ok(key) if !key.is_empty() => Some(key),
-        _ => None,
-    }
-}
-```
-
-### 3. Refactoring for testability (after)
-
-The function is refactored to accept a generic type that implements the
-`mockable::Env` trait.
-
-```rust,no_run
+```rust
 use mockable::Env;
 
-pub fn get_api_key(env: &impl Env) -> Option<String> {
-    match env.var("API_KEY") {
-        Ok(key) if !key.is_empty() => Some(key),
-        _ => None,
-    }
+fn message_language(env: &impl Env) -> Option<String> {
+    env.string("LC_MESSAGES").filter(|tag| !tag.is_empty())
 }
 ```
 
-The function's core logic remains unchanged, but its dependency on the
-environment is now explicit and injectable.
+The `string` method treats missing and non-Unicode values as absent. A caller
+needing to distinguish those cases must use a different input contract.
 
-### 4. Writing isolated unit tests
+### 3. Exercise the same function with injected data
 
-Tests can use `MockEnv`, an in-memory mock, to simulate any environmental
-condition without touching the actual process environment.
-
-```rust,no_run
+```rust
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use mockable::{MockEnv, Env};
+    //! Isolate a language preference from the ambient desktop.
 
-    #[test]
-    fn test_get_api_key_present() {
+    use super::message_language;
+    use mockable::MockEnv;
+
+    #[rstest::rstest]
+    fn preferred_language() {
         let mut env = MockEnv::new();
-        env.set_var("API_KEY", "secret123");
-        assert_eq!(get_api_key(&env), Some("secret123".to_string()));
-    }
-
-    #[test]
-    fn test_get_api_key_missing() {
-        let env = MockEnv::new();
-        assert_eq!(get_api_key(&env), None);
-    }
-
-    #[test]
-    fn test_get_api_key_present_but_empty() {
-        let mut env = MockEnv::new();
-        env.set_var("API_KEY", "");
-        assert_eq!(get_api_key(&env), None);
+        env.expect_string().returning(|key| {
+            (key == "LC_MESSAGES").then(|| "fr_CA".to_owned())
+        });
+        assert_eq!(
+            message_language(&env).as_deref(),
+            Some("fr_CA"),
+            "lost the message language"
+        );
     }
 }
 ```
 
-These tests are fast, completely isolated from each other, and will never fail
-due to external state.
+Run `cargo test -p cabochon-hello-window --bin cabochon-hello-window` for the
+full preference order, including empty and encoded values. Environment changes
+in end-to-end tests belong on the child process only.
 
-### 5. Usage in production code
+## Measuring elapsed time
 
-In production code, inject the "real" implementation, `RealEnv`, which calls
-the actual `std::env` functions.
-
-```rust,no_run
-use mockable::RealEnv;
-
-fn main() {
-    let env = RealEnv::new();
-    if let Some(api_key) = get_api_key(&env) {
-        println!("API Key found!");
-    } else {
-        println!("API Key not configured.");
-    }
-}
-```
-
-______________________________________________________________________
-
-## 🔩 Handling other non-deterministic dependencies
-
-This dependency injection pattern also applies to other non-deterministic
-dependencies, such as the system clock. `mockable` provides a `Clock` trait for
-this purpose.
-
-### Untestable code
-
-```rust,no_run
-use std::time::{SystemTime, Duration};
-
-fn is_cache_entry_stale(creation_time: SystemTime) -> bool {
-    let timeout = Duration::from_secs(300);
-    match SystemTime::now().duration_since(creation_time) {
-        Ok(age) => age > timeout,
-        Err(_) => false,
-    }
-}
-```
-
-### Testable refactor
-
-```rust,no_run
-use mockable::Clock;
-use std::time::{SystemTime, Duration};
-
-fn is_cache_entry_stale(creation_time: SystemTime, clock: &impl Clock) -> bool {
-    let timeout = Duration::from_secs(300);
-    match clock.now().duration_since(creation_time) {
-        Ok(age) => age > timeout,
-        Err(_) => false,
-    }
-}
-```
-
-### Testing with `MockClock`
-
-```rust,no_run
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use mockable::{MockClock, Clock};
-    use std::time::{Duration, SystemTime};
-
-    #[test]
-    fn test_cache_is_not_stale() {
-        let mut clock = MockClock::new();
-        let creation_time = clock.now();
-        clock.advance(Duration::from_secs(100));
-        assert!(!is_cache_entry_stale(creation_time, &clock));
-    }
-
-    #[test]
-    fn test_cache_is_stale() {
-        let mut clock = MockClock::new();
-        let creation_time = clock.now();
-        clock.advance(Duration::from_secs(301));
-        assert!(is_cache_entry_stale(creation_time, &clock));
-    }
-}
-```
-
-In production, an instance of `RealClock::new()` would be used.
-
-______________________________________________________________________
-
-## 📌 Key takeaways
-
-- **The Problem is Non-Determinism:** Directly accessing global state like
-  `std::env` or `SystemTime::now` makes code hard to test.
-- **The Solution is Dependency Injection:** Pass dependencies into functions as
-  arguments.
-- **Use** `mockable` **Traits:** Abstract dependencies behind traits such as
-  `impl Env` or `impl Clock`.
-- **`Mock*` for Tests:** Use `MockEnv` and `MockClock` in unit tests for
-  isolated, deterministic control.
-- **`Real*` for Production:** Use `RealEnv` and `RealClock` in the application
-  to interact with the actual system.
-- **`RealEnv` is NOT a Scope Guard:** `RealEnv` directly mutates the global
-  process environment without automatic cleanup. For integration tests that
-  require modifying the live environment, consider a crate such as
-  [temp_env](https://crates.io/crates/temp-env). For unit tests, `MockEnv` is
-  preferable.
+Use `monotony::MonotonicClock` for deadlines. Supply `StdMonotonicClock` in
+production and a shared manual clock with the `test-util` feature in tests.
+Advance the clock explicitly through the expiry boundary. The broker's
+[expiry scenarios](../crates/cabochon-runtime/tests/expiry.rs) pass a clone of
+the same manual clock to the broker and the scenario driver, so tests need no
+sleep or process-global state. Run
+`cargo test -p cabochon-runtime --test expiry` to check that a grant expires at
+its deadline.

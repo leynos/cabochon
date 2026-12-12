@@ -29,11 +29,11 @@ use crate::{
 };
 
 /// Map an opaque eight-bit palette entry to a sixteen-bit channel.
-pub(super) const fn colour(red: u16, green: u16, blue: u16) -> Colour {
+const fn colour(red: u8, green: u8, blue: u8) -> Colour {
     Colour {
-        red: red * 257,
-        green: green * 257,
-        blue: blue * 257,
+        red: (red as u16) * 257,
+        green: (green as u16) * 257,
+        blue: (blue as u16) * 257,
         alpha: u16::MAX,
     }
 }
@@ -160,6 +160,43 @@ impl Painter {
         Ok(())
     }
 
+    /// Fit the compiled monochrome glyph inside one menu slot.
+    pub fn icon(
+        &mut self,
+        icon: &cabochon_escutcheon::Icon,
+        origin: Point,
+        ink: Colour,
+    ) -> Result<(), SessionError> {
+        use cabochon_lapidary::{Fixed16, Transform};
+        let extent = icon.size.width.max(icon.size.height).to_emu();
+        let ratio = (16_i64 * 9525 * 65536)
+            .checked_div(extent)
+            .ok_or(SessionError::Layout)?;
+        let factor = Fixed16::from_bits(i32::try_from(ratio).map_err(|_| SessionError::Layout)?);
+        let mut group = Group::new(self.id(), LayerId(0));
+        group.transform = Transform {
+            tx: origin.x,
+            ty: origin.y,
+            xx: factor,
+            yy: factor,
+            ..Transform::IDENTITY
+        };
+        for path in &icon.paths {
+            let shape = Shape {
+                id: self.id(),
+                layer: LayerId(0),
+                path: path.clone(),
+                paint: Paint {
+                    fill: Some(ink),
+                    stroke: None,
+                },
+            };
+            group.children.push(Node::Shape(shape));
+        }
+        self.scene.root.children.push(Node::Group(group));
+        Ok(())
+    }
+
     /// Record the activation region in the same document as its label.
     pub fn hit(&mut self, bounds: Rect) {
         let id = self.id();
@@ -209,5 +246,25 @@ fn path(rect: Rect) -> Path {
             Segment::Line(Point { x: a.x, y: b.y }),
             Segment::Close,
         ],
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    //! Check the palette against the sixteen-bit scene representation.
+    use pretty_assertions::assert_eq;
+    use rstest::rstest;
+
+    #[rstest]
+    #[case(0, 0)]
+    #[case(128, 32896)]
+    #[case(255, 65535)]
+    fn full_range(#[case] green: u8, #[case] expected: u16) {
+        let pixel = super::colour(255, green, 0);
+        assert_eq!(
+            (pixel.red, pixel.green, pixel.blue, pixel.alpha),
+            (u16::MAX, expected, 0, u16::MAX),
+            "incorrect opaque palette expansion"
+        );
     }
 }

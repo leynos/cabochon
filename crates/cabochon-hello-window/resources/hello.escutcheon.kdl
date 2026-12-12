@@ -47,3 +47,48 @@ inspector "greeting" title="inspector" {
         text-field property="greeting" a11y-label="greeting-label"
     }
 }
+dialog "export-notice" kind="alert" title="export" {
+    column {
+        label text="export-notice"
+        row align="end" { button command="dialog.ok" default=#true }
+    }
+}
+dialog "print" kind="confirm" title="print" {
+    column {
+        label text="printed"
+        row align="end" { button command="dialog.ok" default=#true }
+    }
+}
+dialog "palette" kind="confirm" title="palette" {
+    column {
+        button command="content.export"
+        button command="content.print"
+        button command="app.about"
+        button command="dialog.cancel" cancel=#true
+    }
+}
+dialog "diagnostics" kind="confirm" title="diagnostics" {
+    column {
+        label text="diagnostics-body"
+        button command="dialog.ok" default=#true
+    }
+}
+dialog "zoom" kind="confirm" title="zoom" {
+    column {
+        label text="zoom-body"
+        button command="dialog.ok" default=#true
+    }
+}
+dialog "appearance" kind="confirm" title="appearance" {
+    column {
+        label text="appearance-body"
+        button command="dialog.ok" default=#true
+    }
+}
+
+dialog "output-error" kind="confirm" title="output-title" {
+    column {
+        label text="output-message"
+        row align="end" { button command="dialog.ok" default=#true }
+    }
+}

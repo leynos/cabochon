@@ -47,7 +47,7 @@ impl Application for ReadOnly {
 /// Host an existing document as content in a second window.
 fn read_only() -> Result<Session<ReadOnly>, Error> {
     let origin = start("en-GB")?;
-    let mut scene = frame(&origin)?.document.as_ref().clone();
+    let mut scene = frame(&origin)?.document.scene.as_ref().clone();
     scene.root.annotation = Some(Annotation {
         role: SemanticRole::Group,
         label: "Embedded".into(),

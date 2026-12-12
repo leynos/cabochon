@@ -32,7 +32,7 @@ fn fonts() -> Result<ParleyTextLayout, Error> {
 
 /// Render a wide window, leaving space for exaggerated test locales.
 fn start(tag: &str) -> Result<Rig, Error> {
-    let source = DirectorySource::open("../cabochon-escutcheon/tests/fixtures/hello-window")?;
+    let source = DirectorySource::open("../cabochon-hello-window/resources")?;
     let bundle = compile(&source, &LocaleChain::new(&[tag])?)?;
     let app = App {
         greeting: Some(String::new()),
@@ -197,7 +197,7 @@ fn compose(state: &RefCell<Option<Rig>>) -> Result<(), Error> {
 fn committed(state: &RefCell<Option<Rig>>) -> Result<(), Error> {
     let guard = state.borrow();
     let rig = guard.as_ref().ok_or("fixture")?;
-    let document = resolve(&frame(rig)?.document, &fonts()?)?;
+    let document = resolve(&frame(rig)?.document.scene, &fonts()?)?;
     let labels = document
         .items()
         .iter()
