@@ -29,9 +29,28 @@ step runs the same tests `make test` runs except the doctests, which
 `cargo test --doc --workspace --all-features`. The repository used to carry an
 `act-validation.yml` workflow that ran `make test WITH_ACT=1`, but nothing reads
 `WITH_ACT` and no test is gated on Act, so that workflow ran the whole suite a
-second time and was removed. The crate declares no features, so `make test`'s
-`--all-features` selects the same tests as the coverage run's default.
-`tests/workflow_suite_contract.rs` holds the split.
+second time and was removed. No workspace package declares features, so
+`make test`'s `--all-features` selects the same tests as the coverage run's
+default. `tests/workflow_suite_contract.rs` holds the split.
+
+`.config/nextest.toml` configures a `render` test group with at most two tests
+running at once. No tests are assigned to that group yet. The default profile
+gives slow tests a 60-second period and terminates them after five such periods.
+
+## Lapidary length units
+
+`cabochon-lapidary` provides the device-independent `Emu` scene coordinate. Use
+`from_emu`, `from_inches`, `from_millimetres`, `from_points` or
+`from_reference_pixels` to construct one, then `to_emu` to retrieve its integer
+coordinate. Each constructor checks the inclusive coordinate limit and returns
+`LengthOutOfRange` when the value cannot be represented.
+
+`Emu::parse` accepts signed decimal values with the case-sensitive suffixes
+`pt`, `mm`, `in` and `px`, plus integer values with the `emu` suffix. It
+rejects malformed values, fractional EMU and coordinates outside the same limit
+through `LengthParseError`. Display uses the canonical `<integer>emu` form. The
+integer geometry and fixed-point choices are recorded in
+[ADR 0009](adrs/adr-0009-use-integer-geometry-and-fixed-point-transforms.md).
 
 ## Rust version support
 
