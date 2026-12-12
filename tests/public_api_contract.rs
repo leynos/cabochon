@@ -41,15 +41,18 @@ fn build(manifest: &camino::Utf8Path) -> Result<public_api::PublicApi, Error> {
     Ok(public_api::Builder::from_rustdoc_json(json).build()?)
 }
 
-#[test]
-fn lapidary_exposes_only_domain_and_standard_types() -> Result<(), Error> {
+#[rstest]
+#[case("cabochon-lapidary")]
+#[case("cabochon-fonts")]
+#[case("cabochon-burin")]
+fn substrate_exposes_only_domain_and_standard_types(#[case] package: &str) -> Result<(), Error> {
     let manifest = camino::Utf8Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("crates/cabochon-lapidary/Cargo.toml");
+        .join(format!("crates/{package}/Cargo.toml"));
     let api = build(&manifest)?;
-    let findings = leaks(&api, "cabochon_lapidary");
+    let findings = leaks(&api, &package.replace('-', "_"));
     if !findings.is_empty() {
         return Err(
-            format!("move external types behind the Lapidary adapter: {findings:?}").into(),
+            format!("move external types behind the {package} adapter: {findings:?}").into(),
         );
     }
     Ok(())

@@ -596,3 +596,19 @@ build uses an isolated target directory with instrumentation flags cleared and
 offline Cargo resolution. Nextest runs one such check at a time. On a clean
 machine, let Cargo fetch the locked workspace dependencies before running the
 tests offline.
+
+### Burin text fixtures
+
+The data crate carries four regular faces from
+[Google Fonts](https://github.com/google/fonts/tree/main/ofl). Each directory
+contains its upstream Open Font Licence with trailing spaces trimmed. Run
+`sha256sum -c SHA256SUMS` inside `crates/cabochon-fonts` after checkout. The
+subsets cover examples only. They are unsuitable as desktop defaults.
+
+The inputs are the variable TrueType files in `notosans`, `notosansarabic`,
+`notosanshebrew` and `notosanssc`. FontTools 4.69.1 instantiated weight 400 and
+width 100 where available. Subsetting retained all layout features and name
+IDs. Latin covers U+0020–007E, U+00A0–00FF, U+0300–036F, U+2000–206F, U+20AC
+and U+FFFD. Arabic and Hebrew cover their respective Unicode blocks, space and
+U+200C–200F. Simplified Chinese includes space and `你好世界`. When updating
+fonts, review coverage and licences before renewing the hashes.

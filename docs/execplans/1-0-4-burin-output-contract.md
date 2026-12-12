@@ -5,7 +5,7 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: APPROVED
+Status: IN PROGRESS
 
 The reviewer approved this plan on 2026-11-04. The pull request that carries
 the plan does not implement it. Implementation must not begin until that pull
@@ -163,6 +163,9 @@ decision made for the task-level plans.
 - [x] (2026-10-23) Decomposed into four task-level plans; this is the second.
 - [x] (2026-11-04) Reviewer approval of this plan.
 - [ ] The 1.0.3 plan implemented and merged.
+- [ ] Validate scalar dispatch against an independent rectangle mask on both
+  LLVM profiles. Use the tested Lapidary draft stack as the base for
+  experiments. Keep merge and outstanding proof criteria open.
 - [ ] EP-M1: fonts, text layout, float boundary, raster, and thumbnail.
 - [ ] EP-M2: interactive surface and invalidation.
 - [ ] EP-M3: hit map, accessibility, clipboard geometry, failure handling,
@@ -173,12 +176,22 @@ decision made for the task-level plans.
 
 ## Surprises & discoveries
 
+On 12 December 2026 the first local Burin test build took 18.83 seconds with
+the workspace cache warm and Vello cold. A repeat of the two focused suites
+took 0.23 seconds with both caches warm. These are development measurements on
+LLVM, including Cargo overhead. Both seeded import violations initially escaped
+detection. The updated guard rejects each.
+
 - Observation: `krilla` supports PDF/A and PDF/UA but not PDF/X. Impact:
   print-oriented output is PDF/A-2b with page boxes, an sRGB output intent, and
   a print ticket (decision D6).
 - Observation: the lint baseline denies float arithmetic and lossy casts, and
   the developers' guide permits a reasoned `#[expect]` for genuine
   floating-point arithmetic. Impact: one float-boundary module (C4).
+
+Vello 0.3 exposes scalar dispatch only with the `fearless_simd` fallback
+feature. Allow this feature dependency solely in the Vello adapter. The
+ordinary baseline may still select vector instructions.
 
 ## Decision log
 
