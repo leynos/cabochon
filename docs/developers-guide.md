@@ -484,3 +484,16 @@ margin. Submit points to the renderer through `to_backend_units` on a display or
 if conversion fails. The
 [design](cabochon-design.md#83-lapidary-virtual-device-interface) defines the
 rounding and precision limits.
+
+## Publishing semantic history
+
+Use `cabochon_enfilade::Token` for byte-preserving conversion of object and
+revision identifiers. The shared implementation uses `the_newtype::Newtype` for
+the two validated wrappers. `nutype` restricts provider keys to 1–96 ASCII
+letters, digits, dots, hyphens and underscores. Allocate tokens outside the
+graph. Keep the history private to the coordinator and submit the complete set
+of changes to `History::publish` in one call. A successful call advances
+in-memory heads together. Durability requires a separate storage commit.
+
+Run `cargo test -p cabochon-enfilade` to exercise token conversion, stale draft
+rejection, undo, restoration and opaque content preservation.

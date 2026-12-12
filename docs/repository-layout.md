@@ -30,6 +30,7 @@ compact and omits build output such as `target/`.
 │   ├── users-guide.md
 │   └── ...
 ├── crates/
+│   ├── cabochon-enfilade/
 │   ├── cabochon-lapidary/
 │   └── cabochon-substrate-testkit/
 ├── scripts/
@@ -58,6 +59,10 @@ compact and omits build output such as `target/`.
 
 ## Path responsibilities
 
+- `crates/cabochon-enfilade/` owns opaque object and revision tokens, provider
+  names and checked in-memory history. Runtime coordinators may submit a
+  complete publication batch. Storage adapters may read history for
+  persistence. Host and rendering crates must not depend on this crate.
 - `crates/cabochon-lapidary/` owns device-independent geometry for presentation
   authors and output adapters. It cannot depend on a provider or host.
 - `crates/cabochon-substrate-testkit/` owns cross-crate fixtures for integration

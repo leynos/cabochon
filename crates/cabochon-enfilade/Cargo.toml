@@ -1,0 +1,23 @@
+[package]
+name = "cabochon-enfilade"
+version = "0.1.0"
+publish = false
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version = "1.85"
+
+[lints]
+workspace = true
+
+[dependencies]
+nutype.workspace = true
+the-newtype.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+proptest.workspace = true
+rstest.workspace = true
+rstest-bdd.workspace = true
+rstest-bdd-macros.workspace = true

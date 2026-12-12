@@ -13,6 +13,7 @@ use rstest::rstest;
 fn check_edges(package: &str, actual: &BTreeSet<&str>) -> Result<(), String> {
     let expected = match package {
         "cabochon" | "cabochon-substrate-testkit" => BTreeSet::new(),
+        "cabochon-enfilade" => BTreeSet::from(["nutype", "the-newtype", "thiserror"]),
         "cabochon-lapidary" => BTreeSet::from(["base64", "serde", "serde_json", "thiserror"]),
         _ => return Err(format!("add a dependency policy for {package}")),
     };
@@ -33,6 +34,7 @@ fn workspace_respects_substrate_boundaries() {
         names,
         BTreeSet::from([
             "cabochon",
+            "cabochon-enfilade",
             "cabochon-lapidary",
             "cabochon-substrate-testkit"
         ]),
