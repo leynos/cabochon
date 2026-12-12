@@ -41,3 +41,21 @@ fn rectangle_matches_integer_mask() {
         );
     }
 }
+
+#[rstest::rstest]
+fn reject_invalid_device_clip() {
+    let mut surface = context(16, 16);
+    let outside = cabochon_lapidary::PixelRect {
+        left: -1,
+        top: 0,
+        right: 16,
+        bottom: 16,
+    };
+    assert!(
+        matches!(
+            super::paths::restrict(&mut surface, &[outside]),
+            Err(crate::RenderError::ResourceLimit { .. })
+        ),
+        "device clip must be clamped before playback"
+    );
+}

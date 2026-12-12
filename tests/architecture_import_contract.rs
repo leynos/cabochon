@@ -31,6 +31,7 @@ fn permitted(package: &str, module: &str, external: &str) -> bool {
             "parley" | "fontique" | "skrifa" | "unicode-segmentation" => {
                 module.starts_with("text/")
             }
+            "serde" | "serde_json" | "bytebudget" => module == "wire",
             "png" => module == "image",
             "vello_cpu" | "fearless_simd" => {
                 module == "backend/vello" || module.starts_with("backend/vello/")
@@ -109,10 +110,13 @@ impl<'ast> Visit<'ast> for Inspector<'_> {
     }
 
     fn visit_path(&mut self, path: &'ast syn::Path) {
-        if !self.testing
-            && let Some(first) = path.segments.first()
-        {
-            self.first(&first.ident);
+        // A bare expression may be a local variable, as in a PNG payload.
+        // Import trees are handled separately, including single-segment uses.
+        let qualified = path.leading_colon.is_some() || path.segments.len() > 1;
+        if !self.testing && qualified {
+            if let Some(first) = path.segments.first() {
+                self.first(&first.ident);
+            }
         }
         visit::visit_path(self, path);
     }
@@ -272,5 +276,19 @@ fn rendering_dependencies_have_one_home(#[case] package: &str, #[case] module: &
     assert!(
         !findings.is_empty(),
         "unexpected Vello access in {package}/{module}"
+    );
+}
+
+#[rstest]
+#[case("fn preview(png: Vec<u8>)->Vec<u8>{png}", true)]
+#[case("use png;", false)]
+#[case("fn decode(){png::Decoder::new(bytes);}", false)]
+fn bare_values_are_not_dependency_paths(#[case] source: &str, #[case] clean: bool) {
+    let aliases = Aliases::from([("png".to_owned(), "png".to_owned())]);
+    let issues = evaluate("cabochon-burin", "semantic", &aliases, source).expect("parse probe");
+    assert_eq!(
+        issues.is_empty(),
+        clean,
+        "unexpected import findings for {source}"
     );
 }

@@ -678,3 +678,18 @@ spans reach the committed buffer. Per update, the surface accepts up to 65,536
 clipped rectangles, 262,144 projected row spans before merging and 33,554,432
 pixels of aggregate rectangle area. The caller can retry a failed update on a
 fresh surface. Failed renders preserve the old frame.
+
+### Semantic projections
+
+The accessibility, hit map and clipboard geometry adapters emit JSON version 1.
+The `units` field is `emu`. Rectangles contain the minimum and exclusive
+maximum corner in that order. The `contents` field holds the accessible tree,
+ordered hit records or media rectangle respectively. Each JSON buffer accepts
+up to 16 MiB through `bytebudget`.
+
+The pick buffer samples integer device positions in row-major order. Zero
+denotes background. Other values index the ordered hit records from one. These
+positions are transient and differ from a document's own region identifiers.
+The pick budget allows 67,108,864 vertex and clip operations across the
+viewport. Clipboard preparation returns the exact geometry and PNG together and
+leaves host publication to the caller.
