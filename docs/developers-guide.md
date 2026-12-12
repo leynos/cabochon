@@ -716,3 +716,11 @@ independently of the writer. Preserve its cross-reference offsets and line
 endings. The Krilla probe uses glyph indices from the checked-in font subsets.
 Recheck the indices when updating fonts. Keep both libraries behind test
 boundaries in this crate.
+
+### Vector playback
+
+Burin and its testkit require Rust 1.92. Only the private Krilla backend
+translates scene coordinates, annotations and font keys into PDF types. It uses
+the shared image budget and the resolved glyphs. A document owns its font
+index, marked content identifiers and decoded pixel allowance. Discard the
+complete job on failure. Printer selection and spooling belong to a host.

@@ -38,6 +38,9 @@ with an independent scene oracle. Exercise recovery after each durable write.
   for roadmap 1.1.1.
 - [x] Establish physical units, affine bounds and retained scene validation
   in the [Lapidary plan](1-0-3-lapidary-scene-contract.md).
+- [x] Render a serialized bilingual scene on all eight workstations and
+  exercise the export example. Validate the print file with Krilla and read the
+  result independently with Hayro.
 - [ ] Complete step 1.0 and establish the remaining workspace boundaries.
 - [x] Validate 1.2.1 selector discovery and invocation authority with linked
   declarations, monotonic expiry, delegation and pre-dispatch checks.

@@ -221,10 +221,13 @@ dependencies = [
  "bytebudget",
  "cabochon-fonts",
  "cabochon-lapidary",
+ "camino",
+ "cap-std",
  "fearless_simd 0.7.0",
  "fontique",
  "googletest",
  "insta",
+ "krilla",
  "metrics",
  "metrics-util",
  "monotony",
@@ -323,6 +326,7 @@ dependencies = [
 name = "cabochon-substrate-testkit"
 version = "0.1.0"
 dependencies = [
+ "cabochon-burin",
  "cabochon-fonts",
  "cabochon-lapidary",
  "googletest",
@@ -336,6 +340,7 @@ dependencies = [
  "rstest",
  "rstest-bdd",
  "rstest-bdd-macros",
+ "serde_json",
  "sha2",
  "unicode-segmentation",
 ]

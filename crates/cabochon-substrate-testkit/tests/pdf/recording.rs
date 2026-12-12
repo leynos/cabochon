@@ -30,7 +30,7 @@ pub(super) struct Recording {
     pub clips: Vec<BezPath>,
     /// `ToUnicode` text and baseline origin in painting order.
     pub glyphs: Vec<(String, Point)>,
-    /// Placement of the unit image square.
+    /// Placement of image pixels from the top-left sample.
     pub images: Vec<Affine>,
     /// Marked content identifiers from the page stream.
     pub marked: Vec<i32>,
