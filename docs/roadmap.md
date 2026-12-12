@@ -58,12 +58,13 @@ Plasma, or its future shell. The outcome fixes crate ownership and prevents the
 hosted runtime from becoming disposable scaffolding. See `cabochon-design.md`
 §§4-7 and §15.
 
-- [ ] 1.1.1. Record stable object identity and presentation separation in an
+- [x] 1.1.1. Record stable object identity and presentation separation in an
   ADR.
   - Define object lifetime, revision semantics, duplication, derivation, and
     presentation identity.
-  - Success: the ADR resolves every decided identity item in
-    `cabochon-design.md` §15.
+  - Complete:
+    [ADR 0014](adrs/adr-0014-separate-object-identity-from-presentation.md)
+    defines durable identity, history and independent presentation instances.
 - [x] 1.1.2. Record the hosted-runtime and future-shell boundary in an ADR.
   - Define which responsibilities remain in the runtime and which belong to a
     host or shell adapter.

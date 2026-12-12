@@ -33,9 +33,12 @@ with an independent scene oracle. Exercise recovery after each durable write.
 ## Progress
 
 - [x] Inspect baseline, approved plans, interface guidelines and references.
+- [x] Record
+      [the identity decision](../adrs/adr-0014-separate-object-identity-from-presentation.md)
+  for roadmap 1.1.1.
 - [x] Establish physical units, affine bounds and retained scene validation
   in the [Lapidary plan](1-0-3-lapidary-scene-contract.md).
-- [ ] Deliver step 1.0 and the identity and workspace decisions.
+- [ ] Complete step 1.0 and establish the remaining workspace boundaries.
 - [ ] Validate authority and recovery and compare authoring routes.
 - [ ] Reopen currency embeds through both authoring routes.
 - [ ] Exercise knowledge workflows and record the evaluation decision.
@@ -183,3 +186,7 @@ bounding and diagnostic crates from
 
 2026-12-12. Created the cross-phase plan to coordinate existing substrate plans
 with the dependent provider and application work.
+
+2026-12-12. Recorded the durable identity decision independently of the
+remaining graphics work. The persistence and undo examples now supply
+acceptance cases for M2 and M3.
