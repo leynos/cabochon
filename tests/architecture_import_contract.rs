@@ -233,3 +233,13 @@ fn reject_resource_leaks(#[case] name: &str, #[case] module: &str, #[case] sourc
     let issues = evaluate("cabochon-escutcheon", module, &aliases, source).expect("parse probe");
     assert!(!issues.is_empty(), "accepted {source} in {module}");
 }
+
+#[rstest]
+#[case("use crate::shell::headless::HeadlessShell;")]
+#[case("use crate::shell::{headless as host, HostShell};")]
+#[case("fn probe() { crate::shell::headless::start(); }")]
+fn isolate_headless(#[case] source: &str) {
+    let issues =
+        evaluate("cabochon-clerestory", "session", &Aliases::new(), source).expect("valid probe");
+    assert!(!issues.is_empty(), "accepted adapter dependency {source}");
+}
