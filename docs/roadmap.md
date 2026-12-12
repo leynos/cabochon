@@ -131,17 +131,19 @@ ADR, not three permanent runtimes. See `cabochon-design.md` §§7.1, 9.1, and 15
     [comparison](currency-contract-v1.md#reproducing-the-first-three-authoring-routes)
     records authored concepts, steps to first presentation, diagnostics and
     access to lower-level capabilities.
-- [ ] 1.3.3. Prototype the same object through one trait-oriented dynamic
+- [x] 1.3.3. Prototype the same object through one trait-oriented dynamic
   language surface.
   - Requires 1.3.1 and 1.2.2.
   - Preserve the same identity, selector, capability, transaction, and
     presentation semantics as the Rust route.
-  - Success: the dynamic object interoperates with the Rust provider fixture
-    across all five semantics.
-- [ ] 1.3.4. Select the initial authoring path in an ADR.
+  - Complete: the
+    [Rhai candidate](currency-contract-v1.md#reproducing-the-dynamic-route)
+    shares all five semantics and edits Rust state through the broker.
+- [x] 1.3.4. Select the initial authoring path in an ADR.
   - Requires 1.3.2 and 1.3.3.
-  - Success: the decision records first-result evidence, rejected alternatives,
-    and the route from accessible authoring to direct Rust.
+  - Complete:
+    [ADR 0016](adrs/adr-0016-start-with-compact-currency-declarations.md)
+    records the comparison and transition to direct Rust.
 
 ## 2. Prove the object model with the currency exercise
 

@@ -539,8 +539,13 @@ broker. Logos identifies tokens and Chumsky checks each complete declaration.
 Each candidate supplies selector bindings and presentation definitions. The
 test host owns transactions, the journal, placement and grants. Use the
 existing provider test kit to check recovery and the shared fixture for
-cross-binding comparisons. Keep the experiment test-only until the selection
-decision.
+cross-binding comparisons. Keep prototype bindings test-only.
+
+The Rhai candidate composes method maps for the amount and presentation traits.
+Only the integration test loads these trusted scripts. It validates linked
+names and keeps method handles in the binding. Authorized dispatch passes only
+the amount fields to the script. Broker handles, journal records and opaque
+extension bytes stay with the host.
 
 The first slice creates a currency object with a base-currency identity, at
 least two currency presentations, and a document embed. It must run inside a
@@ -557,8 +562,9 @@ without requiring the full knowledge workspace or full desktop shell.
 
 The exercise must work through a developer-facing authoring path that does not
 require Rust knowledge. A parallel Rust implementation must demonstrate that
-the accessible path does not define a separate object universe. The authoring
-path remains an ADR-backed spike.
+the accessible path does not define a separate object universe.
+[ADR 0016](adrs/adr-0016-start-with-compact-currency-declarations.md) selects
+compact declarations alongside Rust for this exercise.
 
 ### 9.2. Knowledge workspace
 
@@ -702,20 +708,20 @@ libraries only emit events and metrics.
 
 ## 15. Decisions and open questions
 
-| Decision                                   | Status                                                                 | Resolution path                                                                                                    |
-| ------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Product scope                              | Decided: prove the hosted runtime before a full desktop                | [ADR 0001](adrs/adr-0001-adopt-a-runtime-first-product-scope.md).                                                  |
-| Runtime versus full-desktop boundary       | Decided: one runtime contract supports hosted and shell modes          | [ADR 0002](adrs/adr-0002-keep-the-hosted-runtime-independent-of-the-shell.md).                                     |
-| Object identity versus presentation        | Decided: identity is stable across presentations and applications      | [ADR 0014](adrs/adr-0014-separate-object-identity-from-presentation.md).                                           |
-| Tool discovery versus capability grant     | Decided: discovery never grants authority                              | [ADR 0003](adrs/adr-0003-separate-discovery-authority-and-mutation.md).                                            |
-| Initial document types                     | Decided: notes, dataframes, Mermaid diagrams, and bitmap images        | Enforce through roadmap scope.                                                                                     |
-| Developer authoring paths                  | Boundary decided; accessible path open                                 | [ADR 0004](adrs/adr-0004-require-interoperable-authoring-paths.md); use spikes to choose the accessible path.      |
-| Live relationship lifecycle                | Safety contract decided; transition details open                       | [ADR 0005](adrs/adr-0005-expose-live-relationship-state-explicitly.md); validate transitions against later slices. |
-| Runtime wire protocol                      | Open                                                                   | Prototype in-process and local inter-process contracts without changing domain identifiers.                        |
-| Storage engine and payload format          | Open                                                                   | Exercise migration, unknown-type preservation, and project export before selection.                                |
-| GEM substrate boundary                     | Accepted: substrate contracts are production boundaries in hosted mode | [ADR 0007](adrs/adr-0007-make-the-gem-substrate-a-production-boundary.md).                                         |
-| Rendering authority                        | Accepted: Enfilade resolves applicability but never owns rendering     | [ADR 0008](adrs/adr-0008-keep-enfilade-out-of-rendering-authority.md).                                             |
-| Compositor and GPU renderer implementation | Deferred                                                               | Decide only when the hosted proving ground establishes product value.                                              |
+| Decision                                   | Status                                                                 | Resolution path                                                                                                                               |
+| ------------------------------------------ | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Product scope                              | Decided: prove the hosted runtime before a full desktop                | [ADR 0001](adrs/adr-0001-adopt-a-runtime-first-product-scope.md).                                                                             |
+| Runtime versus full-desktop boundary       | Decided: one runtime contract supports hosted and shell modes          | [ADR 0002](adrs/adr-0002-keep-the-hosted-runtime-independent-of-the-shell.md).                                                                |
+| Object identity versus presentation        | Decided: identity is stable across presentations and applications      | [ADR 0014](adrs/adr-0014-separate-object-identity-from-presentation.md).                                                                      |
+| Tool discovery versus capability grant     | Decided: discovery never grants authority                              | [ADR 0003](adrs/adr-0003-separate-discovery-authority-and-mutation.md).                                                                       |
+| Initial document types                     | Decided: notes, dataframes, Mermaid diagrams, and bitmap images        | Enforce through roadmap scope.                                                                                                                |
+| Developer authoring paths                  | Compact declarations and Rust                                          | [ADR 0004](adrs/adr-0004-require-interoperable-authoring-paths.md) and [ADR 0016](adrs/adr-0016-start-with-compact-currency-declarations.md). |
+| Live relationship lifecycle                | Safety contract decided; transition details open                       | [ADR 0005](adrs/adr-0005-expose-live-relationship-state-explicitly.md); validate transitions against later slices.                            |
+| Runtime wire protocol                      | Open                                                                   | Prototype in-process and local inter-process contracts without changing domain identifiers.                                                   |
+| Storage engine and payload format          | Open                                                                   | Exercise migration, unknown-type preservation, and project export before selection.                                                           |
+| GEM substrate boundary                     | Accepted: substrate contracts are production boundaries in hosted mode | [ADR 0007](adrs/adr-0007-make-the-gem-substrate-a-production-boundary.md).                                                                    |
+| Rendering authority                        | Accepted: Enfilade resolves applicability but never owns rendering     | [ADR 0008](adrs/adr-0008-keep-enfilade-out-of-rendering-authority.md).                                                                        |
+| Compositor and GPU renderer implementation | Deferred                                                               | Decide only when the hosted proving ground establishes product value.                                                                         |
 
 *Table 3: Design decisions and resolution paths.*
 

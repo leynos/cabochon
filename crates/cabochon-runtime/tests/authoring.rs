@@ -13,9 +13,12 @@ mod direct;
 #[path = "authoring/syntax.rs"]
 mod syntax;
 
+#[path = "authoring/dynamic.rs"]
+mod dynamic;
+
 /// Candidate declarations are static inputs to the linked registry.
-#[derive(Debug, Eq, PartialEq)]
 struct Definition {
+    dynamic: Option<Box<dynamic::Methods>>,
     provider: &'static str,
     base: &'static str,
     read: &'static str,
@@ -278,8 +281,19 @@ fn negative_cases(host: &mut Host) -> Result<(), Error> {
 fn shared_contract(
     #[case] definition: Result<Definition, syntax::Diagnostic>,
 ) -> Result<(), Error> {
+    exercise(definition?)
+}
+
+#[rstest]
+fn dynamic_contract() -> Result<(), Error> {
+    let definition = dynamic::load(dynamic::SOURCE)?;
+    exercise(definition)
+}
+
+/// Apply the same fixture and broker observations to every candidate.
+fn exercise(definition: Definition) -> Result<(), Error> {
     let sample = example()?;
-    let mut host = Host::seed(definition?, &sample)?;
+    let mut host = Host::seed(definition, &sample)?;
     assert_eq!(
         host.definition.provider, sample.provider,
         "provider identity"
@@ -315,7 +329,7 @@ fn shared_contract(
 #[case("provider x GBP", "invalid declaration at byte 14")]
 #[case("@implementation p : GBP - (Unit)", "invalid declaration at byte 27")]
 fn located_failure(#[case] source: &'static str, #[case] expected: &str) {
-    let actual = syntax::parse(source).expect_err("malformed source");
+    let actual = syntax::parse(source).err().expect("malformed source");
     assert_eq!(actual.to_string(), expected, "diagnostic");
 }
 
