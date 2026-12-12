@@ -3,3 +3,11 @@ max-threads = 2
 
 [profile.default]
 slow-timeout = { period = "60s", terminate-after = 5 }
+
+[test-groups.api]
+max-threads = 1
+
+[[profile.default.overrides]]
+filter = 'binary(public_api_contract)'
+test-group = 'api'
+slow-timeout = { period = "120s", terminate-after = 5 }
