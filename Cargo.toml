@@ -122,7 +122,7 @@ error_impl_error                    = "deny"
 result_large_err                    = "deny"
 
 [workspace.lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)', 'cfg(verus_keep_ghost)'] }
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(coverage)', 'cfg(kani)', 'cfg(verus_keep_ghost)'] }
 unknown_lints                       = "deny"
 renamed_and_removed_lints           = "deny"
 unsafe_code                         = "forbid"

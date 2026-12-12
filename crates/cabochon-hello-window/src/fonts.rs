@@ -53,3 +53,36 @@ fn read_system(path: &str) -> Result<Option<Vec<u8>>, Error> {
     }
     Ok(Some(bytes))
 }
+
+#[cfg(test)]
+mod tests {
+    //! Distinguish unavailable system faces from refused inputs.
+    use pretty_assertions::assert_eq;
+    use rstest::rstest;
+
+    use super::read_system;
+
+    #[rstest]
+    fn oversized_font() -> Result<(), crate::Error> {
+        let sample = tempfile::NamedTempFile::new()?;
+        super::Dir::open_ambient_dir("/", super::ambient_authority())?
+            .open_with(
+                sample
+                    .path()
+                    .strip_prefix("/")?
+                    .to_str()
+                    .ok_or("font path")?,
+                cap_std::fs::OpenOptions::new().write(true),
+            )?
+            .set_len(8_388_609)?;
+        let path = sample.path().to_str().ok_or("path")?;
+        let reason = read_system(path).expect_err("unbounded face").to_string();
+        assert_eq!(reason, "system font exceeds eight MiB", "wrong font budget");
+        assert_eq!(
+            read_system(&format!("{path}/not-a-directory")).is_err(),
+            true,
+            "invalid font path ignored"
+        );
+        Ok(())
+    }
+}

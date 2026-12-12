@@ -151,3 +151,30 @@ impl Application for Hello {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    //! Verify that undeclared edits cannot silently change the document.
+    use rstest::rstest;
+
+    use super::*;
+
+    #[rstest]
+    fn reject_unknown_property() -> Result<(), Error> {
+        let bundle = crate::resources::load("en-GB", None)?;
+        let mut app = Hello::new(
+            &bundle,
+            crate::fonts::layout(crate::cli::Fonts::Bundled)?,
+            None,
+        )?;
+        let id = WindowId(1);
+        let before = app.inspector(id);
+        pretty_assertions::assert_eq!(
+            app.set_property(id, "other", "change"),
+            Err(EditError::Rejected),
+            "unknown property"
+        );
+        pretty_assertions::assert_eq!(app.inspector(id), before, "editor changed");
+        Ok(())
+    }
+}

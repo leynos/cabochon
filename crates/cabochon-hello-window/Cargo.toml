@@ -11,6 +11,7 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+cabochon-clerestory-hosted = { path = "../cabochon-clerestory-hosted", version = "0.1.0" }
 logos = "0.16.2"
 chumsky = "0.13.0"
 cabochon-burin = { path = "../cabochon-burin", version = "0.1.0" }

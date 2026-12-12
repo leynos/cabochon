@@ -58,6 +58,11 @@ jobs:
           sccache-cache-discriminator: coverage
           install-mold: 'true'
           install-clang-lld: 'true'
+      - name: Install the headless Wayland test environment
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y weston at-spi2-core dbus-daemon \
+            python3-gi gir1.2-atspi-2.0 xvfb xdotool xauth
       - name: Check coverage flag isolation
         run: |
           if [[ -v CARGO_ENCODED_RUSTFLAGS ]]; then

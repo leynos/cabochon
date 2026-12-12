@@ -148,11 +148,11 @@ decision made for the task-level plans.
 - [x] (2026-10-23) Decomposed into four task-level plans; this is the third.
 - [x] (2026-11-04) Reviewer approval of this plan.
 - [ ] The 1.0.3 plan implemented and merged.
-- [ ] EP-M1: schema, parser, diagnostics, shortcuts, and the resource source
+- [x] EP-M1: schema, parser, diagnostics, shortcuts, and the resource source
   port.
-- [ ] EP-M2: localization, pseudo-locales, icons, accessibility annotations,
+- [x] EP-M2: localization, pseudo-locales, icons, accessibility annotations,
   and the hello-window fixture.
-- [ ] EP-M3: the checker, prose schema reference, and ADR 0010 accepted.
+- [x] EP-M3: the checker, prose schema reference, and ADR 0010 accepted.
 
 ## Surprises & discoveries
 

@@ -54,12 +54,13 @@ fn public_api(manifest: &Utf8Path) -> Result<Documented, Error> {
 }
 
 /// Substrate members whose public interface the suite reads.
-pub(crate) const MEMBERS: [&str; 5] = [
+pub(crate) const MEMBERS: [&str; 6] = [
     "cabochon-lapidary",
     "cabochon-fonts",
     "cabochon-burin",
     "cabochon-escutcheon",
     "cabochon-clerestory",
+    "cabochon-clerestory-hosted",
 ];
 
 /// Document one workspace member, e.g. `cabochon-lapidary`.

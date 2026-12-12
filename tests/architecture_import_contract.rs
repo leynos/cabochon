@@ -259,3 +259,19 @@ fn reject_application_leaks(#[case] name: &str) {
         "accepted {name} in the application model"
     );
 }
+
+#[rstest]
+#[case("winit", "lib")]
+#[case("accesskit", "event_loop/input")]
+#[case("softbuffer", "event_loop/mod")]
+fn reject_desktop_leaks(#[case] name: &str, #[case] module: &str) {
+    let aliases = Aliases::from([("dep".into(), name.into())]);
+    let findings = evaluate(
+        "cabochon-clerestory-hosted",
+        module,
+        &aliases,
+        "use dep::Thing;",
+    )
+    .expect("valid probe");
+    assert!(!findings.is_empty(), "accepted {name} inside {module}");
+}

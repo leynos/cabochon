@@ -28,7 +28,7 @@ pub(crate) enum Operation {
     /// Run a session.
     Run {
         /// Window system.
-        #[arg(long, value_enum, default_value = "headless")]
+        #[arg(long, value_enum, default_value = "hosted")]
         shell: Shell,
         /// Input events from a UTF-8 script.
         #[arg(long)]
@@ -54,6 +54,8 @@ pub(crate) enum Operation {
 /// Shell selection.
 #[derive(Clone, Copy, ValueEnum)]
 pub(crate) enum Shell {
+    /// Present the session in a native window.
+    Hosted,
     /// Run scripted events without a display.
     Headless,
 }
@@ -98,6 +100,7 @@ mod tests {
 
     #[rstest]
     #[case("C.UTF-8", "en-GB")]
+    #[case("", "en-GB")]
     #[case("fr_CA.UTF-8", "fr-CA")]
     #[case("ar_XB@custom", "ar-XB")]
     fn locale(#[case] host: &'static str, #[case] expected: &str) {

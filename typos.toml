@@ -68,6 +68,7 @@ extend-ignore-re = [
     "destination/mold",
     "expected\\.mold",
     "fuse-ld=mold",
+    "gir1\\.2-atspi-2\\.0",
     "info\\.color_type",
     "install[-_]mold",
     "installs_mold",

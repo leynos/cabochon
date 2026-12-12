@@ -13,6 +13,7 @@ use super::config::{Flags, LINKER_FLAG, Pin, Problems, THREADS_FLAG};
 const DEVELOPMENT_TARGETS: &[&str] = &[
     "test",
     "warm-test-builds",
+    "test-hosted",
     "typecheck",
     "lint-clippy",
     "build",

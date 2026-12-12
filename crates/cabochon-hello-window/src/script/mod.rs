@@ -2,6 +2,13 @@
 
 mod syntax;
 
+/// Load a complete bounded script before opening the display.
+pub(crate) fn load(
+    path: &camino::Utf8Path,
+) -> Result<Vec<cabochon_clerestory::Input>, crate::Error> {
+    syntax::parse(&read(path)?)
+}
+
 use std::io::{Read, Write};
 
 use cabochon_clerestory::{
@@ -68,22 +75,26 @@ pub(crate) fn play(
     )?;
     let mut frames = 1;
     if let Some(file) = path.filter(|_| !first) {
-        let source = read(file)?;
-        let events = syntax::parse(&source)?;
+        let events = load(file)?;
+        let mut trace = cabochon_clerestory_hosted::ReplayTrace::default();
+        let mut observe = |reference: &HeadlessShell| {
+            reference
+                .frames
+                .get(&id)
+                .map(|f| trace.observe(f))
+                .ok_or("missing frame")
+        };
+        let mut semantics = vec![observe(shell)?];
         for event in events {
             if session.handle(HostEvent::Window(id, event), shell)? == SessionStatus::Finished {
                 break;
             }
             frames += 1;
+            semantics.push(observe(shell)?);
         }
+        writeln!(output, "trees={semantics:?}")?;
     }
-    for (_, dispatch) in &shell.log {
-        writeln!(
-            output,
-            "command={} outcome={:?}",
-            dispatch.command.0, dispatch.outcome
-        )?;
-    }
+    commands(&mut output, shell.log.iter().map(|(_, record)| record))?;
     writeln!(
         output,
         "shell=headless windows={} frames={frames}",
@@ -91,6 +102,21 @@ pub(crate) fn play(
     )?;
     if session.application().failed {
         return Err("application command failed".into());
+    }
+    Ok(())
+}
+
+/// Emit the same ordered command transcript for desktop and reference delivery.
+pub(crate) fn commands<'a>(
+    output: &mut impl Write,
+    log: impl IntoIterator<Item = &'a cabochon_clerestory::shell::Dispatch>,
+) -> std::io::Result<()> {
+    for dispatch in log {
+        writeln!(
+            output,
+            "command={} outcome={:?}",
+            dispatch.command.0, dispatch.outcome
+        )?;
     }
     Ok(())
 }

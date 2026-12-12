@@ -3,9 +3,10 @@
 
 /// Modules that may silence the floating-point lints. Conversions between
 /// physical units and an external engine's floats belong in one of these.
-const FLOAT_BOUNDARIES: [(&str, &str); 2] = [
+const FLOAT_BOUNDARIES: [(&str, &str); 3] = [
     ("cabochon-burin", "float_boundary"),
     ("cabochon-escutcheon", "icon/float_boundary"),
+    ("cabochon-clerestory-hosted", "event_loop/float_boundary"),
 ];
 
 /// Whether an owning module contains a source file's module path.
