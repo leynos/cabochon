@@ -845,3 +845,17 @@ commands and provide scenes. Only Clerestory selects responders and restores
 focus after a transient surface closes. The same state machine consumes
 scripted and hosted events. The host receives scene geometry and accessibility
 updates and retains ownership of native handles.
+
+### Field editing and presentation
+
+Clerestory owns provisional single-line input for the duration of a focus
+visit. Application adapters own committed properties. Reuse the workspace
+Unicode segmentation library for extended grapheme boundaries in the editor.
+Cap both previews and committed text at 4096 UTF-8 bytes. Commit a candidate
+only after the application's property setter accepts it. Discard provisional
+text when a window loses focus, a host disables input or a different control
+takes focus.
+
+Use the same measured control tree to produce Lapidary furniture, hit targets
+and accessibility nodes. The session positions content inside the canvas.
+Exports consume the original content frame independently of the host.

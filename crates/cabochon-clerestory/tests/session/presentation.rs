@@ -116,6 +116,6 @@ pub fn document() -> Result<ContentFrame, Error> {
 fn no_content() -> Result<(), Error> {
     let mut rig = Rig::new(App::default())?;
     rig.send(configure()?)?;
-    assert_eq!(rig.shell.frames.len(), 0, "invented content");
+    assert_eq!(rig.shell.frames.len(), 1, "missing window furniture");
     Ok(())
 }

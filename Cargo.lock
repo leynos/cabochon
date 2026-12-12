@@ -288,7 +288,9 @@ dependencies = [
 name = "cabochon-clerestory"
 version = "0.1.0"
 dependencies = [
+ "cabochon-burin",
  "cabochon-escutcheon",
+ "cabochon-fonts",
  "cabochon-lapidary",
  "cabochon-substrate-testkit",
  "googletest",
@@ -304,6 +306,7 @@ dependencies = [
  "thiserror 2.0.21",
  "tracing",
  "tracing-subscriber",
+ "unicode-segmentation",
 ]
 
 [[package]]
