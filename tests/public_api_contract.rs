@@ -8,6 +8,18 @@ use rstest::rstest;
 /// Preserve metadata, compiler and rustdoc decoding failures.
 type Error = Box<dyn std::error::Error>;
 
+/// Admit only standard types and explicitly shared domain contracts.
+fn allowed_type(local: &str, name: &str) -> bool {
+    if local == name || matches!(name, "std" | "core" | "alloc" | "Self") {
+        return true;
+    }
+    match local {
+        "cabochon_clerestory" => matches!(name, "cabochon_lapidary" | "cabochon_escutcheon"),
+        "cabochon_burin" | "cabochon_escutcheon" => name == "cabochon_lapidary",
+        _ => false,
+    }
+}
+
 /// Read fully qualified paths, without interpreting similarly named methods.
 fn leaks(api: &public_api::PublicApi, local: &str) -> BTreeSet<String> {
     api.items()
@@ -18,12 +30,7 @@ fn leaks(api: &public_api::PublicApi, local: &str) -> BTreeSet<String> {
                 .any(|word| {
                     word.trim_start_matches(':')
                         .split_once("::")
-                        .is_some_and(|(name, _)| {
-                            !matches!(name, "std" | "core" | "alloc" | "Self")
-                                && name != local
-                                && !(matches!(local, "cabochon_burin" | "cabochon_escutcheon")
-                                    && name == "cabochon_lapidary")
-                        })
+                        .is_some_and(|(name, _)| !allowed_type(local, name))
                 })
                 .then_some(rendered)
         })
@@ -53,6 +60,7 @@ fn build(manifest: &camino::Utf8Path) -> Result<public_api::PublicApi, Error> {
 #[case("cabochon-fonts")]
 #[case("cabochon-burin")]
 #[case("cabochon-escutcheon")]
+#[case("cabochon-clerestory")]
 fn substrate_exposes_only_domain_and_standard_types(#[case] package: &str) -> Result<(), Error> {
     let manifest = camino::Utf8Path::new(env!("CARGO_MANIFEST_DIR"))
         .join(format!("crates/{package}/Cargo.toml"));

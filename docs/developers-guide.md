@@ -728,3 +728,24 @@ also limits slash-dash comments to 32 openers. After installing a recorder, call
 outcome. The `escutcheon.compile` span covers the full attempt. The telemetry
 integration test uses an isolated process to avoid concurrent tracing call-site
 registration.
+
+## Driving an application session
+
+Compile the selected locale chain once with Escutcheon. Pass that bundle, the
+application and a shared text layout service to `Session::new`. Open a declared
+window with a distinct logical identity and route host events by the returned
+handle. Send a configuration before expecting content. A redraw retries
+presentation without repeating the last command. Only a successful host close
+releases the session's handle. After a partial quit, remaining windows can
+still receive close requests.
+
+The headless shell retains the last frame per live window, 256 dispatch records
+and up to 32 pending wake tokens per mailbox. Producers receive a delivery
+error on overflow. Drop the receiver at shutdown. Applications can request up
+to 64 additional damage regions before Clerestory requests a whole frame.
+
+Use `cargo test -p cabochon-clerestory` to exercise routing and generated focus
+sequences. The host may install a recorder and call `describe_command_metrics`.
+Each command attempt emits a `clerestory.dispatch` span and increments
+`clerestory_command_dispatch_total` with outcome `disabled`, `unhandled`,
+`veto` or `handled`. No command names or field values become labels.

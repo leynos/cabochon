@@ -63,6 +63,8 @@ Decision records live under `docs/adrs/` as `adr-nnnn-title-slug.md`, per the
 - [ADR 0010: Compile application resources](adrs/adr-0010-compile-application-resources.md)
 - [ADR 0011: Replay one resolved scene](adrs/adr-0011-replay-one-resolved-scene.md)
   proposes shared shaping and immutable workstation inputs.
+- [ADR 0012. Keep window policy in Clerestory](adrs/adr-0012-keep-window-policy-in-clerestory.md)
+  proposes host-independent window and command policy.
 - [ADR 0014: Separate object identity from presentation](adrs/adr-0014-separate-object-identity-from-presentation.md)
   defines source history, placement identity, graph copying and restoration.
 - [ADR 0015: Publish one transaction decision](adrs/adr-0015-publish-one-transaction-decision.md)

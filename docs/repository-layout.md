@@ -183,3 +183,10 @@ source adapters, diagnostic locations, command and shortcut catalogue,
 localized messages and icon conversion. Applications and the resource checker
 consume the same compiler. Rendering, event routing and object access belong to
 clients. No resource declaration grants authority.
+
+### Application sessions
+
+`crates/cabochon-clerestory` owns toolkit-independent session policy.
+Application adapters supply commands and content. Host adapters deliver events
+and present resolved scenes. Reuse the headless adapter for scripted checks
+without importing it into window or input policy.

@@ -836,3 +836,12 @@ Only the compiler reads a resource source. A host supplies an in-memory bundle
 or a directory capability. The application and the standalone checker use the
 same schema and diagnostics. Clerestory owns placement and routing. See
 [ADR 0010](adrs/adr-0010-compile-application-resources.md).
+
+### Session boundary for applications
+
+[ADR 0012](adrs/adr-0012-keep-window-policy-in-clerestory.md) separates
+resource-driven window policy from host delivery. Applications bind declared
+commands and provide scenes. Only Clerestory selects responders and restores
+focus after a transient surface closes. The same state machine consumes
+scripted and hosted events. The host receives scene geometry and accessibility
+updates and retains ownership of native handles.
