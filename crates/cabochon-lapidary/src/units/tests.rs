@@ -3,7 +3,7 @@
 use proptest::prelude::*;
 use rstest::rstest;
 
-use super::{Emu, LengthOutOfRange};
+use super::{Emu, LengthOutOfRange, LengthParseError};
 
 #[rstest]
 #[case(Emu::from_emu, 1)]
@@ -76,5 +76,30 @@ fn reject_lossy_input(#[case] input: &str) {
     assert!(
         Emu::parse(input).is_err(),
         "invalid length {input} was accepted"
+    );
+}
+
+/// The last whole point fits with 6,128 EMU to spare. A 0.48 point suffix
+/// consumes 6,096 EMU, while 0.49 consumes 6,223. Checking only the whole
+/// part would accept both.
+#[rstest]
+#[case("11081691996.48pt", Ok(Emu::LIMIT - 32))]
+#[case("-11081691996.48pt", Ok(-Emu::LIMIT + 32))]
+#[case(
+    "11081691996.49pt",
+    Err(LengthParseError::LengthOutOfRange(LengthOutOfRange))
+)]
+#[case(
+    "-11081691996.49pt",
+    Err(LengthParseError::LengthOutOfRange(LengthOutOfRange))
+)]
+fn fraction_can_cross_the_coordinate_limit(
+    #[case] text: &str,
+    #[case] expected: Result<i64, LengthParseError>,
+) {
+    assert_eq!(
+        Emu::parse(text).map(Emu::to_emu),
+        expected,
+        "the full signed length must fit for {text}"
     );
 }
