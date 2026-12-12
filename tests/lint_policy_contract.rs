@@ -68,6 +68,9 @@ fn clippy_probe(source: &str) -> TestResult<Output> {
         .args(["clippy", "--offline", "--message-format=json"])
         .env_remove("RUSTFLAGS")
         .env_remove("CARGO_ENCODED_RUSTFLAGS")
+        .env_remove("CARGO_PROFILE_DEV_CODEGEN_BACKEND")
+        .env_remove("CARGO_PROFILE_TEST_CODEGEN_BACKEND")
+        .env_remove("CARGO_PROFILE_RELEASE_CODEGEN_BACKEND")
         .current_dir(path)
         .output()?)
 }
