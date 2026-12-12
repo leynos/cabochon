@@ -55,6 +55,13 @@ The root still ships a greeting. The four approved plans reserve ADR numbers
   ExecPlans and GitHub Stacks skills for delivery. Firecrawl returned a preview
   article for the SwiftUI link, so do not infer authoring performance from it.
 
+- 2026-12-12. Start the independent 1.1.3 history boundary after the 1.1.1
+  and 1.1.2 decisions. Continue substrate work in the approved dependency
+  order. Exercise creation, conflicts, stale undo, tombstones and mixed batches
+  through `cargo test -p cabochon-enfilade` and the workspace gates. Preserve
+  provider bytes exactly and reject a conflicting last change without
+  publishing an earlier one.
+
 ## Outcomes & retrospective
 
 The baseline passed 284 tests and one doctest at `466efbd`. Delivery and

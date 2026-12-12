@@ -425,6 +425,21 @@ discarding them. An unavailable provider makes an object opaque but does not
 erase its identity or links. This rule permits documents to survive temporary
 tool removal and future schema evolution.
 
+The `cabochon-enfilade` crate owns semantic identifiers and history. Runtime
+code supplies non-zero 128-bit object and revision tokens. Storage adapters use
+the shared byte-preserving token conversion. Neither token provides an
+ordering. Provider identifiers use bounded ASCII names, separate from
+user-facing labels. The graph retains exact bytes, including unknown provider
+fields, without interpreting them.
+
+Only the runtime coordinator publishes batches into its private history.
+Enfilade checks all expected heads, token freshness and the one-change-per-
+object rule before replacing any head. Creation requires an unused identity.
+Deletion publishes a tombstone. Restoration requires the current head and a
+live ancestor belonging to the same object. It publishes a fresh token even for
+undo. This in-memory transition provides no durable commit by itself. Storage
+and provider recovery remain coordinator responsibilities.
+
 ### 8.6. Capability broker
 
 The capability broker issues narrow grants after user intent or a trusted
