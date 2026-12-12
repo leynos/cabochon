@@ -1,5 +1,7 @@
 //! Verify each conversion against wider arithmetic and cross-unit examples.
 
+#![cfg(test)]
+
 use proptest::prelude::*;
 use rstest::rstest;
 

@@ -195,6 +195,44 @@ impl ResolvedScene {
     #[must_use]
     pub const fn accessibility_nodes(&self) -> &AccessibilityNodes { &self.accessible }
     /// Frontmost target, for example when delivering a click.
+    ///
+    /// ```
+    /// use cabochon_lapidary::{scene::*, *};
+    /// # struct NoText;
+    /// # impl TextLayout for NoText {
+    /// #     fn layout(&self, _: &TextRun) -> Result<ShapedRun, TextLayoutError> {
+    /// #         Err(TextLayoutError::NoFontCovers)
+    /// #     }
+    /// #     fn font_data(&self, _: FontKey) -> Option<FontData> { None }
+    /// # }
+    /// let point = |x: i32, y: i32| Point {
+    ///     x: x.into(),
+    ///     y: y.into(),
+    /// };
+    /// let mut scene = Scene::blank(Rect::new(Point::ORIGIN, point(10, 10))?);
+    /// for id in [1, 2] {
+    ///     scene.root.children.push(Node::HitRegion(HitRegion {
+    ///         id: NodeId(id),
+    ///         layer: LayerId(0),
+    ///         region: HitRegionId(id),
+    ///         path: Path {
+    ///             rule: FillRule::NonZero,
+    ///             segments: vec![
+    ///                 Segment::Move(Point::ORIGIN),
+    ///                 Segment::Line(point(10, 0)),
+    ///                 Segment::Line(point(0, 10)),
+    ///             ],
+    ///         },
+    ///     }));
+    /// }
+    /// let hit = resolve(&scene, &NoText)?.hit_test(point(1, 1));
+    /// assert_eq!(
+    ///     hit.map(|h| h.region),
+    ///     Some(HitRegionId(2)),
+    ///     "last target wins"
+    /// );
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     #[must_use]
     pub fn hit_test(&self, p: Point) -> Option<HitPath> {
         self.hits

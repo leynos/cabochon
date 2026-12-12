@@ -534,6 +534,12 @@ layers for print and visible layers otherwise. Embedded pages introduce a fresh
 namespace and another clip. Glyph and hit vertex budgets each allow 262,144
 entries across all instances.
 
+The resolver uses `Transform::clip_corner` only for retained clip rectangles.
+Axis-aligned restrictions, including swapped axes, round their lower edges down
+and their upper edges up to preserve strips narrower than one EMU. Oblique
+restrictions retain their polygon. Paint and hit testing share these corners.
+Ordinary path vertices still use `Transform::apply`.
+
 Use `hit_test` for delivery and `hit_test_all` for front-to-back selection.
 Accessibility nodes use the same item extents. `damage` compares equal paint
 prefixes and disjoint suffixes and includes both changed middles. Snap each

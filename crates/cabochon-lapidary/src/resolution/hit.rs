@@ -36,10 +36,10 @@ impl Clip {
         let a = rect.min();
         let b = rect.max();
         self.polygons.push([
-            map.apply(a)?,
-            map.apply(Point { x: b.x, y: a.y })?,
-            map.apply(b)?,
-            map.apply(Point { x: a.x, y: b.y })?,
+            map.clip_corner(a, rect)?,
+            map.clip_corner(Point { x: b.x, y: a.y }, rect)?,
+            map.clip_corner(b, rect)?,
+            map.clip_corner(Point { x: a.x, y: b.y }, rect)?,
         ]);
         Ok(())
     }
