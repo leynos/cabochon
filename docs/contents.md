@@ -5,6 +5,9 @@ set.
 
 ## Project guides
 
+- [Escutcheon resources version 1](escutcheon-v1.md) describes application
+  bundles and language fallback.
+
 - [Currency authoring contract version 1](currency-contract-v1.md) fixes the
   shared example for comparing language bindings.
 

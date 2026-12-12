@@ -3,7 +3,10 @@
 
 /// Modules that may silence the floating-point lints. Conversions between
 /// physical units and an external engine's floats belong in one of these.
-const FLOAT_BOUNDARIES: [(&str, &str); 1] = [("cabochon-burin", "float_boundary")];
+const FLOAT_BOUNDARIES: [(&str, &str); 2] = [
+    ("cabochon-burin", "float_boundary"),
+    ("cabochon-escutcheon", "icon/float_boundary"),
+];
 
 /// Whether an owning module contains a source file's module path.
 pub(crate) fn owns(owner: &str, module: &str) -> bool {

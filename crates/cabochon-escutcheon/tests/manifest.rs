@@ -73,6 +73,9 @@ fn bad_header(
 #[case("command \"dialog.ok\" label=a")]
 #[case("command")]
 #[case("unknown x")]
+#[case("window w title=t {}")]
+#[case("inspector i title=t {}")]
+#[case("command x label=a shortcut=\"Foo+Q\"")]
 #[case("window w title=t menu=gone { label text=t }")]
 #[case(
     "menu-bar { menu label=a { item command=\"dialog.ok\" } }\nwindow w title=t menu=main \
@@ -232,6 +235,41 @@ fn source_failures() -> Result<(), Error> {
         Err(ResourceReadError::Limit)
     ) {
         return Err("unbounded listing".into());
+    }
+    Ok(())
+}
+
+#[rstest]
+fn bounded_diagnostics(path: Result<ResourcePath, ResourceReadError>) -> Result<(), Error> {
+    let text = format!("escutcheon version=1\n{}", "unknown x\n".repeat(150));
+    let issues = parse_manifest(&path?, &text).expect_err("accepted unknown nodes");
+    assert_eq!(issues.0.len(), 128, "diagnostics exceeded capacity");
+    Ok(())
+}
+
+#[rstest]
+fn directory_limits() -> Result<(), Error> {
+    use cap_std::{ambient_authority, fs_utf8::Dir};
+    let temp = tempfile::tempdir()?;
+    let root = camino::Utf8Path::from_path(temp.path()).ok_or("temp path")?;
+    let dir = Dir::open_ambient_dir(root, ambient_authority())?;
+    let source = DirectorySource::open(root.as_str())?;
+    let path = ResourcePath::default();
+    #[cfg(unix)]
+    {
+        dir.symlink("absent", "link")?;
+        if !matches!(source.list(&path), Err(ResourceReadError::Invalid)) {
+            return Err("accepted symlink".into());
+        }
+        dir.remove_file("link")?;
+    }
+    for i in 0..256 {
+        dir.write(format!("file-{i}"), "")?;
+    }
+    assert_eq!(source.list(&path)?.len(), 256, "inclusive limit");
+    dir.write("extra", "")?;
+    if !matches!(source.list(&path), Err(ResourceReadError::Limit)) {
+        return Err("accepted large directory".into());
     }
     Ok(())
 }
