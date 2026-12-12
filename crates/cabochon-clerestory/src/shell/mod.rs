@@ -59,6 +59,12 @@ pub struct Dispatch {
 /// Scene update for a single native surface.
 #[derive(Debug, Clone, Eq, PartialEq)]
 pub struct FrameUpdate {
+    /// Same document supplied to export and display.
+    pub document: std::sync::Arc<cabochon_lapidary::scene::Scene>,
+    /// Accessibility hierarchy corresponding to this frame.
+    pub accessibility: crate::AccessibilityTree,
+    /// Input method insertion rectangle in surface pixels.
+    pub cursor: Option<cabochon_lapidary::PixelRect>,
     /// Resolved geometry and text, independent of a rendering engine.
     pub scene: ResolvedScene,
     /// Requested invalidation in scene coordinates.
@@ -94,6 +100,10 @@ pub trait HostShell {
 /// Events produced by one window.
 #[derive(Debug, Clone, Eq, PartialEq)]
 pub enum Input {
+    /// Host composition, e.g. preedit or commit.
+    Ime(crate::ImeEvent),
+    /// Direct keyboard text outside host composition.
+    Text(String),
     /// Resize or change monitor.
     Configure(DeviceSize, Scale120),
     /// Ask the application before closing.

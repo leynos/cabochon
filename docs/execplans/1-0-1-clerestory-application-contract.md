@@ -168,7 +168,7 @@ from the reviewed step-level plan, `T` decision made for the task-level plans.
 - [x] (2026-11-04) Reviewer approval of this plan.
 - [ ] The 1.0.3, 1.0.4, and 1.0.2 plans implemented and merged.
 - [x] EP-M1: session, state machines, routing, and the headless shell.
-- [ ] EP-M2: layout, furniture, text input, inspector, and accessibility
+- [x] EP-M2: layout, furniture, text input, inspector, and accessibility
   tree.
 - [ ] EP-M3: the hello-window application under the headless shell.
 - [ ] EP-M4: the hosted shell adapter and its CI job.
@@ -186,6 +186,11 @@ from the reviewed step-level plan, `T` decision made for the task-level plans.
   Impact: use `mockable` 3 and correct the guide in EP-M3.
 
 ## Decision log
+
+- (2026-12-12) EP-M2 reuses workspace `unicode-segmentation` in
+  `text_input`. Shaped caret stops describe visual placement and cannot segment
+  unshaped input or edits across a deletion seam. This extends the C2 list by
+  one existing dependency, confined by the import guard.
 
 - (2026-12-12) The unattended delivery uses stacked drafts before merging.
   Keep locale selection in the compiled bundle, avoiding a second, possibly

@@ -1,20 +1,13 @@
 //! A session owns the application and each live window's independent state.
 
+mod editing;
 mod events;
+mod present;
 mod route;
 use std::{collections::BTreeMap, sync::Arc};
 
 use cabochon_escutcheon::{CommandId, Localizer, LookupError, MessageArgs, ResourceBundle};
-use cabochon_lapidary::{
-    Damage,
-    DeviceMapping,
-    Point,
-    ResolveError,
-    ResolvedScene,
-    TextLayout,
-    damage,
-    resolve,
-};
+use cabochon_lapidary::{Damage, ResolveError, ResolvedScene, TextLayout};
 
 use crate::{
     Application,
@@ -25,12 +18,21 @@ use crate::{
     ViewContext,
     WindowId,
     navigation::Navigation,
-    shell::{FrameUpdate, HostShell, HostWindowId, ShellError, WindowSpec},
+    shell::{HostShell, HostWindowId, ShellError, WindowSpec},
 };
 
 /// Creation, delivery or content failure.
 #[derive(Debug, thiserror::Error)]
 pub enum SessionError {
+    /// The measured layout exceeds the supported range.
+    #[error("invalid furniture geometry")]
+    Layout,
+    /// A label could not be measured.
+    #[error(transparent)]
+    Text(#[from] cabochon_lapidary::TextLayoutError),
+    /// An inspector edit failed.
+    #[error(transparent)]
+    Edit(#[from] crate::EditError),
     /// An application command is missing from the resource bundle.
     #[error("undeclared application command")]
     Command(CommandId),
@@ -72,6 +74,8 @@ struct Delivery<'a> {
 
 /// State for one logical and host window pair.
 struct Surface {
+    /// State for the current text input focus visit.
+    editor: Option<editing::Editor>,
     /// Logical instance.
     id: WindowId,
     /// Resource key of this window.
@@ -151,6 +155,7 @@ impl<A: Application> Session<A> {
         self.windows.insert(
             host,
             Surface {
+                editor: None,
                 id,
                 key: key.to_owned(),
                 nav: Navigation::new(model, window),
@@ -171,6 +176,12 @@ impl<A: Application> Session<A> {
     #[must_use]
     pub fn focus(&self, id: HostWindowId) -> Option<&Element> {
         self.windows.get(&id)?.nav.focus.as_ref()
+    }
+
+    /// Inspect current field composition, e.g. before an IME commit.
+    #[must_use]
+    pub fn field(&self, id: HostWindowId) -> Option<&crate::Field> {
+        Some(&self.windows.get(&id)?.editor.as_ref()?.field)
     }
 
     /// Read the active surface, e.g. an About dialog.
@@ -195,6 +206,7 @@ impl<A: Application> Session<A> {
                 self.app.woken(token);
                 for (host, surface) in &mut self.windows {
                     surface.reconcile(&self.app, &self.bundle);
+                    surface.sync_editor(&self.app)?;
                     surface.paint(
                         &self.app,
                         self.layout.as_ref(),
@@ -235,13 +247,18 @@ impl<A: Application> Session<A> {
             id: host,
             shell,
         };
-        let action = surface.event(input, &self.app, &self.bundle);
+        let action = if surface.edit(&input, &mut self.app)? {
+            None
+        } else {
+            surface.event(input, &self.app, &self.bundle)
+        };
         let effect = if let Some(command) = action {
             surface.route(&command, &mut self.app, &mut delivery)?
         } else {
             Effect::Continue
         };
         surface.reconcile(&self.app, &self.bundle);
+        surface.sync_editor(&self.app)?;
         match effect {
             Effect::Continue => surface.paint(&self.app, self.layout.as_ref(), &mut delivery),
             Effect::Close => self.close(host, shell),
@@ -263,45 +280,4 @@ enum Effect {
     Close,
     /// Close every window.
     Quit,
-}
-
-impl Surface {
-    /// Compare with the last delivered scene, including after failed presentation.
-    fn paint(
-        &mut self,
-        app: &impl Application,
-        layout: &dyn TextLayout,
-        host: &mut Delivery<'_>,
-    ) -> Result<(), SessionError> {
-        let Some(view) = &self.view else {
-            return Ok(());
-        };
-        let Some(frame) = app.content(view) else {
-            return Ok(());
-        };
-        let scene = resolve(&frame.scene, layout)?;
-        let damage = match (&self.prior, &self.dirty) {
-            (Some(prior), Some(extra)) => {
-                let mut changes = damage(prior, &scene);
-                changes.regions.extend_from_slice(&extra.regions);
-                changes
-            }
-            _ => Damage {
-                regions: vec![scene.media()],
-            },
-        };
-        let mapping = DeviceMapping {
-            origin: Point::ORIGIN,
-            scale: view.scale,
-        };
-        let update = FrameUpdate {
-            scene,
-            damage,
-            mapping,
-        };
-        host.shell.present(host.id, &update)?;
-        self.prior = Some(update.scene);
-        self.dirty = Some(Damage::default());
-        Ok(())
-    }
 }
