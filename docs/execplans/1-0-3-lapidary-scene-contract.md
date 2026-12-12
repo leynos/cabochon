@@ -5,7 +5,7 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: APPROVED
+Status: IN PROGRESS
 
 The reviewer approved this plan on 2026-11-04. The pull request that carries
 the plan does not implement it. Once that pull request has merged, implement on
@@ -227,6 +227,8 @@ plan, and `T` a decision made for this task-level plan.
   S-KANI scenario against `main`, which verified a harness with Cranelift
   configured, so Cranelift stays.
 - [x] (2026-11-04) Reviewer approval of this plan.
+- [x] (2026-12-12) Introduce the workspace, proof tool pins, lint and
+  dependency checks, behavioural fixture and checked unit constructors.
 - [ ] EP-M0a: workspace, prover tooling, guards, and spikes.
 - [ ] EP-M0b: Kani route and `OB-KANI-COMPAT`, with Cranelift retained.
 - [ ] EP-M1: scene model and scene documents.
@@ -1178,8 +1180,21 @@ only after confirming they reflect an intended contract change.
 
 ## Artefacts and notes
 
-Record spike results, Kani run times, the Verus verified-item count, and red,
-green, and refactor transcripts here as work proceeds.
+On 2026-12-12 the root MSRV check passed from outside the checkout. The
+development configuration already selected LLVM. Kani 0.67.0 warned about the
+unused `unstable.embed-metadata` key and ran on the unchanged configuration. A
+scratch copy with unchecked inch multiplication failed with an overflow at
+`Emu::from_inches`. The checked constructors passed `make kani` in 1.52 seconds
+of verification with three cover properties. CaDiCaL and Kissat exceeded the
+local trial budgets. The harness uses Z3 4.16.0 and compares against the
+whole-unit bound before computing an exact product. A separate wider-product
+experiment exceeded 90 seconds. Named tests retain the independent 128-bit
+oracle. The parser proof remains open.
+
+The standalone signed scaling probe passed `make verus` with five verified
+checks and zero errors under Verus 0.2026.12.06.d8ac11a, Rust 1.100.1 and the
+explicitly selected Z3. This establishes the probe only. The single-source
+trial, production kernels and architecture checks remain in progress.
 
 ## Interfaces and dependencies
 
@@ -1465,3 +1480,6 @@ record deviations in `Decision log`.
   one EMU. `FontKey` moved from `ShapedRun` to the new `ShapedGlyph`, so
   fallback can mix fonts in one run. The MSRV command no longer moves the shell
   out of the checkout.
+- 2026-12-12: began workspace implementation. Both installers provision Z3
+  because the signed conversion harness requires it. The Kani recipe prepends
+  the local solver directory to its own process path.

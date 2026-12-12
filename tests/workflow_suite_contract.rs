@@ -26,6 +26,9 @@ use rstest::rstest;
 #[path = "workflow_suite/reading.rs"]
 mod reading;
 
+#[path = "architecture/rules.rs"]
+mod rules;
+
 use reading::{Command, Job, Manifest, Workflow, manifest_dir, workflows};
 
 /// The one suite command a workflow may run outside the coverage step.
@@ -197,12 +200,23 @@ fn manifest_features_are_read(#[case] text: &str, #[case] expected: &[&str]) {
 }
 
 #[test]
-fn the_crate_declares_no_features() {
-    let features = manifest("Cargo.toml")
-        .expect("failed to read Cargo.toml")
-        .features();
-    assert!(
-        features.is_empty(),
-        "Cargo.toml declares {features:?}; recheck make test against the coverage run"
-    );
+fn the_crate_declares_no_features() -> Result<(), Box<dyn std::error::Error>> {
+    let metadata = rules::workspace()?;
+    let packages = metadata.workspace_packages();
+    if packages.is_empty() {
+        return Err("expected at least the root package".into());
+    }
+    for package in packages {
+        let path = package
+            .manifest_path
+            .strip_prefix(&metadata.workspace_root)?;
+        let features = manifest(path.as_str())?.features();
+        if !features.is_empty() || !package.features.is_empty() {
+            let implicit = &package.features;
+            return Err(
+                format!("{path} declares {features:?} or implicit features {implicit:?}").into(),
+            );
+        }
+    }
+    Ok(())
 }

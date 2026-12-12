@@ -1,0 +1,183 @@
+# Deliver the hosted object workspace through roadmap phases 1–4
+
+Status: IN PROGRESS
+
+## Purpose / big picture
+
+Open one document, insert an editable currency object, then work across notes,
+tables and diagrams without losing identity. A formula must report loss of
+access without revealing a value. The first independent demonstration is a
+resource-driven hello window with no object provider installed.
+
+## Constraints
+
+Follow the four approved step 1.0 plans in the order in
+[the contents](../contents.md). Keep their proof obligations, fixture contracts
+and acceptance commands. Use a prerequisite-first GitHub stack for the
+requested unattended delivery. Base each dependent change on the validated
+predecessor and preserve its separate review boundary. Leave host packaging and
+a compositor to phases 5 and 6.
+
+## Tolerances (exception triggers)
+
+Stop promotion of a layer on a failed gate, a lossy import, an unauthorized
+read or an unresolved proof. Keep experimental work isolated if user evidence
+does not support widening scope. Never infer human preference from test runs.
+
+## Risks
+
+Stale providers can publish over a later revision. Recheck the complete read
+set before publishing. Geometry adapters can drift, so compare actual output
+with an independent scene oracle. Exercise recovery after each durable write.
+
+## Progress
+
+- [x] Inspect baseline, approved plans, interface guidelines and references.
+- [ ] Deliver step 1.0 and the identity and workspace decisions.
+- [ ] Validate authority and recovery and compare authoring routes.
+- [ ] Reopen currency embeds through both authoring routes.
+- [ ] Exercise knowledge workflows and record the evaluation decision.
+- [ ] Validate formula discovery, refresh and recovery, then audit the stack.
+
+## Surprises & discoveries
+
+The root still ships a greeting. The four approved plans reserve ADR numbers
+0009–0013. The current development profile already uses LLVM.
+
+## Decision log
+
+- 2026-12-12. Retain the root executable during substrate work. Use the
+  ExecPlans and GitHub Stacks skills for delivery. Firecrawl returned a preview
+  article for the SwiftUI link, so do not infer authoring performance from it.
+
+## Outcomes & retrospective
+
+The baseline passed 284 tests and one doctest at `466efbd`. Delivery and
+comparative evaluation remain open.
+
+## Context and orientation
+
+Start at [the roadmap](../roadmap.md), [design](../cabochon-design.md) sections
+3–15, [terms](../terms-of-reference.md) sections 5–7 and ADRs 0001 through
+0008. Read chapters 7, 8, 18, 21, 26–32 and 36 under
+`../../cabochon-ui-guidelines/book`. Install the pinned development tools via
+`make install-build-tools` on Linux. Use the Rust Router skill for Rust work.
+
+## Conformance basis
+
+Roadmap checkboxes define release evidence. ADRs 0002, 0007 and 0008 separate
+host, graphics and semantic concerns. ADRs 0003–0005 govern invocation,
+interoperability and recoverable states. The reference application must
+exercise command, keyboard and accessible paths against the same resources.
+
+## Verification plan
+
+### Abstract model
+
+Model committed content as a finite map from opaque identities to revisions,
+links and payloads. A transaction holds a private candidate map. A commit
+publishes the entire candidate or retains the previous map. A live edge stores
+a last authorized observation separately from its visible state.
+
+### Invariants and lemmas
+
+A successful invocation lies inside the grant at the injected instant.
+Discovery cannot change grants. Crash recovery selects a complete map. A denied
+observation cannot reveal a cached result. Derive proof obligations from
+production transitions and compare them with independent map traces.
+
+### Axioms (trusted, not verified here)
+
+The platform supplies durable atomic replacement where the storage adapter
+requires it. Verify adapter behaviour separately. No proof admissions.
+
+### Methods per obligation
+
+Use rstest and rstest-bdd at public boundaries, proptest for graph round trips
+and grants, and focused insta snapshots with semantic assertions. Use Kani for
+bounded interleavings and Verus for arithmetic invariants via pinned
+rust-prover-tools. Add Stateright if independent actors enter the design.
+
+### Formal verification decision
+
+Keep numerical and publication proofs separate from observable application
+tests. A proof about a kernel cannot establish a working editor.
+
+### Suggested BDD features
+
+Insert, switch presentation, restart and reopen. Remove a provider, undo a move
+and recover. Revoke a formula read during refresh and inspect the view.
+
+## Plan of work
+
+### EP-M1 Build the substrate and provider boundary
+
+Execute the indexed plans for 1.0.3, 1.0.4, 1.0.2 and 1.0.1. Ratify identity,
+then implement 1.1–1.2 in independent runtime and provider-test crates. For 1.3
+run one neutral fixture through Rust, selector declarations, an Objective Rust
+variant and a dynamic trait prototype. Record concepts, steps, diagnostic
+quality and escape paths in the selection ADR.
+
+### EP-M2 Reopen the currency document
+
+Implement 2.1–2.2 with opaque payload retention, two presentations, resource
+commands and an inspector. Compare both authoring routes in hosted and direct
+modes. Reject revision conflicts without changing committed bytes.
+
+### EP-M3 Evaluate knowledge work
+
+Implement 3.1–3.3 with note links, transactional embed undo and focused
+dataframe, Mermaid and paint editors. Compare the same research note,
+calculation, diagram correction and image annotation in Obsidian. Count
+completions, switches, stale views and provider failures without content.
+Record the observed scope decision in an ADR before promoting live tools.
+
+### EP-M4 Exercise live tools
+
+For 4.1–4.2 explore refresh, move, denial, crash and restart. Parse formulae
+with Logos and Chumsky. Drive selection across all four scalar sources,
+including incompatible controls. Exercise denial, crash and restart triples.
+
+## Milestones and plateaus
+
+Land each independently reviewable contract below its consumers. Preserve the
+working hello window, currency exercise, knowledge workflow and formula
+exercise as successive regression fixtures.
+
+## Concrete steps
+
+From the root run `make fmt`, `make markdownlint`, `make nixie`,
+`make spelling`, then sequentially `make check-fmt`, `make lint` and
+`make test` for every layer. Run `make kani` and `make verus` for each
+proof-bearing layer after installing with `make install-kani` and
+`make install-verus`.
+
+## Validation and acceptance
+
+Apply the above commands at each milestone. Require matching geometry on all
+eight targets in M1, original identities after reopen in M2, retained editable
+content through failures in M3 and no unauthorized value in M4. Inspect each PR
+base and head with `gh stack view --json` and `gh pr view`.
+
+## Idempotence and recovery
+
+Use fresh fixture directories for every run. Preserve failing traces and replay
+the smallest counterexample before rerunning the full gate. Resume at the first
+unverified layer after checking Git ancestry.
+
+## Artefacts and notes
+
+Keep logs in `/var/tmp`. Record proof bounds, actual commands, decisions and
+unresolved evidence in the relevant layer before marking roadmap tasks done.
+
+## Interfaces and dependencies
+
+Keep Lapidary independent of Enfilade. Register linked providers via inventory,
+inject time via monotony and expose typed identity wrappers. Reuse applicable
+bounding and diagnostic crates from
+[Netsuke issue 1205](https://github.com/leynos/netsuke/issues/1205).
+
+## Revision note
+
+2026-12-12. Created the cross-phase plan to coordinate existing substrate plans
+with the dependent provider and application work.
