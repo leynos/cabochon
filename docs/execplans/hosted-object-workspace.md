@@ -131,9 +131,9 @@ The root still ships a greeting. The four approved plans reserve ADR numbers
 
 The baseline passed 284 tests and one doctest at `466efbd`. The draft stack now
 covers the hosted substrate, currency, linked notes, three focused editors and
-an explicitly authorized formula. The comparison with an individual workflow
-remains open. Verus checked 28 obligations and Kani passed six harnesses for
-the selected Lapidary kernels.
+an explicitly authorized formula. A disposable Obsidian vault now provides a
+desktop comparator. Human preference remains unmeasured. Verus checked 28
+obligations and Kani passed six harnesses for the selected Lapidary kernels.
 
 ## Context and orientation
 
@@ -483,7 +483,31 @@ Process supervision belongs to the later desktop work.
 
 Use `make test-hosted`, the common gates, `make verus` and `make kani` for the
 combined tree. Audit each draft's base, head and checks against the local stack
-before handoff. Keep the stack unmerged. ADR 0018 leaves the individual
-comparison in 3.3.3 open. Phase 4 exercises only the narrower engineering
-decision. The formal results apply to the selected kernels and bounded models.
-They do not establish whole-application refinement.
+before handoff. Keep the stack unmerged. The initial ADR 0018 left the desktop
+comparison in 3.3.3 open until the follow-up below. Phase 4 exercises only the
+narrower engineering decision. The formal results apply to the selected kernels
+and bounded models. They do not establish whole-application refinement.
+
+## EP-M3d Revisit the scope decision with a desktop comparator
+
+Use a clean Linux Obsidian installation on a private display, a fresh vault and
+the standard workflows in the
+[comparison protocol](../knowledge-workflows.md#desktop-comparison). Exercise
+the four tasks through native input and inspect files and rendered results
+independently. Keep imported personal content, plugins, application binaries
+and screen captures outside the repository. Repeat
+`cargo test -p cabochon-workspace --test notes evaluation::workflows` and
+`cargo test -p cabochon-workspace --test notes formula::across_documents`.
+Require the same logical outcomes and record distinct failures and recovery
+paths. Run the common gates on the resulting record.
+
+The first rehearsal used a valid diagram and a cost of 4. A keyboard rename
+attempt edited the body. Restore the body and use the inline title. Repeat on a
+clean vault with an invalid diagram and a cost of 5. The second run completed
+the four representative tasks. A missing image was still visible after removal
+and reported missing on reopen. The restored image updated in place. The
+two-source Cabochon workflow preserved the output identity while updating its
+value. [ADR 0019](../adrs/adr-0019-keep-formula-scope.md) records this direct
+individual benefit and the limits of the evidence. This follow-up evaluates the
+narrow experiment authorized by ADR 0018 without changing the earlier decision
+or requiring a participant study.

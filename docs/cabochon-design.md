@@ -988,6 +988,10 @@ escaping in the single-line inspector independent of the stored source.
 address-based formula exercise. The
 [workflow comparison](knowledge-workflows.md) distinguishes observed continuity
 from an outstanding human evaluation.
+[ADR 0019](adrs/adr-0019-keep-formula-scope.md) retains the narrow scope after
+testing the same tasks in a disposable Obsidian vault. Both environments
+recovered the edited content. The ability to reuse numeric sources across a
+move justifies the explicit tool.
 
 ### Live relationship observation
 
