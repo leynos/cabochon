@@ -10,6 +10,10 @@ phases deliver vertical slices: the currency object, the knowledge workspace,
 cross-application embeds, and the formula tool. Architecture Decision Records
 (ADRs) live under `docs/adrs/` when written.
 
+[Phase 7](#7-build-and-change-live-objects-across-languages) is an independent
+developer track. Follow its task dependencies alongside hosted packaging. Its
+numbering preserves the existing shell and adoption decisions.
+
 ## 1. Settle the contracts that make one object environment possible
 
 Idea: if Cabochon settles identity, authority, transaction, and authoring-path
@@ -425,3 +429,216 @@ These items stay deferred until the agreed individual product works. See
   - Requires phase 5.
   - Success: no enterprise capability enters scope solely because an
     organization requested it.
+
+## 7. Build and change live objects across languages
+
+Idea: if developers can inspect a running object, change its behaviour and
+switch to Rust while keeping its identity, a small first exercise can lead to
+an independently distributed tool. Failure to preserve references, authority or
+a usable first result limits the track to the last proven step.
+
+This is a parallel hosted track. Steps 7.1–7.3 can run alongside phase 5 using
+local, trusted fixtures. No task requires a compositor. Steps 7.6–7.8 are
+experiments. Distribution can proceed independently of compiler work.
+References below use
+[Protocol](object-protocol-design.md), [Workbench](developer-workbench-design.md)
+and [Toolkit](language-toolkit-design.md). All three are drafts.
+[ADR 0020](adrs/adr-0020-bind-behaviour-through-object-protocols.md) is
+proposed.
+
+### 7.1. Inspect and invoke a Rust object
+
+Can a generic client use an unfamiliar amount without importing its provider?
+This determines the minimum protocol needed by the workspace.
+
+- [ ] 7.1.1. Describe the Rust currency object through the existing registry.
+  - Requires 1.2.1 and 2.2.1. See Protocol §§1–2.
+  - Enumerate typed methods in stable order without reading the amount,
+    executing a getter or issuing a grant.
+- [ ] 7.1.2. Bind an authorized call to its registered adapter.
+  - Requires 7.1.1. See Protocol §3.
+  - Read the amount and replace it through descriptors alone. Malformed
+    arguments and withheld grants must leave the handler unentered.
+- [ ] 7.1.3. Open the selected placement in a generic object browser.
+  - Requires 7.1.2 and 3.1.2. See Workbench §2.
+  - Navigate from placement to receiver, revision and definition and back.
+    Handle missing source, cycles and revocation without leaking content.
+
+### 7.2. Evaluate a selection in a workspace document
+
+Can an author try an edit without changing the project? Use the answer to
+define the boundary between interactive evaluation and publication.
+
+- [ ] 7.2.1. Save an executable document with a typed selector cell.
+  - Requires 7.1.3 and 4.2.2. See Workbench §3.
+  - Display GBP 12.50 on explicit evaluation. Reopen and transfer the
+    document without executing the cell or carrying grants.
+- [ ] 7.2.2. Preview an amount edit and apply it as a fresh transaction.
+  - Requires 7.2.1 and 4.2.3. See Workbench §3 and Protocol §3.
+  - Discard leaves the old amount intact. Apply produces EUR 18.00 once.
+    Reject a changed head, expired authority or altered proposal.
+- [ ] 7.2.3. Cancel and rerun a cell against a different selection.
+  - Requires 7.2.2. See Workbench §§3 and 6.
+  - Deliver replies out of order. Only the latest authorized result can
+    appear on screen or in the accessibility tree.
+
+### 7.3. Author an executable provider without Rust
+
+Does adding method bodies solve a problem the compact declaration cannot
+express? Keep the experiment isolated until it demonstrates that benefit.
+
+- [ ] 7.3.1. Load a trusted Rhai module from the experimental workspace.
+  - Requires 1.3.4 and 7.2.1. See Toolkit §§1–2.
+  - Reject conflicting traits and missing methods with source locations.
+    Opening a project alone must never load executable code.
+- [ ] 7.3.2. Author an exact conversion method and run it on the selection.
+  - Requires 7.3.1 and 7.2.3. See Toolkit §§2 and 7.
+  - Exercise two rates, fractional results and overflow. A changed method
+    must change the preview without recompiling the host.
+- [ ] 7.3.3. Compose a Rust read and an interpreted edit on one receiver.
+  - Requires 7.3.2 and 2.2.3. See Toolkit §2 and Protocol §3.
+  - Preserve the fixture extension and placement after a cross-language
+    edit. Reject recursive sends that exceed the original call budget.
+- [ ] 7.3.4. Generate a typed Rust adapter for repeated binding patterns.
+  - Requires 7.3.3 and 3.2.1. See Toolkit §2.1.
+  - Compare manual adapters for currency and a frame cell first. Retain
+    manual code if generation cannot remove duplication. Reject incompatible
+    signatures and compare registered methods and effects.
+
+### 7.4. Replace behaviour while the document stays open
+
+Can a developer switch implementations without replacing an object or letting
+an obsolete method publish? This gates live installation.
+
+- [ ] 7.4.1. Stage a compatible candidate and show its affected bindings.
+  - Requires 7.3.3. See Protocol §§4–5.
+  - A failed example or incompatible schema keeps the old route callable.
+- [ ] 7.4.2. Order activation against concurrent object publication.
+  - Requires 7.4.1 and 1.2.2. See Protocol §§4 and 6.
+  - Explore competing activations and a pending write in Stateright.
+    Demonstrate that an obsolete grant cannot publish after cutover.
+- [ ] 7.4.3. Recover and roll back a live implementation.
+  - Requires 7.4.2 and 5.1.1. See Protocol §4.
+  - Terminate the host on each side of the decision. Recover the selected
+    digest or report it unavailable. Rollback must issue a fresh generation.
+- [ ] 7.4.4. Rehearse a schema migration against a disposable project.
+  - Requires 7.4.3. See Protocol §5.
+  - Preserve unknown fields and links. An invalid member aborts the entire
+    set. Refuse a rollback that would discard later edits.
+- [ ] 7.4.5. Decide whether to adopt the binding boundary in ADR 0020.
+  - Requires 7.4.3 and 7.3.4. See Protocol §6.
+  - Record the replacement, recovery and conformance evidence. A rejection
+    keeps executable bindings experimental and blocks product activation.
+
+### 7.5. Build the converter in one workbench
+
+Can an author complete the teaching example without an external editor or
+compiler? Use observed friction to choose the next language experiment.
+
+- [ ] 7.5.1. Navigate from a live control to source, examples and diagnostics.
+  - Requires 7.1.3 and 7.3.2. See Workbench §§2 and 4.
+  - Preserve the selected receiver and return focus across a failed edit.
+- [ ] 7.5.2. Preview a resource-defined converter window.
+  - Requires 7.5.1 and 1.0.2. See Workbench §4.
+  - Bind a field, Save and two views. A broken localization or shortcut
+    keeps the previous preview usable.
+- [ ] 7.5.3. Explain a write in a transaction timeline.
+  - Requires 7.2.2 and 7.5.1. See Workbench §5.
+  - Distinguish a refusal, private preparation, commit and lost reply
+    without displaying denied arguments.
+- [ ] 7.5.4. Pause and step through an interpreted method.
+  - Requires 7.5.3 and 7.4.3. See Workbench §5.
+  - Reject resume after expiry and unbind obsolete breakpoints. Closing
+    the debugger cannot leave an undecided write active.
+- [ ] 7.5.5. Exercise the complete converter and Rust handover.
+  - Requires 7.5.2, 7.5.4 and acceptance in 7.4.5. See Workbench §§1 and 6.
+  - Start with a blank project. Verify keyboard and accessible journeys,
+    replace the method, reopen the original placement and compare identity.
+    Record unaided completion separately from scripted evidence.
+
+### 7.6. Compare independent language frontends
+
+Does another executable frontend improve method authoring enough to support it?
+A second surface spelling alone cannot answer this question.
+
+- [ ] 7.6.1. Prototype message sends and lexical blocks in an independent
+  interpreter.
+  - Requires 7.5.5. See Toolkit §3.
+  - Run the same method with Smalltalk-like and familiar brace syntax.
+    Preserve byte spans through diagnostics in both trials.
+- [ ] 7.6.2. Compose traits and check optional annotations at method boundaries.
+  - Requires 7.6.1. See Toolkit §3.
+  - Resolve an explicit alias and reject conflicting methods, implicit
+    authority and incompatible exports.
+- [ ] 7.6.3. Match tagged failures and suspend an asynchronous send.
+  - Requires 7.6.2. See Toolkit §3 and Protocol §3.
+  - Reject incomplete matches and prevent a captured block from restoring
+    revoked access after suspension.
+- [ ] 7.6.4. Decide which executable paths warrant continued support.
+  - Requires 7.6.3. See Toolkit §§1 and 3 and Workbench §6.
+  - Compare error repair and handover with Rhai, compact and Rust. Record
+    whether Objective Rust merits an executable trial. Defer 7.7 without
+    two independently executable frontends.
+
+### 7.7. Reuse language implementation machinery
+
+Can a third language reuse the implementation without adding special cases to
+object dispatch? Extract only the common behaviour the trials demonstrate.
+
+- [ ] 7.7.1. Lower a checked conversion and a message send into a shared
+  intermediate representation.
+  - Requires positive reuse evidence in 7.6.4. See Toolkit §4.
+  - Preserve source locations, branch types, capture scope and effect order.
+    Reject an invalid unit before execution.
+- [ ] 7.7.2. Execute verified units with a reference interpreter.
+  - Requires 7.7.1. See Toolkit §§4 and 7.
+  - Compare observable sends, values, failures and receipts with independent
+    execution. Detect a getter that bypasses authorization.
+- [ ] 7.7.3. Adapt a restricted formula language as a reuse experiment.
+  - Requires 7.7.2 and 4.2.4. See Toolkit §4.
+  - Keep the production grammar and broker unchanged. Document which
+    interfaces can remain internal and which a new frontend needs.
+
+### 7.8. Decide whether compiled execution earns its cost
+
+Does compilation improve a measured workload while retaining live editing,
+diagnostics and authority? A negative result ends this optional workstream.
+
+- [ ] 7.8.1. Establish interpreter costs and a decision threshold.
+  - Requires 7.7.2. See Toolkit §5.
+  - Separate startup, edit latency, batch time, memory, host calls and queue
+    delay. Select a workload and threshold before comparing backends.
+- [ ] 7.8.2. Compare a WebAssembly component and a trusted native backend
+  on the selected conversion.
+  - Requires a measured need in 7.8.1. See Toolkit §§5 and 7.
+  - Check arithmetic against an independent model and compare observable
+    effects under denial and cancellation. Retain interpretation on failure.
+- [ ] 7.8.3. Compile in the background and invalidate obsolete results.
+  - Requires a qualifying backend in 7.8.2. See Toolkit §5.
+  - Exercise rapid edits, policy changes, corrupt entries and interrupted
+    publication. Never replay a mutation on fallback.
+
+### 7.9. Install an independently authored provider
+
+Can a person install, update and remove a tool on an existing desktop without
+granting ambient access or losing document content? This path can use an
+interpreted implementation throughout.
+
+- [ ] 7.9.1. Specify the bundle manifest, trust policy and versioned interface.
+  - Requires 7.4.5 acceptance, 7.5.5 and 5.1.2. See Toolkit §6.
+  - Record an ADR covering provenance, compatibility and revocation.
+    Inspect metadata without loading code.
+- [ ] 7.9.2. Run a provider in an isolated, resource-limited worker.
+  - Requires 7.9.1. See Toolkit §§2.2–2.3.
+  - Bound nested calls, memory, queues and cleanup. Reject undeclared imports
+    and surface worker death without losing a committed receipt.
+- [ ] 7.9.3. Install, update and remove one independently packaged tool.
+  - Requires 7.9.2, 7.4.4 and 5.1.3. See Toolkit §6.
+  - Use a supported implementation. An experimental language requires
+    a separate support decision before distribution.
+  - Keep installation separate from activation. Restore the last compatible
+    implementation on explicit rollback and preserve opaque objects on removal.
+- [ ] 7.9.4. Qualify provider distribution across hosted environments.
+  - Requires 7.9.3 and 5.1.4. See Toolkit §7.
+  - Cover upgrade, revocation and in-flight writes together on both desktop
+    families. Record supported combinations and explicit exclusions.

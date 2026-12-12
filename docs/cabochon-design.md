@@ -674,6 +674,28 @@ entities, dataframe cells, or SVG elements. It appears where compatible objects
 are selected. This slice proves tool discovery, cross-object references, live
 relationships, capability checks, and transaction behaviour.
 
+### 9.4. Proposed live development workbench
+
+The
+[developer track](roadmap.md#7-build-and-change-live-objects-across-languages)
+extends the currency exercise alongside hosted packaging. The first useful
+result is a generic inspector that can invoke an existing Rust method. The full
+exercise ends with the same note placement after an author edits behaviour in
+the workbench and switches to Rust.
+
+[Proposed ADR 0020](adrs/adr-0020-bind-behaviour-through-object-protocols.md)
+keeps binding selection in the trusted host. The
+[object protocol](object-protocol-design.md) defines reflection, dispatch and
+replacement. The [workbench](developer-workbench-design.md) owns the browser,
+workspace documents, resource preview and debugger. The
+[language toolkit](language-toolkit-design.md) describes executable binding
+experiments and gates for compilation and distribution.
+
+These drafts preserve ADR 0016's compact currency entry path and the separation
+between Clerestory and Enfilade. Neither the application substrate nor an
+ordinary document viewer needs the language toolkit. Opening a project cannot
+authorize code activation.
+
 ## 10. Storage and evolution
 
 The object store persists envelopes separately from provider-owned payloads. An
