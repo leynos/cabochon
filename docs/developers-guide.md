@@ -865,3 +865,28 @@ Run `cargo test -p cabochon-store` on Linux with GNU `timeout` available. The
 interruption test launches the ignored writer in a private directory. The child
 exits during preparation or after publication. The parent checks both linked
 objects and the receipt twice across separate reopens.
+
+### Installing currency declarations
+
+Pass up to 4,096 bytes of UTF-8 to `cabochon_currency::Definition::parse`. The
+[example](../crates/cabochon-currency/currency.selectors) declares two roles
+and two positive rational presentation rates. Direct Rust calls
+`Definition::new` with the same role names and `Presentation::new` values. Use
+`Registry::from_declarations(definition.declarations())` to install either
+definition. Discovery and dispatch now return references to owned `Declaration`
+values. Borrow the name with `selector.as_ref()`. Linked components still
+supply static `Registration` entries.
+
+The trusted runtime binds the object and supplies a subject, a grant and an
+active transaction for edits. Call `Invocation::prepare` on a project snapshot,
+retain the resulting receipt and call `Pending::publish`. Compare the decision
+before acknowledging success. A revoked or expired grant at publication records
+an abort. For diagnostics, retain the audit from each step separately. No grant
+is needed to format an amount already returned to the caller.
+
+Version one stores at most 64 KiB of JSON per amount. Keys `base` and `minor`
+hold the uppercase code and signed integer hundredths. Preserve unknown field
+values on edit. Conversion must yield whole hundredths within the signed 64-bit
+range. The display code and sign precede two decimal places. This example
+supplies fixed rates and makes no network calls. Run
+`cargo test -p cabochon-currency` for the provider and output contracts.

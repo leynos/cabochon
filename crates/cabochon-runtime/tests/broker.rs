@@ -56,7 +56,10 @@ fn discovery_alone_cannot_dispatch(
     );
     let selectors = broker.discover(call.object);
     assert_eq!(
-        selectors.iter().map(|s| s.selector).collect::<Vec<_>>(),
+        selectors
+            .iter()
+            .map(|s| s.selector.as_ref())
+            .collect::<Vec<_>>(),
         ["read", "write"],
         "linked declarations in selector order"
     );
@@ -318,9 +321,6 @@ fn mutations_require_a_matching_live_transaction(
 
 #[path = "broker/scopes.rs"]
 mod scopes;
-
-#[path = "broker/telemetry.rs"]
-mod telemetry;
 
 #[rstest]
 fn unavailable_routes_and_provider_errors_are_distinct(

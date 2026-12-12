@@ -165,7 +165,7 @@ impl Host {
 }
 
 impl Driver for Host {
-    type Descriptor = Vec<(&'static str, Access, Kind, Kind)>;
+    type Descriptor = Vec<(String, Access, Kind, Kind)>;
     type Value = Amount;
     type Error = Error;
 
@@ -174,7 +174,7 @@ impl Driver for Host {
             .broker
             .discover(self.object)
             .into_iter()
-            .map(|r| (r.selector, r.access, r.input, r.result))
+            .map(|r| (r.selector.as_ref().to_owned(), r.access, r.input, r.result))
             .collect())
     }
 

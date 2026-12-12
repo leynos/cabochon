@@ -914,3 +914,19 @@ replays committed transaction batches through Enfilade history. Providers
 interpret their own payloads. A resolver follows semantic links independently
 of object availability and presentation. The database is a private adapter
 format. Project transfers use the versioned portable records.
+
+### Runtime declarations and currency exercise
+
+The runtime registry owns validated selector and provider identifiers so
+declaration buffers can be released immediately. Linked inventory entries and
+parsed declarations share one duplicate check. The runtime dispatches through
+that same descriptor. Only trusted composition code installs a registry. A
+declaration cannot issue grants.
+
+The currency provider owns its compact declaration adapter, rational views,
+payload codec and scene construction. A compact declaration supplies data for
+fixed method roles. Direct Rust can construct the same definition. Both paths
+share validation, the authority broker and the local store. Keep presentation
+rates outside object identity. The caller chooses an authenticated principal
+and consent policy. The provider constructs the target call, checks its
+binding, and repeats authorization before publication.

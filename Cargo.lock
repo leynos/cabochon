@@ -744,6 +744,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "cabochon-currency"
+version = "0.1.0"
+dependencies = [
+ "cabochon-burin",
+ "cabochon-enfilade",
+ "cabochon-fonts",
+ "cabochon-lapidary",
+ "cabochon-provider-testkit",
+ "cabochon-runtime",
+ "cabochon-store",
+ "chumsky",
+ "googletest",
+ "hex",
+ "insta",
+ "logos",
+ "monotony",
+ "nutype",
+ "pretty_assertions",
+ "proptest",
+ "rstest",
+ "rstest-bdd",
+ "rstest-bdd-macros",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "cabochon-enfilade"
 version = "0.1.0"
 dependencies = [

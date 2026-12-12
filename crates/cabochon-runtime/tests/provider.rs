@@ -39,7 +39,7 @@ mod behaviour;
 /// Fixture errors cross only the test boundary.
 type Error = Box<dyn std::error::Error>;
 /// Discovery includes the method's input, result and access.
-type Methods = Vec<(&'static str, Access, Kind, Kind)>;
+type Methods = Vec<(String, Access, Kind, Kind)>;
 
 /// Inject one independent defect per test.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -128,8 +128,8 @@ fn sample() -> Result<(Provider, Fixture<Methods, u8>), Error> {
     let fixture = Fixture {
         object,
         descriptor: vec![
-            ("get", Access::Read, Kind::Unit, Kind::Number),
-            ("put", Access::Write, Kind::Number, Kind::Unit),
+            ("get".into(), Access::Read, Kind::Unit, Kind::Number),
+            ("put".into(), Access::Write, Kind::Number, Kind::Unit),
         ],
         before: 7,
         after: 9,
@@ -261,7 +261,7 @@ impl Driver for Provider {
             .discover(self.object)
             .into_iter()
             .filter(|_| self.fault != Fault::Hidden)
-            .map(|r| (r.selector, r.access, r.input, r.result))
+            .map(|r| (r.selector.as_ref().to_owned(), r.access, r.input, r.result))
             .collect())
     }
 

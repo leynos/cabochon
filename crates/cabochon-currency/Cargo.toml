@@ -1,0 +1,39 @@
+[package]
+name = "cabochon-currency"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version = "1.95"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+cabochon-enfilade = { path = "../cabochon-enfilade", version = "0.1.0" }
+cabochon-runtime = { path = "../cabochon-runtime", version = "0.1.0" }
+cabochon-store = { path = "../cabochon-store", version = "0.1.0" }
+cabochon-lapidary = { path = "../cabochon-lapidary", version = "0.1.0" }
+chumsky = { version = "0.13.0", default-features = false, features = ["std"] }
+logos = "0.16.2"
+monotony.workspace = true
+nutype.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+cabochon-burin = { path = "../cabochon-burin", version = "0.1.0" }
+cabochon-fonts = { path = "../cabochon-fonts", version = "0.1.0" }
+cabochon-provider-testkit = { path = "../cabochon-provider-testkit", version = "0.1.0" }
+hex = "0.4.3"
+monotony = { workspace = true, features = ["test-util"] }
+tempfile = "3.27.0"
+pretty_assertions.workspace = true
+googletest.workspace = true
+insta.workspace = true
+proptest.workspace = true
+rstest.workspace = true
+rstest-bdd.workspace = true
+rstest-bdd-macros.workspace = true

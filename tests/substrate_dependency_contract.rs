@@ -15,6 +15,7 @@ fn check_edges(package: &str, actual: &BTreeSet<&str>) -> Result<(), String> {
         "cabochon" | "cabochon-fonts" => BTreeSet::new(),
         "cabochon-hello-window" => sample_edges(),
         "cabochon-store" => store_edges(),
+        "cabochon-currency" => currency_edges(),
         "cabochon-clerestory-hosted" => host_edges(),
         "cabochon-clerestory" => BTreeSet::from([
             "unicode-segmentation",
@@ -100,6 +101,7 @@ fn workspace_respects_substrate_boundaries() {
             "cabochon-provider-testkit",
             "cabochon-runtime",
             "cabochon-store",
+            "cabochon-currency",
             "cabochon-substrate-testkit"
         ]),
         "every workspace member needs an explicit dependency policy"
@@ -182,6 +184,23 @@ fn store_edges() -> BTreeSet<&'static str> {
         "serde_path_to_error",
         "memchr",
         "uuid",
+        "thiserror",
+    ])
+}
+
+/// Projection ends at a scene. The application supplies output devices.
+fn currency_edges() -> BTreeSet<&'static str> {
+    BTreeSet::from([
+        "cabochon-enfilade",
+        "cabochon-runtime",
+        "cabochon-store",
+        "cabochon-lapidary",
+        "chumsky",
+        "logos",
+        "monotony",
+        "nutype",
+        "serde",
+        "serde_json",
         "thiserror",
     ])
 }

@@ -168,8 +168,18 @@ impl Example {
     fn fixture(&self) -> Result<Fixture<<Host as Driver>::Descriptor, Amount>, Error> {
         Ok(Fixture {
             descriptor: vec![
-                ("amount.read", Access::Read, Kind::Unit, Kind::Currency),
-                ("amount.replace", Access::Write, Kind::Currency, Kind::Unit),
+                (
+                    "amount.read".into(),
+                    Access::Read,
+                    Kind::Unit,
+                    Kind::Currency,
+                ),
+                (
+                    "amount.replace".into(),
+                    Access::Write,
+                    Kind::Currency,
+                    Kind::Unit,
+                ),
             ],
             object: token(&self.object)?,
             before: self.amount(self.minor),
