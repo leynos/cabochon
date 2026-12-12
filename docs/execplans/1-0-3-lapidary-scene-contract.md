@@ -489,10 +489,10 @@ Not started.
 
 ## Context and orientation
 
-The repository today holds one Rust package, `cabochon`, with `src/lib.rs` (a
-`greet()` function) and `src/main.rs`. The tests under `tests/` check the build
-standard: the Makefile, CI workflows, linker provisioning, and release routing.
-There is no workspace, no substrate code, and no prover tooling.
+At approval, the repository held one Rust package, `cabochon`, with
+`src/lib.rs` and `src/main.rs`. The workspace now also contains
+`cabochon-lapidary` and `cabochon-substrate-testkit`. Tests under `tests/`
+check the build standard, dependency boundaries and prover tooling.
 
 Governing documents: `docs/cabochon-design.md` §3 (GEM-derived invariants),
 §7.1, §8.3 (Lapidary), §8.9, and §13.1 (VDI conformance tests);
@@ -507,11 +507,12 @@ Build and quality gates live in `Makefile`. `make check-fmt` checks Rust and
 Markdown formatting, `make lint` runs rustdoc, Clippy, and Whitaker, and
 `make test` runs `cargo nextest` with
 `--workspace --all-targets --all-features` and then the doctests, so new member
-crates join every gate automatically. `.cargo/config.toml` selects the
-Cranelift backend, the parallel frontend, and the pinned `mold` linker;
-`prover-tools kani exec` overrides that selection for the Kani child only
-(constraint C13). Compilation passes through a shared admission queue
-(`build-limits-rustc`); a waiting build is not hung.
+crates join every gate automatically. For development, `.cargo/config.toml`
+selects LLVM, eight parallel rustc frontend threads and the pinned `mold`
+linker on Linux. Cranelift remains opt-in. The historical approval under C13
+assumed Cranelift would be the default. The pinned `prover-tools kani exec`
+runs with the current repository configuration. Compilation passes through a
+shared admission queue (`build-limits-rustc`). A build may wait for a slot.
 
 Terms:
 
