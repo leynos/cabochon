@@ -227,7 +227,8 @@ install-kani: ## Install the pinned Kani release and its Z3 solver
 
 kani: ## Run the Kani harnesses for the Lapidary kernels
 	$(PROVER_TOOLS) kani check-version --repo-root .
-	PATH="$(CURDIR)/.verus/z3:$$PATH" $(PROVER_TOOLS) kani exec --installation "$(KANI_INSTALLATION)" --cwd crates/cabochon-lapidary \
+	CABOCHON_KANI_Z3="$(CURDIR)/.verus/z3/z3" PATH="$(CURDIR)/tools/kani:$$PATH" \
+		$(PROVER_TOOLS) kani exec --installation "$(KANI_INSTALLATION)" --cwd crates/cabochon-lapidary \
 		--extra-arg=--package=cabochon-lapidary
 
 install-verus: ## Install the pinned Verus release and its Z3 solver

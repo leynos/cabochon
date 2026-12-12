@@ -1,8 +1,43 @@
-//! Check arithmetic shift semantics on a sequence of signed scene coordinates.
+//! Verify fixed-point rounding and the lattice bounds of an affine image.
 use vstd::prelude::*;
 
 verus! {
 
+/// A linear contribution attains its extremes at the endpoints, even when
+/// reflection exchanges their order.
+proof fn endpoints(a: int, lo: int, x: int, hi: int)
+    requires lo <= x <= hi,
+    ensures
+        (a * lo <= a * x <= a * hi) || (a * hi <= a * x <= a * lo),
+{
+    assert((a * lo <= a * x <= a * hi) || (a * hi <= a * x <= a * lo))
+        by (nonlinear_arith)
+        requires lo <= x <= hi;
+}
+
+/// Check one row of the transform. The same argument applies to either axis.
+/// Inputs lx, rx, ty and by_last name the included lattice endpoints.
+proof fn corner_enclosure(
+    a: int, b: int, shift: int,
+    lx: int, rx: int, ty: int, by_last: int,
+    x: int, y: int, lower: int, upper: int,
+)
+    requires
+        lx <= x <= rx,
+        ty <= y <= by_last,
+        lower <= (a * lx + b * ty) / 65536 + shift < upper,
+        lower <= (a * lx + b * by_last) / 65536 + shift < upper,
+        lower <= (a * rx + b * ty) / 65536 + shift < upper,
+        lower <= (a * rx + b * by_last) / 65536 + shift < upper,
+    ensures
+        lower * 65536 <= a * x + b * y + shift * 65536 < upper * 65536,
+        lower <= (a * x + b * y) / 65536 + shift < upper,
+{
+    endpoints(a, lx, x, rx);
+    endpoints(b, ty, y, by_last);
+}
+
+/// Bound the scaled result and relate the arithmetic shift to floor division.
 proof fn shift_bounds(p: i128, q: i128)
     requires
         -302231454903657293676544 <= p <= 302231454903657293676544,

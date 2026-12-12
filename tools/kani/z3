@@ -1,0 +1,5 @@
+#!/bin/sh
+# The default bit-vector strategy exceeded the fixed-point proof budget.
+# Keep the alternate strategy local to Kani and preserve the caller's argv.
+set -eu
+exec "${CABOCHON_KANI_Z3:?missing pinned solver path}" smt.bv.solver=2 "$@"
