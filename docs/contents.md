@@ -5,6 +5,8 @@ set.
 
 ## Project guides
 
+- [Lapidary scene document version 1](lapidary-scene-document-v1.md) specifies
+  the exchange format for scene authors.
 - [User guide](users-guide.md) explains how to use the generated project and
   its public build and test commands.
 - [Developer guide](developers-guide.md) explains the local workflow and

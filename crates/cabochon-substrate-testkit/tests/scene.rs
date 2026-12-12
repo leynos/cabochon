@@ -54,6 +54,18 @@ fn check(composition: &RefCell<Composition>) {
     state.result = state.page.as_ref().map(Scene::validate);
 }
 
+#[when("the page is exchanged as a scene document")]
+fn exchange(composition: &RefCell<Composition>) -> Result<(), Box<dyn std::error::Error>> {
+    use cabochon_lapidary::SceneDocument;
+    let mut state = composition.borrow_mut();
+    let page = state.page.as_ref().ok_or("missing parent page")?;
+    let encoded = SceneDocument::encode(page)?;
+    let imported = SceneDocument::decode(&encoded)?;
+    pretty_assertions::assert_eq!(&imported, page, "placement changed");
+    state.page = Some(imported);
+    Ok(())
+}
+
 #[then("both placements may reuse the child root identifier")]
 fn accepted(composition: &RefCell<Composition>) {
     assert_eq!(

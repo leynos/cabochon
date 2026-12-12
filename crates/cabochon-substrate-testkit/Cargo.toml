@@ -11,6 +11,10 @@ repository.workspace = true
 workspace = true
 
 [dev-dependencies]
+png.workspace = true
+sha2.workspace = true
+insta.workspace = true
+proptest.workspace = true
 cabochon-lapidary = { path = "../cabochon-lapidary" }
 googletest.workspace = true
 pretty_assertions.workspace = true

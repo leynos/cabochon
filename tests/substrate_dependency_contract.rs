@@ -13,7 +13,7 @@ use rstest::rstest;
 fn check_edges(package: &str, actual: &BTreeSet<&str>) -> Result<(), String> {
     let expected = match package {
         "cabochon" | "cabochon-substrate-testkit" => BTreeSet::new(),
-        "cabochon-lapidary" => BTreeSet::from(["thiserror"]),
+        "cabochon-lapidary" => BTreeSet::from(["base64", "serde", "serde_json", "thiserror"]),
         _ => return Err(format!("add a dependency policy for {package}")),
     };
     if *actual != expected {
@@ -54,7 +54,7 @@ fn workspace_respects_substrate_boundaries() {
 #[case("cabochon-substrate-testkit")]
 #[case("other-renderer")]
 fn unlisted_dependencies_name_the_rule_to_repair(#[case] name: &str) {
-    let edges = BTreeSet::from(["thiserror", name]);
+    let edges = BTreeSet::from(["base64", "serde", "serde_json", "thiserror", name]);
     let error =
         check_edges("cabochon-lapidary", &edges).expect_err("unexpected dependency accepted");
     assert!(
