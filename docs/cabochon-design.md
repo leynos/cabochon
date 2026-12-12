@@ -821,3 +821,11 @@ clipboard metadata identify visible, excluded commands by zero-based paint
 ordinal in `screen-only-N` keywords. These are descriptive markers. Only the
 print workstation guarantees exclusion. Its output is prepared with Krilla's
 PDF/A-2b validation. No physical print job is submitted.
+
+### Resource compiler implementation for section 8.2
+
+Escutcheon owns resource identifiers, version checking and cross-references.
+Only the compiler reads a resource source. A host supplies an in-memory bundle
+or a directory capability. The application and the standalone checker use the
+same schema and diagnostics. Clerestory owns placement and routing. See
+[ADR 0010](adrs/adr-0010-compile-application-resources.md).

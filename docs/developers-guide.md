@@ -724,3 +724,16 @@ translates scene coordinates, annotations and font keys into PDF types. It uses
 the shared image budget and the resolved glyphs. A document owns its font
 index, marked content identifiers and decoded pixel allowance. Discard the
 complete job on failure. Printer selection and spooling belong to a host.
+
+### Check application declarations
+
+Run `cargo test -p cabochon-escutcheon` on the pinned nightly. The KDL 2 parser
+requires Rust 1.95. It uses source spans with its default serialization feature
+disabled. The `ResourceSource` adapters accept at most 256 entries per listing
+and 256 KiB per file. Use portable relative paths up to 256 bytes. A manifest
+permits at most 128 opening braces and 32 block comment openers, including
+those inside strings, before parsing. A layout has at most 16 levels. The
+compiler reports at most 128 structural issues with one-based lines and
+columns. The reserved commands are `dialog.ok`, `dialog.cancel` and
+`window.close`. Resolve shortcuts at application scope. Pass the fallback chord
+from the same physical event when the active keyboard layout requires it.

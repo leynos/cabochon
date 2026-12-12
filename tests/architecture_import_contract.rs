@@ -22,6 +22,9 @@ type Error = Box<dyn std::error::Error>;
 
 /// The Lapidary model is free of serialization and proof-specific types.
 fn permitted(package: &str, module: &str, external: &str) -> bool {
+    if package == "cabochon-escutcheon" {
+        return resource_dependency(module, external);
+    }
     if package == "cabochon-fonts" {
         return false;
     }
@@ -131,7 +134,10 @@ impl<'ast> Visit<'ast> for Inspector<'_> {
         if self.testing || !attr.path().is_ident("expect") {
             return;
         }
-        if self.package == "cabochon-burin" && self.module == "float_boundary" {
+        if matches!(
+            (self.package, self.module),
+            ("cabochon-burin", "float_boundary") | ("cabochon-escutcheon", "icon/float_boundary")
+        ) {
             return;
         }
         let syn::Meta::List(meta) = &attr.meta else {
@@ -217,7 +223,10 @@ fn workspace_imports_match_module_ownership() -> Result<(), Error> {
             .collect();
         for (file, text) in sources(&source, Utf8Path::new("."))? {
             let relative = file.trim_start_matches("./").trim_end_matches(".rs");
-            let module = if package.name.as_str() == "cabochon-burin" {
+            let module = if matches!(
+                package.name.as_str(),
+                "cabochon-burin" | "cabochon-escutcheon"
+            ) {
                 relative
             } else {
                 relative.split('/').next().unwrap_or_default()
@@ -293,4 +302,32 @@ fn bare_values_are_not_dependency_paths(#[case] source: &str, #[case] clean: boo
         clean,
         "unexpected import findings for {source}"
     );
+}
+
+#[rstest]
+#[case("kdl", "model", "use dep::KdlNode;")]
+#[case("cap-std", "parse", "use dep::fs_utf8;")]
+#[case("camino", "model", "use dep::Utf8Path;")]
+#[case("serde", "parse", "use dep::Serialize;")]
+#[case("usvg", "model", "use dep::Tree;")]
+#[case("fluent-bundle", "icon", "use dep::FluentResource;")]
+#[case("usvg", "icon", "#[expect(clippy::float_arithmetic)] fn f(){}")]
+fn reject_resource_leaks(#[case] name: &str, #[case] module: &str, #[case] source: &str) {
+    let aliases = Aliases::from([("dep".into(), name.into())]);
+    let issues = evaluate("cabochon-escutcheon", module, &aliases, source).expect("parse probe");
+    assert!(!issues.is_empty(), "accepted {source} in {module}");
+}
+
+/// Constrain resource syntax, localization and I/O to their adapters.
+fn resource_dependency(module: &str, external: &str) -> bool {
+    let root = module.split('/').next().unwrap_or_default();
+    match external {
+        "cabochon-lapidary" | "thiserror" => true,
+        "cap-std" | "camino" => root == "source" || module == "bin/escutcheon-check",
+        "kdl" => root == "parse",
+        "usvg" => root == "icon",
+        "fluent-bundle" | "fluent-pseudo" | "unic-langid" => root == "l10n",
+        "metrics" | "tracing" => root == "observe",
+        _ => false,
+    }
 }
