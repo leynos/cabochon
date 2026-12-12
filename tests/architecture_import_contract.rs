@@ -243,3 +243,19 @@ fn isolate_headless(#[case] source: &str) {
         evaluate("cabochon-clerestory", "session", &Aliases::new(), source).expect("valid probe");
     assert!(!issues.is_empty(), "accepted adapter dependency {source}");
 }
+
+#[rstest]
+#[case("clap")]
+#[case("serde_json")]
+#[case("tracing-subscriber")]
+#[case("logos")]
+#[case("rustix")]
+fn reject_application_leaks(#[case] name: &str) {
+    let aliases = Aliases::from([("dep".into(), name.into())]);
+    let issues =
+        evaluate("cabochon-hello-window", "app", &aliases, "use dep::Thing;").expect("parse probe");
+    assert!(
+        !issues.is_empty(),
+        "accepted {name} in the application model"
+    );
+}

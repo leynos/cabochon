@@ -1,0 +1,6 @@
+---
+source: crates/cabochon-hello-window/tests/application/behaviour.rs
+expression: out
+---
+window="Hello, Cabochon" menus=["File", "View", "Help"] accessibility_nodes=25
+shell=headless windows=1 frames=1

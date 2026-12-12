@@ -52,7 +52,7 @@ pub(crate) struct Presentation {
     /// Full scene.
     pub scene: Scene,
     /// Exportable document without window chrome.
-    pub document: Arc<Scene>,
+    pub document: Arc<crate::DocumentSnapshot>,
     /// Window semantics.
     pub tree: AccessibilityTree,
     /// Active insertion point for host input methods.
@@ -121,9 +121,13 @@ impl Furniture<'_> {
         pass: &mut Pass,
         view: &ViewContext,
         app: &impl Application,
-    ) -> Result<(Arc<Scene>, AccessibleNode), SessionError> {
+    ) -> Result<(Arc<crate::DocumentSnapshot>, AccessibleNode), SessionError> {
         let (scene, mut node) = self.document(app.content(view))?;
         let page = Arc::new(scene);
+        let document = Arc::new(crate::DocumentSnapshot {
+            scene: page.clone(),
+            controls: node.clone(),
+        });
         let x = if self.rtl() && self.nav.inspector {
             256
         } else {
@@ -157,7 +161,7 @@ impl Furniture<'_> {
             scene: page.clone(),
         };
         pass.paint.scene.root.children.push(Node::Subscene(child));
-        Ok((page, node))
+        Ok((document, node))
     }
 
     /// The status band remains on the bottom edge.

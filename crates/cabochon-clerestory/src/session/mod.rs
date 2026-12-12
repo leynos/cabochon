@@ -74,6 +74,8 @@ struct Delivery<'a> {
 
 /// State for one logical and host window pair.
 struct Surface {
+    /// Export commands must see the exact page last delivered to the host.
+    document: Option<Arc<crate::DocumentSnapshot>>,
     /// State for the current text input focus visit.
     editor: Option<editing::Editor>,
     /// Logical instance.
@@ -155,6 +157,7 @@ impl<A: Application> Session<A> {
         self.windows.insert(
             host,
             Surface {
+                document: None,
                 editor: None,
                 id,
                 key: key.to_owned(),

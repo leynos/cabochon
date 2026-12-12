@@ -10,9 +10,9 @@ use proptest::prelude::*;
 use rstest::{fixture, rstest};
 
 type Error = Box<dyn std::error::Error>;
-const MANIFEST: &str = include_str!("fixtures/hello-window/hello.escutcheon.kdl");
-const STRINGS: &str = include_str!("fixtures/hello-window/locales/en-GB/hello.ftl");
-const ICON: &str = include_str!("fixtures/hello-window/icons/hello.svg");
+const MANIFEST: &str = include_str!("../../cabochon-hello-window/resources/hello.escutcheon.kdl");
+const STRINGS: &str = include_str!("../../cabochon-hello-window/resources/locales/en-GB/hello.ftl");
+const ICON: &str = include_str!("../../cabochon-hello-window/resources/icons/hello.svg");
 
 /// Collect an embedded bundle with a deliberately incomplete translation.
 fn embedded(messages: &str, svg: &str) -> Result<MemorySource, ResourceReadError> {
@@ -109,7 +109,7 @@ fn directory_matches_embedded(
     let chain = LocaleChain::new(&["fr-CA", "fr", "fr", "en-GB"])?;
     let a = compile(&source?, &chain)?;
     let b = compile(
-        &DirectorySource::open("tests/fixtures/hello-window")?,
+        &DirectorySource::open("../cabochon-hello-window/resources")?,
         &chain,
     )?;
     assert_eq!(
@@ -209,8 +209,8 @@ fn reject_locale_and_directory() -> Result<(), Error> {
 }
 
 #[rstest]
-#[case(&["tests/fixtures/hello-window"],true,"ok: 9 commands, 3 menus")]
-#[case(&["tests/fixtures/hello-window","--locale","ar-XB"],true,"1 icon")]
+#[case(&["../cabochon-hello-window/resources"],true,"ok: 9 commands, 3 menus")]
+#[case(&["../cabochon-hello-window/resources","--locale","ar-XB"],true,"1 icon")]
 #[case(&["tests/fixtures/broken/dangling-command"],false,"test.escutcheon.kdl:3:10 Reference unknown resource file.frobnicate")]
 #[case(&[],false,"usage:")]
 fn checker(
