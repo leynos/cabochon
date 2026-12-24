@@ -144,18 +144,33 @@ pub open spec fn touches(rect: Rect, origin: Point, steps: u32, x: int, y: int, 
         && meets(projected(rect.low().y, origin.y, steps), projected(rect.high().y, origin.y, steps), y, margin)
 }
 
+/// The last pixel boundary at or before an exact position.
+pub open spec fn is_floor(edge: int, exact: int) -> bool {
+    edge * PIXEL <= exact < (edge + 1) * PIXEL
+}
+
+/// The first pixel boundary at or after an exact position.
+pub open spec fn is_ceiling(edge: int, exact: int) -> bool {
+    (edge - 1) * PIXEL < exact <= edge * PIXEL
+}
+
+/// Each edge is the nearest boundary that does not cut the projection.
+pub open spec fn encloses(rect: Rect, origin: Point, steps: u32, pixels: PixelRect) -> bool {
+    &&& is_floor(pixels.left as int, projected(rect.low().x, origin.x, steps))
+    &&& is_floor(pixels.top as int, projected(rect.low().y, origin.y, steps))
+    &&& is_ceiling(pixels.right as int, projected(rect.high().x, origin.x, steps))
+    &&& is_ceiling(pixels.bottom as int, projected(rect.high().y, origin.y, steps))
+}
+
 /// Floor minimum edges and ceil maximum edges, without a margin.
 pub fn snapped(rect: Rect, origin: Point, steps: u32) -> (pixels: PixelRect)
     ensures
+        encloses(rect, origin, steps, pixels),
         -0x2000_0000_0000_0000 < pixels.left,
         -0x2000_0000_0000_0000 < pixels.top,
         pixels.right < 0x2000_0000_0000_0000,
         pixels.bottom < 0x2000_0000_0000_0000,
         forall|x: int, y: int| #[trigger] touches(rect, origin, steps, x, y, 0) ==> pixels.has(x, y),
-        forall|x: int, y: int| #[trigger] touches(rect, origin, steps, x, y, 1) ==> {
-            &&& pixels.left - 1 <= x < pixels.right + 1
-            &&& pixels.top - 1 <= y < pixels.bottom + 1
-        },
 {
     let (low, high) = (rect.min(), rect.max());
     let left = Position::project(low.x, origin.x, steps);
@@ -174,10 +189,7 @@ pub fn snapped(rect: Rect, origin: Point, steps: u32) -> (pixels: PixelRect)
 /// rectangle lies in the snapped rectangle once each edge moves outwards.
 pub proof fn margin_covers(rect: Rect, origin: Point, steps: u32, pixels: PixelRect, wider: PixelRect)
     requires
-        forall|x: int, y: int| #[trigger] touches(rect, origin, steps, x, y, 1) ==> {
-            &&& pixels.left - 1 <= x < pixels.right + 1
-            &&& pixels.top - 1 <= y < pixels.bottom + 1
-        },
+        encloses(rect, origin, steps, pixels),
         wider.left == pixels.left - 1,
         wider.top == pixels.top - 1,
         wider.right == pixels.right + 1,

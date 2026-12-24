@@ -108,15 +108,78 @@ impl Reading {
     }
 }
 
+/// The verdict on a well-formed length. Both faults can apply to one value, so
+/// the order is part of the contract: an excessive whole part is out of range,
+/// then a remainder is inexact, then an excessive total is out of range.
+pub open spec fn settles(r: Reading, result: Result<Emu, Fault>) -> bool {
+    let excessive = numeral(r.whole) * r.scale > LIMIT;
+    let exact = r.numerator() % r.denominator() == 0;
+    match result {
+        Ok(length) => {
+            &&& -LIMIT <= length.count() <= LIMIT
+            &&& length.count() * r.denominator()
+                == if r.negative { -r.numerator() } else { r.numerator() }
+        },
+        Err(Fault::Inexact) => !excessive && !exact,
+        Err(Fault::Range) => excessive || (exact && r.numerator() > LIMIT * r.denominator()),
+        Err(Fault::Syntax) => false,
+    }
+}
+
 /// Exactly the representable readings are accepted, without rounding.
 pub open spec fn decodes(text: Seq<u8>, result: Result<Emu, Fault>) -> bool {
-    match (reading(text), result) {
-        (None, Err(Fault::Syntax)) => true,
-        (Some(r), Ok(length)) => length.count() * r.denominator()
-            == if r.negative { -r.numerator() } else { r.numerator() },
-        (Some(r), Err(Fault::Inexact)) => r.numerator() % r.denominator() != 0,
-        (Some(r), Err(Fault::Range)) => r.numerator() > LIMIT * r.denominator(),
-        _ => false,
+    match reading(text) {
+        None => result == Err::<Emu, Fault>(Fault::Syntax),
+        Some(r) => settles(r, result),
+    }
+}
+
+/// An accepted length satisfies neither fault.
+proof fn accepted_has_no_fault(r: Reading, length: Emu)
+    requires
+        settles(r, Ok(length)),
+        r.scale >= 1,
+        numeral(r.fraction) >= 0,
+    ensures
+        !settles(r, Err(Fault::Inexact)),
+        !settles(r, Err(Fault::Range)),
+{
+    let (w, f, t) = (numeral(r.whole), numeral(r.fraction), r.denominator());
+    let size = if r.negative { -length.count() } else { length.count() };
+    tens_positive(r.fraction.len());
+    assert(r.numerator() == size * t) by (nonlinear_arith)
+        requires
+            length.count() * t == if r.negative { -r.numerator() } else { r.numerator() },
+            size == if r.negative { -length.count() } else { length.count() };
+    vstd::arithmetic::div_mod::lemma_mod_multiples_basic(size, t);
+    assert(size * t <= LIMIT * t) by (nonlinear_arith) requires size <= LIMIT, t > 0;
+    assert(w * r.scale <= size) by (nonlinear_arith)
+        requires (w * t + f) * r.scale == size * t, f >= 0, r.scale >= 1, t > 0;
+}
+
+/// Every text has at most one verdict, so the contract fixes each fault.
+pub proof fn verdict_is_unique(text: Seq<u8>, a: Result<Emu, Fault>, b: Result<Emu, Fault>)
+    requires decodes(text, a), decodes(text, b),
+    ensures
+        match (a, b) {
+            (Ok(x), Ok(y)) => x.count() == y.count(),
+            (Err(x), Err(y)) => x == y,
+            _ => false,
+        },
+{
+    if let Some(r) = reading(text) {
+        tens_positive(r.fraction.len());
+        prefix_is_smaller(r.fraction, 0);
+        match (a, b) {
+            (Ok(x), Ok(y)) => {
+                let t = r.denominator();
+                assert(x.count() == y.count()) by (nonlinear_arith)
+                    requires x.count() * t == y.count() * t, t > 0;
+            },
+            (Ok(x), _) => accepted_has_no_fault(r, x),
+            (_, Ok(y)) => accepted_has_no_fault(r, y),
+            _ => {},
+        }
     }
 }
 

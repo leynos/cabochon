@@ -277,17 +277,7 @@ fn total(negative: bool, whole: &[u8], fraction: &[u8], scale: i64) -> (result: 
         digits(whole@),
         forall|i: int| 0 <= i < fraction@.len() ==> is_digit(#[trigger] fraction@[i]),
         1 <= scale <= 914_400,
-    ensures
-        ({
-        let read = parts(negative, whole@, fraction@, scale as int);
-        match result {
-            Ok(length) => length.count() * read.denominator()
-                == if negative { -read.numerator() } else { read.numerator() },
-            Err(Fault::Inexact) => read.numerator() % read.denominator() != 0,
-            Err(Fault::Range) => read.numerator() > LIMIT * read.denominator(),
-            Err(Fault::Syntax) => false,
-        }
-        }),
+    ensures settles(parts(negative, whole@, fraction@, scale as int), result),
 {
     let ghost read = parts(negative, whole@, fraction@, scale as int);
     let ghost (w, f, t, s) =
@@ -300,16 +290,13 @@ fn total(negative: bool, whole: &[u8], fraction: &[u8], scale: i64) -> (result: 
         assert(f * s >= 0) by (nonlinear_arith) requires f >= 0, s >= 1;
     }
     let Some(count) = read_whole(whole) else {
-        assert((w * s) * t + f * s > LIMIT * t) by (nonlinear_arith)
-            requires w > LIMIT, s >= 1, t > 0, f * s >= 0;
+        assert(w * s > LIMIT) by (nonlinear_arith) requires w > LIMIT, s >= 1;
         return Err(Fault::Range);
     };
     assert(0 <= count * scale <= LIMIT * 914_400) by (nonlinear_arith)
         requires 0 <= count <= LIMIT, 1 <= scale <= 914_400;
     let base = i128::from(count) * i128::from(scale);
     if base > i128::from(LIMIT) {
-        assert((w * s) * t + f * s > LIMIT * t) by (nonlinear_arith)
-            requires w * s > LIMIT, t > 0, f * s >= 0;
         return Err(Fault::Range);
     }
     let Some(part) = read_fraction(fraction, scale) else {
@@ -326,6 +313,7 @@ fn total(negative: bool, whole: &[u8], fraction: &[u8], scale: i64) -> (result: 
                 read.numerator() == (w * s) * t + f * s,
                 part * t == f * s,
                 magnitude == w * s + part;
+        vstd::arithmetic::div_mod::lemma_mod_multiples_basic(magnitude as int, t);
         assert(magnitude > LIMIT ==> magnitude * t > LIMIT * t) by (nonlinear_arith)
             requires t > 0;
         assert((-magnitude) * t == -(magnitude * t)) by (nonlinear_arith);

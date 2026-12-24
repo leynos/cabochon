@@ -222,3 +222,28 @@ fn fraction_can_cross_the_coordinate_limit(
         "the full signed length must fit for {text}"
     );
 }
+
+/// Several faults can describe one text. The order of the checks is public.
+#[rstest]
+#[case::malformed_and_large("9999999999999999999999.pt", LengthParseError::InvalidSyntax)]
+#[case::large_whole_part(
+    "140737488355329.00001pt",
+    LengthParseError::LengthOutOfRange(LengthOutOfRange)
+)]
+#[case::large_scaled_part(
+    "11081691997.00001pt",
+    LengthParseError::LengthOutOfRange(LengthOutOfRange)
+)]
+#[case::large_total_with_remainder("11081691996.99999pt", LengthParseError::InexactLength)]
+#[case::distant_digit(
+    "1.0000000000000000000000000000000000000001pt",
+    LengthParseError::InexactLength
+)]
+fn overlapping_faults_have_one_verdict(
+    #[case] magnitude: &str,
+    #[case] expected: LengthParseError,
+    #[values("", "-")] sign: &str,
+) {
+    let text = format!("{sign}{magnitude}");
+    assert_eq!(Emu::parse(&text), Err(expected), "wrong fault for {text}");
+}
