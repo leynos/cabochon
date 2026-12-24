@@ -77,11 +77,12 @@ fn dry_run(
 /// Builds one command-line Make variable assignment.
 fn assignment(name: &str, value: &str) -> String { format!("{name}={value}") }
 
-/// Returns each printed invocation that uses the controlled Cargo executable.
+/// Returns each printed compiling command. The locked fetch has no route.
 fn cargo_lines(stdout: &str) -> Vec<&str> {
-    stdout
-        .lines()
-        .filter(|line| line.split_whitespace().any(|word| word == "probe-cargo"))
+    let uses_cargo = |line: &&str| line.split_whitespace().any(|word| word == "probe-cargo");
+    let commands = stdout.lines().filter(uses_cargo);
+    commands
+        .filter(|line| *line != "probe-cargo fetch --locked")
         .collect()
 }
 
@@ -300,12 +301,9 @@ fn test_checks_nextest_and_doctest_routes_separately() {
         None,
     )
     .expect("run the test dry-run");
-    successful_route(
-        &output,
-        &[NATIVE_LINUX, NON_LINUX, NATIVE_LINUX],
-        NATIVE_LINUX,
-    )
-    .expect("the warm-up, nextest and doctests should retain their distinct routes");
+    let routes = [NATIVE_LINUX, NON_LINUX, NATIVE_LINUX];
+    successful_route(&output, &routes, NATIVE_LINUX)
+        .expect("the warm-up, nextest and doctests should retain their distinct routes");
 }
 
 /// Cases where an invalid later Cargo route must stop all compilation.

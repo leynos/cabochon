@@ -228,11 +228,12 @@ project:
     `DYLINT_RUSTFLAGS="-D warnings"`. The Cargo target flags default to
     `--workspace --all-targets --all-features`. Documentation warnings, Clippy
     warnings, and Whitaker findings fail the command.
-  - `make test` first runs `make warm-test-builds`, which compiles the
-    dependencies of builds that tests start. It then runs `cargo nextest run`
-    when `cargo-nextest` is installed and `cargo test` otherwise. It uses the
-    default Cargo target flags (`--workspace --all-targets --all-features`) and
-    composes `-D warnings` into `RUSTFLAGS`. It then runs
+  - `make test` first runs `make warm-test-builds`, which fetches and compiles
+    the dependencies of builds that tests start. It then runs
+    `cargo nextest run` when `cargo-nextest` is installed and `cargo test`
+    otherwise. It uses the default Cargo target flags
+    (`--workspace --all-targets --all-features`) and composes `-D warnings`
+    into `RUSTFLAGS`. It then runs
     `cargo test --doc --workspace --all-features` separately with the same
     warnings denied.
   - Use `make fmt` to apply the Rust and Markdown formatting fixes reported by

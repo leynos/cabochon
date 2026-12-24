@@ -95,11 +95,33 @@ impl Inspector<'_> {
     }
 }
 
+/// Confine a test-only attribute to the node that carries it. Otherwise a
+/// test-only method would exempt the production methods that follow it.
+macro_rules! confine_test_configuration {
+    ($($visitor:ident: $node:ty),+ $(,)?) => {
+        $(fn $visitor(&mut self, node: $node) {
+            let prior = self.testing;
+            visit::$visitor(self, node);
+            self.testing = prior;
+        })+
+    };
+}
+
 impl<'ast> Visit<'ast> for Inspector<'_> {
-    fn visit_item(&mut self, item: &'ast Item) {
-        let prior = self.testing;
-        visit::visit_item(self, item);
-        self.testing = prior;
+    confine_test_configuration! {
+        visit_item: &'ast Item,
+        visit_impl_item: &'ast syn::ImplItem,
+        visit_trait_item: &'ast syn::TraitItem,
+        visit_foreign_item: &'ast syn::ForeignItem,
+        visit_field: &'ast syn::Field,
+        visit_variant: &'ast syn::Variant,
+        visit_stmt: &'ast syn::Stmt,
+        visit_arm: &'ast syn::Arm,
+        visit_expr: &'ast syn::Expr,
+        visit_field_value: &'ast syn::FieldValue,
+        visit_field_pat: &'ast syn::FieldPat,
+        visit_fn_arg: &'ast syn::FnArg,
+        visit_generic_param: &'ast syn::GenericParam,
     }
 
     fn visit_item_use(&mut self, item: &'ast syn::ItemUse) {
@@ -249,6 +271,26 @@ fn owning_modules_exist() -> Result<(), Error> {
 #[case("use {other::X,wire::Y};", "serde")]
 #[case("use vstd::prelude::*;", "vstd")]
 #[case("#[expect(clippy::float_arithmetic)] fn f(){}", "float_arithmetic")]
+#[case(
+    "impl S{#[cfg(test)] fn t(){} fn f(){serde_json::to_string(&42);}}",
+    "serde_json"
+)]
+#[case(
+    "trait T{#[cfg(test)] fn t(); fn f(){serde_json::to_string(&42);}}",
+    "serde_json"
+)]
+#[case("struct S{#[cfg(test)] a:u8,b:serde::Value}", "serde")]
+#[case("enum E{#[cfg(test)] A,B(serde::Value)}", "serde")]
+#[case(
+    "fn f(){#[cfg(test)] let a=1;serde_json::to_string(&42);}",
+    "serde_json"
+)]
+#[case(
+    "fn f(){match 1{#[cfg(test)] 0=>{},_=>serde_json::flush()}}",
+    "serde_json"
+)]
+#[case("fn f(#[cfg(test)] a:u8,b:serde::Value){}", "serde")]
+#[case("fn f(){S{#[cfg(test)] a:1,b:serde::VALUE};}", "serde")]
 fn rejects_misplaced_dependency(#[case] source: &str, #[case] expected: &str) {
     let aliases = Aliases::from([
         ("wire".into(), "serde".into()),
@@ -274,6 +316,11 @@ fn accepts_adapter_and_exempts_unit_tests() {
         ("document", "use serde::Serialize;"),
         ("kernel", "use vstd::prelude::*;"),
         ("scene", "#[cfg(test)] mod tests { use serde::Serialize; }"),
+        (
+            "scene",
+            "impl S { fn f() {} #[cfg(test)] fn t() { serde::f(); } }",
+        ),
+        ("scene", "struct S { #[cfg(test)] a: serde::Value }"),
     ] {
         assert!(
             evaluate("cabochon-lapidary", module, &aliases, source)

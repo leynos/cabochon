@@ -103,8 +103,9 @@ fn inherited_backend_override_fails_before_cargo(#[case] key: &str, #[case] valu
 
 /// Scenario: a test starts a Cargo build of its own.
 ///
-/// Invariant: the warm-up fills that build's target directory before the
-/// timed suite, for both the development and the coverage route.
+/// Invariant: the offline warm-up follows a fetch of every locked dependency
+/// and fills that build's target directory before the timed suite, for both the
+/// development and the coverage route.
 #[rstest]
 #[case::development("test", "probe-cargo nextest run", "probe-cargo test")]
 #[case::coverage("coverage", "probe-cargo llvm-cov", "probe-cargo llvm-cov")]
@@ -116,11 +117,12 @@ fn nested_builds_are_warm_before_the_suite(
     let output =
         make(&["--dry-run", target, "CARGO=probe-cargo"]).expect("read the evaluated suite recipe");
     let stdout = String::from_utf8(output.stdout).expect("read Make output");
+    let fetch = stdout.find("probe-cargo fetch --locked");
     let warm = stdout.find("--example warm_test_builds");
     let suite = stdout.find(runner).or_else(|| stdout.find(fallback));
     assert!(
-        warm.is_some() && suite.is_some() && warm < suite,
-        "{target} must warm nested builds before the suite: {stdout}"
+        fetch.is_some() && fetch < warm && warm < suite,
+        "{target} must fetch, then warm nested builds, then run the suite: {stdout}"
     );
 }
 

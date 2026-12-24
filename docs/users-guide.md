@@ -210,8 +210,8 @@ The generated `Makefile` exposes these public targets:
 - `make lint` runs rustdoc, Clippy, and Whitaker with warnings denied.
 - `make test` runs `cargo nextest run` when cargo-nextest is installed and
   falls back to `cargo test` otherwise. All projects also run doctests.
-- `make warm-test-builds` compiles the dependencies of builds that tests start.
-  `make test` and `make coverage` do this first.
+- `make warm-test-builds` fetches and compiles the dependencies of builds that
+  tests start. `make test` and `make coverage` do this first.
 - `make build` builds the debug target.
 - `make release` builds the release target.
 - `make coverage` writes `lcov.info` using `cargo llvm-cov` and `lld`.

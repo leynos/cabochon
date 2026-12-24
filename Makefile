@@ -110,7 +110,8 @@ check-build-tools: ## Verify development build prerequisites
 clean: ## Remove build artefacts
 	$(CARGO) clean
 
-warm-test-builds: check-build-tools ## Compile dependencies of the builds that tests start
+warm-test-builds: check-build-tools ## Fetch and compile dependencies of the builds that tests start
+	$(CARGO) fetch --locked
 	RUSTFLAGS="$${RUSTFLAGS:+$$RUSTFLAGS }$(RUST_FLAGS) $(STANDARD_FRONTEND_FLAG)$(if $(call NEEDS_MOULD,$(BUILD_JOBS)), $(STANDARD_LINKER_FLAG))" $(CARGO) run $(BUILD_JOBS) --example warm_test_builds
 
 test: check-build-tools warm-test-builds ## Run tests with warnings treated as errors
@@ -134,6 +135,7 @@ COVERAGE_ENV = env -u CARGO_ENCODED_RUSTFLAGS \
 
 coverage: ## Generate lcov coverage with lld for llvm-tools compatibility
 	@echo "coverage linker flags: $(COVERAGE_LINKER_FLAGS)"
+	$(COVERAGE_ENV) $(CARGO) fetch --locked
 	$(COVERAGE_ENV) $(CARGO) run --example warm_test_builds
 	$(COVERAGE_ENV) \
 		$(CARGO) llvm-cov --lcov --output-path lcov.info $(TEST_FLAGS)

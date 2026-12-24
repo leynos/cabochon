@@ -59,22 +59,36 @@ fn comments_cannot_trigger_findings() {
     assert!(forbidden(tokens).is_empty(), "comment treated as proof");
 }
 
-/// Collect the token streams of `verus!` invocations.
-fn regions(tokens: TokenStream) -> Vec<TokenStream> {
-    let mut found = Vec::new();
-    let mut trailing = [None, None];
-    for token in tokens {
-        if let TokenTree::Group(group) = &token {
-            if trailing == [Some("verus".to_owned()), Some("!".to_owned())] {
-                found.push(group.stream());
-            } else {
-                found.extend(regions(group.stream()));
+/// A source file divided by whether Verus reads the code.
+#[derive(Default)]
+struct Division {
+    /// Bodies of `verus!` invocations.
+    proved: Vec<TokenStream>,
+    /// Whether a function or implementation appears anywhere else.
+    has_unverified_function: bool,
+}
+
+impl Division {
+    /// Search nested groups, such as module bodies, outside `verus!`.
+    fn read(&mut self, tokens: TokenStream) {
+        let mut trailing = [None, None];
+        for token in tokens {
+            match &token {
+                TokenTree::Group(group)
+                    if trailing == [Some("verus".to_owned()), Some("!".to_owned())] =>
+                {
+                    self.proved.push(group.stream());
+                }
+                TokenTree::Group(group) => self.read(group.stream()),
+                TokenTree::Ident(name) if name == "fn" || name == "impl" => {
+                    self.has_unverified_function = true;
+                }
+                _ => {}
             }
+            let [_, last] = trailing;
+            trailing = [last, Some(token.to_string())];
         }
-        let [_, last] = trailing;
-        trailing = [last, Some(token.to_string())];
     }
-    found
 }
 
 /// Search nested groups for a postcondition.
@@ -92,25 +106,18 @@ fn check_kernel(source: &str) -> Result<(), String> {
     let tokens: TokenStream = source
         .parse()
         .map_err(|error| format!("tokenize: {error}"))?;
-    if mentions_unverified_function(&tokens) {
+    let mut division = Division::default();
+    division.read(tokens);
+    if division.has_unverified_function {
         return Err("move every function inside verus!".to_owned());
     }
-    let proved = regions(tokens);
-    if proved.is_empty() {
+    if division.proved.is_empty() {
         return Err("wrap the kernel in verus!".to_owned());
     }
-    if !proved.into_iter().any(has_contract) {
+    if !division.proved.into_iter().any(has_contract) {
         return Err("state the kernel contract with ensures".to_owned());
     }
     Ok(())
-}
-
-/// Top-level functions and implementations belong inside the macro.
-fn mentions_unverified_function(tokens: &TokenStream) -> bool {
-    tokens
-        .clone()
-        .into_iter()
-        .any(|token| matches!(token, TokenTree::Ident(name) if name == "fn" || name == "impl"))
 }
 
 /// Production kernels verified from their only source.
@@ -152,12 +159,27 @@ fn rust_sources(root: &Dir, prefix: &Utf8Path) -> std::io::Result<Vec<String>> {
     "verus!{fn f() ensures true {}} fn g(){}",
     "move every function inside verus!"
 )]
+#[case(
+    "verus!{fn f() ensures true {}} mod helper{pub fn g(){}}",
+    "move every function inside verus!"
+)]
+#[case(
+    "verus!{fn f() ensures true {}} mod a{mod b{impl S{}}}",
+    "move every function inside verus!"
+)]
 fn incomplete_kernels_fail(#[case] source: &str, #[case] repair: &str) {
     assert_eq!(
         check_kernel(source),
         Err(repair.to_owned()),
         "wrong finding for {source}"
     );
+}
+
+#[rstest]
+#[case("use vstd::prelude::*; verus!{impl S{fn f() ensures true {}}}")]
+#[case("mod inner{verus!{fn f() ensures true {}}}")]
+fn verified_kernels_pass(#[case] source: &str) {
+    assert_eq!(check_kernel(source), Ok(()), "rejected {source}");
 }
 
 #[test]

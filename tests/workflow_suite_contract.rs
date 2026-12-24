@@ -168,23 +168,59 @@ fn build_test_runs_coverage_unconditionally() {
     );
 }
 
+/// For each job that measures coverage, lists its warm-up and coverage steps
+/// in order. A coverage step or a conditional warm-up reads `true`. Jobs stay
+/// separate, because each one starts with its own empty build output.
+fn warm_up_order(workflow: &str) -> Vec<Vec<bool>> {
+    let warm = Command::from_line("make warm-test-builds");
+    Workflow(workflow)
+        .jobs()
+        .iter()
+        .map(Job::steps)
+        .filter(|steps| steps.iter().any(|step| step.uses(COVERAGE_ACTION)))
+        .map(|steps| {
+            steps
+                .iter()
+                .filter(|step| step.uses(COVERAGE_ACTION) || step.runs(warm))
+                .map(|step| step.is_conditional() || step.uses(COVERAGE_ACTION))
+                .collect()
+        })
+        .collect()
+}
+
+#[test]
+fn a_warm_up_in_another_job_does_not_count() {
+    let step = format!("      - uses: {COVERAGE_ACTION}0000\n");
+    let split = format!(
+        "jobs:\n  warm:\n    steps:\n      - run: make warm-test-builds\n  measure:\n    \
+         steps:\n{step}"
+    );
+    assert_eq!(
+        warm_up_order(&split),
+        [[true]],
+        "the measuring job has no warm-up of its own"
+    );
+    let joined = split.replace("  measure:\n    steps:\n", "");
+    assert_eq!(
+        warm_up_order(&joined),
+        [[false, true]],
+        "the measuring job warms its own output"
+    );
+}
+
 #[rstest]
 #[case::pull_request("ci.yml")]
 #[case::main("coverage-main.yml")]
 fn coverage_finds_its_nested_builds_warm(#[case] workflow: &str) {
     let found = workflows().expect("failed to read the workflows");
-    let warm = Command::from_line("make warm-test-builds");
-    let order: Vec<bool> = found
+    let order: Vec<_> = found
         .iter()
         .filter(|(name, _)| name == workflow)
-        .flat_map(|(_, text)| Workflow(text).jobs())
-        .flat_map(|job| job.steps())
-        .filter(|step| step.uses(COVERAGE_ACTION) || step.runs(warm))
-        .map(|step| step.is_conditional() || step.uses(COVERAGE_ACTION))
+        .flat_map(|(_, text)| warm_up_order(text))
         .collect();
     assert_eq!(
         order,
-        [false, true],
+        [[false, true]],
         "{workflow} must always warm nested builds before coverage"
     );
 }
