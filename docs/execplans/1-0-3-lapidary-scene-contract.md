@@ -696,7 +696,7 @@ Upstream artefacts at `main` commit `0de2b57`: `docs/terms-of-reference.md`,
 `TDD-VDI-INVAL` (§13.1).
 
 ```plaintext
-RM-1.0.3 -> TDD-LAP, TDD-VDI-RT -> EP-M1 -> tests/round_trip.rs, OB-LAP-ROUNDTRIP
+RM-1.0.3 -> TDD-LAP, TDD-VDI-RT -> EP-M1 -> cabochon-substrate-testkit/tests/{document,generated}.rs, OB-LAP-ROUNDTRIP
 RM-1.0.3 -> TDD-LAP (hit regions) -> EP-M2, EP-M3 -> OB-LAP-WINDING, OB-LAP-HIT, OB-LAP-RESOLVE
 RM-1.0.3 -> TDD-VDI-INVAL (semantic half) -> EP-M2, EP-M3 -> OB-LAP-DAMAGE, OB-LAP-SNAP
 RM-1.0.3 -> TDD-PRES -> EP-M2 -> OB-LAP-A11Y, OB-LAP-BACKEND (consumed by the 1.0.4 plan)
@@ -1273,8 +1273,8 @@ verification results:: <N> verified, 0 errors
 Focused loops:
 
 ```bash
-cargo nextest run -p cabochon-lapidary --test hit_test_properties
-cargo nextest run -p cabochon-lapidary --test damage_properties
+cargo nextest run -p cabochon-substrate-testkit --test generated hits::
+cargo nextest run -p cabochon-substrate-testkit --test generated damage::
 ```
 
 ## Validation and acceptance
