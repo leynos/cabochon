@@ -404,14 +404,14 @@ and unexpected output remain visible.
 
 Run `make install-kani` and `make install-verus` to provision the versions under
 `tools/` with the revision in `tools/rust-prover-tools/REF`. Run `make kani`
-for Lapidary harnesses and `make verus` for the standalone proof entry point.
-These checks run separately from development builds. Kani uses its own nightly
-and model checker. Both installers provision the pinned Z3 solver. The Kani
-recipe prepends `tools/kani` to the child process search path. Its `z3`
-launcher selects `smt.bv.solver=2` for signed bit-vector proofs and forwards
-all solver arguments to the pinned binary via `CABOCHON_KANI_Z3`. Verus uses
-its release toolchain and an explicit solver path. Neither check establishes
-host linker or rendering behaviour.
+for Lapidary harnesses and `make verus` to prove the production kernels. These
+checks run separately from development builds. Kani uses its own nightly and
+model checker. Both installers provision the pinned Z3 solver. The Kani recipe
+prepends `tools/kani` to the child process search path. Its `z3` launcher
+selects `smt.bv.solver=2` for signed bit-vector proofs and forwards all solver
+arguments to the pinned binary via `CABOCHON_KANI_Z3`. Verus uses its release
+toolchain and an explicit solver path. Neither check establishes host linker or
+rendering behaviour.
 
 ## Lint baseline
 
@@ -554,23 +554,67 @@ and Mondays at 04:17 UTC. It installs the pinned tools and runs `make kani` and
 `make verus` with a one-hour job timeout. It uses the development linker for
 build scripts. The verification toolchains control the checked code.
 
-- Kani checks bounded unit construction, scaling and device projection. The
-  division checks split the parameter space as documented in the
-  [Lapidary plan](execplans/1-0-3-lapidary-scene-contract.md). The
-  configuration test checks the supported Cargo backend positions and compiler
-  routing.
-- Verus verifies the mathematical transform and snapping lemmas,
-  [winding](../verus/lapidary_winding.rs), and
-  [selection and damage](../verus/lapidary_scan.rs). The closed contour model
-  adds a vertex by replacing the closing edge. The reverse scan proves the
-  greatest eligible index. The damage lemma assumes coverage implies
-  containment in the supplied bound and proves equality of the ordered paint
-  sequence outside both changed middles.
-- The `proc-macro2` check rejects trusted proof shortcuts by identifier inside
-  token groups. It does not establish that the abstract functions and Rust
-  implementations coincide. Keep the independent public-boundary tests.
-  Production refinement, completeness of raster coverage and cross-target
-  rendering remain separate obligations.
+- Kani checks each unit constructor over every `i64`, the fixed-point floor over
+  every coefficient and length, and the renderer cutoff. Every cover property
+  must be satisfied. Kani shares no specification with Verus, so it also acts
+  as a cross-check on the quantization kernel.
+- Verus verifies the production kernels in
+  `crates/cabochon-lapidary/src/kernel`.
+  [The proof entry point](../verus/lapidary_proofs.rs) includes those files by
+  path. Cargo compiles the same files, because `verus!` erases specifications.
+  No second copy exists to drift.
+
+### Working on a verified kernel
+
+Put a function in `kernel` only if its correctness must hold for inputs of any
+size and it needs nothing beyond `vstd` and other kernels. Callers outside the
+module must not repeat its arithmetic. Keep public documentation, error types
+and conversions in the owning domain module, such as `geometry` or `mapping`.
+
+- State what a caller may rely on in `ensures`. Avoid `requires` on a function
+  that code outside the kernel calls, because Cargo does not check it.
+- Prefer a type invariant, as `Emu` and `Rect` have, to a repeated range
+  condition.
+- Access slices with `get` and use checked Euclidean division. Clippy applies to
+  the erased code, and `vstd` specifies those forms.
+- Import names used only by specifications under `#[cfg(verus_keep_ghost)]`.
+- Run `make verus`, then the ordinary gates. To check a specification, break the
+  code deliberately and confirm that the proof fails.
+
+`vstd` must match `tools/verus/VERSION` exactly. Update both together.
+`tests/verus_mirror_contract.rs` checks that match, the kernel inventory, the
+shared source path and a contract in each kernel. It also rejects functions
+outside `verus!` and trusted proof shortcuts such as `assume` and
+`external_body`.
+
+### Proof inventory
+
+| Kernel      | Proved                                                       | Not covered                                                  |
+| ----------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| `lattice`   | Coordinate range, non-empty rectangles, membership           | Unit scaling, which Kani checks                              |
+| `decimal`   | Grammar, exactness and rejection for text of any length      | Conversion of faults to public errors                        |
+| `transform` | Exact floor and bounds that enclose every exact image        | Composition, clip corners, continuous ink bounds             |
+| `winding`   | Signed half-open crossings, prefilter, rectangle agreement   | Curve flattening                                             |
+| `hit`       | Clip conjunction, fill rules and the greatest covering index | Construction of regions, `hit_test_all`                      |
+| `damage`    | Equal paint order outside the listed extents                 | That resolved extents contain all ink, global output changes |
+| `device`    | Exact projection, pixel coverage with margin, floored units  | Inverse mapping and Burin's conversion to floating point     |
+
+The damage theorem has two premises that its caller supplies. Equal operations
+must look alike, which holds because `ResolvedItem` derives equality over every
+painting input. Ink must stay inside its extent, which the generated resolution
+suite checks for paths, images and text boxes. The trusted base is Verus, Kani,
+their solvers, the Rust compiler and the `vstd` specifications of standard
+library functions.
+
+### Generated suites
+
+`cargo test -p cabochon-substrate-testkit --test generated` compares the public
+API with an independent recursive interpretation of each scene. The suites use
+a fixed seed and 256 cases. Each names the classes of case it must reach and
+fails if the generator reaches too few, for example fewer than 20% with
+overlapping hit regions. Set `PROPTEST_CASES` for a deeper run. When a new kind
+of content is added, extend `generated/scene.rs`, `generated/oracle.rs` and the
+class lists together.
 
 ## Checking adapter and public type boundaries
 
@@ -580,6 +624,12 @@ metadata maps aliases to package names. Lapidary can name Serde, JSON and
 base64 only under `document`. Paths in macro token streams and derive arguments
 are outside this check. The package dependency test checks every
 non-development edge separately.
+
+Both tests read [one ownership table](../tests/architecture/ownership.rs). To
+admit a dependency, add one row with the package name and the top-level modules
+that may import it. An empty module list allows every module. Add a row for a
+new workspace member as well. Packages whose names contain `enfilade`,
+`runtime` or `portal` stay forbidden even if a row lists them.
 
 The [public interface test](../tests/public_api_contract.rs) uses
 `rustdoc-json` with the repository nightly and `public-api` to inspect

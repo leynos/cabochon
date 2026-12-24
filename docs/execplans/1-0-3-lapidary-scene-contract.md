@@ -5,13 +5,12 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: BLOCKED
+Status: IN PROGRESS
 
-EP-M3 calls for accepting ADR 0009. Its supporting evidence includes
-cross-target rendering, which decision T1 assigns to the subsequent Burin plan.
-The proposed sequencing change is to keep the production proofs here and record
-ADR acceptance with the Burin evidence. Pending that decision, the ADR stays
-proposed and both acceptance gates remain open.
+On 2026-12-24 the maintainer approved the pending sequencing change (decision
+T16) and directed that the remaining proofs and property suites land in this
+pull request (decision T17). ADR 0009 stays proposed here. The 1.0.4 plan
+accepts it with the cross-target evidence that decision T1 assigns to Burin.
 
 The 2026-12-12 maintainer decision consolidates the implementation assigned to
 PR #134, #137–140 and #148–151 into one pull request. The original approved
@@ -57,7 +56,7 @@ arithmetic safe.
 Observable success:
 
 1. `make test` passes, including the new `cabochon-lapidary` property suites
-   and `crates/cabochon-lapidary/tests/features/scene.feature`.
+   and `crates/cabochon-substrate-testkit/tests/features/contract.feature`.
 2. `make kani` reports every harness `VERIFICATION:- SUCCESSFUL`.
 3. `make verus` reports `verification results:: <N> verified, 0 errors`.
 4. A doctest on `SceneDocument` builds a scene, encodes it, decodes it, and
@@ -304,10 +303,14 @@ plan, and `T` a decision made for this task-level plan.
 - [x] 2026-12-12. Reproduce the fractional clip and production module
   omissions from the [whole-plan assessment][assessment]. Exercise the public
   resolver and the file collector. Add an executable topmost-hit example.
-- [ ] Reconcile the [proof assessment][proof] with production code. The
-  bounded parser, composed mapping and five kernel correspondence checks remain
-  open. Extend the generated scene and resolution oracles.
-- [ ] EP-M3: Verus proofs, formal CI workflow, and ADR 0009 accepted.
+- [x] (2026-12-24) Reconcile the [proof assessment][proof] with production
+  code. Verus verifies the five kernels, the decimal parser and the composed
+  mapping from the files that Cargo compiles (decision T17). Add the generated
+  resolution, hit, accessibility, damage, clip and exchange suites with class
+  counts.
+- [x] (2026-12-24) Repin `rust-prover-tools`. The earlier revision expected an
+  archive that its publisher had replaced, so `make install-kani` failed.
+- [ ] EP-M3: Verus proofs and formal CI workflow.
 
 ## Surprises & discoveries
 
@@ -564,9 +567,43 @@ Decisions made for this task-level plan:
   checks a small, dependency-free crate rather than Burin's rendering stack.
   Date: 2026-10-23.
 
+- Decision T16 (maintainer decision, 2026-12-24): accept ADR 0009 in the 1.0.4
+  plan, with the cross-target evidence. Rationale: the ADR's supporting
+  evidence includes cross-target rendering, which decision T1 assigns to Burin,
+  so EP-M3 could not satisfy both. The production proofs stay in this plan.
+- Decision T17 (maintainer decision, 2026-12-24): complete the remaining proofs
+  and property suites in this pull request instead of deferring them. The
+  single-source route of decision D11 holds. The earlier trial failed Clippy on
+  indexing, casts and `const` functions; checked access and checked Euclidean
+  division satisfy both tools without any lint expectation.
+- Decision T18 (2026-12-24): strengthen two obligations by moving them to Verus.
+  `OB-LAP-UNITS` proves the parser for text of any length instead of using Kani
+  up to 24 characters. `OB-LAP-BACKEND` proves the composed conversion for
+  every position and scale, which the separate Kani harnesses did not. Kani
+  keeps the constructors, the fixed-point floor and an independent check of the
+  cutoff.
+- Decision T19 (2026-12-24): specify the clip policy. Corners round to integer
+  EMU, and paint and hits share them. Axis-aligned clips cover their exact
+  image and overlap neighbours by at most one EMU. Other corners move by less
+  than two EMU on each axis, and membership within that distance is
+  unspecified. This answers the shared-edge question from the
+  [clip assessment](https://github.com/leynos/cabochon/pull/134#issuecomment-7660464361).
+- Decision T20 (2026-12-24): accept Z3 as the solver for `OB-LAP-FIXED`. CaDiCaL
+  exceeded its budget, and Z3 proves the same unbounded statement.
+- Decision T21 (2026-12-24): compare paint operations by direct equality instead
+  of interning them. Only aligned pairs are compared, so keys would add work
+  and a second notion of equality to verify.
+
 ## Outcomes & retrospective
 
-Not started.
+Production code now contains the proved kernels, so no model can drift from it.
+Two choices made this practical. Type invariants on `Emu` and `Rect` removed
+range preconditions from every kernel. Restricting kernels to checked slice
+access and checked Euclidean division kept Clippy and Verus satisfied by the
+same text.
+
+Independent interpretation found no production defect. It did require a stated
+clip policy, because rounding at a sheared edge had no specified result.
 
 ## Context and orientation
 
@@ -686,13 +723,14 @@ the same range check to a raw count; `Emu::parse` accepts a decimal with suffix
 value is a whole number of EMU in range, and otherwise returns `InexactLength`
 or `LengthOutOfRange`. `Display` always writes `<n>emu`, because one EMU has no
 finite decimal form in the other units and transforms can produce such values.
-No panic or overflow. Method: Kani (exhaustive for the constructors; inputs up
-to 24 characters for `parse`), named boundary cases, and a property test over
-the whole domain that `parse(e.to_string()) == e`, including `e = 1`. Artefacts:
-`crates/cabochon-lapidary/src/units/kani.rs` (behind `#[cfg(kani)]`) and
-`src/units/tests.rs`. Red step: the harness runs first against an unchecked
-multiply, and Kani reports the overflow. Non-vacuity: `kani::cover!` both
-outcomes and the boundaries; seeded fault `wrapping_mul` must fail.
+No panic or overflow. Method: Kani (exhaustive for the constructors), Verus
+(`parse`, for text of any length, decision T18), named boundary cases, and a
+property test over the whole domain that `parse(e.to_string()) == e`, including
+`e = 1`. Artefacts: `crates/cabochon-lapidary/src/units/kani.rs` (behind
+`#[cfg(kani)]`) and `src/units/tests.rs`. Red step: the harness runs first
+against an unchecked multiply, and Kani reports the overflow. Non-vacuity:
+`kani::cover!` both outcomes and the boundaries; seeded fault `wrapping_mul`
+must fail.
 
 `OB-LAP-FIXED`, fixed-point application. `Fixed16::apply(c, e)` computes
 `floor(c × e / 2^16)` with an `i128` intermediate and an arithmetic right shift
@@ -708,8 +746,9 @@ point and mapping, `DeviceMapping::to_backend_units` computes 1/256 device
 pixels in `i128` and returns them as `i32` exactly when their magnitude is
 below 2^24, and `GeometryOutOfRange` otherwise; `PageMapping::to_page_units`
 does the same for 1/256 points. Every returned value is therefore exactly
-representable as `f32`. Method: Kani. Non-vacuity: covers for both outcomes at
-100%, 125%, and 200% scale; seeded fault: a bound of 2^25 must fail.
+representable as `f32`. Method: Verus for every position and scale (decision
+T18), with Kani at the cutoff. Non-vacuity: covers for both outcomes at 100%,
+125%, and 200% scale; seeded fault: a bound of 2^25 must fail.
 
 `OB-LAP-XFORM-BOUNDS`, transformed bounds are sound for the exact image. For
 every rectangle `r` and transform `t` whose result is in range,
@@ -765,19 +804,18 @@ forward scan.
 
 `OB-LAP-DAMAGE`, damage soundness. For resolved scenes `old` and `new` and
 `D = damage(old, new)`, every point outside `D` is covered by the same paint
-items, in the same order, in both scenes. Algorithm: intern each item to a
-`u32` key by full equality (never a digest) over its path, transform, clip, and
-paint; find the longest common prefix `pre`, then the longest common suffix
-`suf` with `pre + suf ≤ min(old.len, new.len)`; add the bounds of every item in
-both middles to `D`. Lemma sketch: filtering distributes over concatenation; for
-`q` outside `D` no middle item covers `q`; prefix and suffix items are equal.
+items, in the same order, in both scenes. Algorithm: compare items by full
+equality over path, transform, clip, and paint (decision T21); find the longest
+common prefix `pre`, then the longest common suffix `suf` with
+`pre + suf ≤ min(old.len, new.len)`; add the bounds of every item in both
+middles to `D`. Lemma sketch: filtering distributes over concatenation; for `q`
+outside `D` no middle item covers `q`; prefix and suffix items are equal.
 Method: Verus; property tests over generated edits (insert, remove, move,
 recolour, retransform, layer visibility) checking identical scenes give empty
-damage, a single insertion damages exactly its bounds, interning agrees with
-equality, and an executable twin of the theorem for random points outside `D`
-biased to its edges. Non-vacuity: counters for each edit kind; seeded faults:
-omitting removed items must fail; overlapping prefix and suffix must fail on
-`old = [A, A]`, `new = [A]`.
+damage, a single insertion damages exactly its bounds, and an executable twin
+of the theorem for random points outside `D` biased to its edges. Non-vacuity:
+counters for each edit kind; seeded faults: omitting removed items must fail;
+overlapping prefix and suffix must fail on `old = [A, A]`, `new = [A]`.
 
 `OB-LAP-SNAP`, snapping covers damage. `m.snap_out(d)` floors minimum edges and
 ceils maximum edges, and adds no margin. `PixelRect::dilated_by_one` adds the
@@ -828,7 +866,7 @@ violations, each with a repair hint; a thin adapter gathers the observations
 them as an input error, never as a rule violation. The evaluators are
 unit-tested with rstest fixtures, including one seeded violation per rule kind
 that must be rejected for the intended reason, and a clean fixture that must
-pass. The rule tables live in one module, `tests/architecture/rules.rs`, so
+pass. The rule table lives in one module, `tests/architecture/ownership.rs`, so
 each later plan adds rows rather than code, and `docs/developers-guide.md`
 documents them.
 
@@ -1078,9 +1116,9 @@ integer de Casteljau subdivision to a declared tolerance). Implement
 `crates/cabochon-lapidary/src/kernel/` as total, integer-only Rust shaped for
 proof (slices, `while` loops, no preconditions). Write the property suites and
 named cases for `OB-LAP-WINDING`, `OB-LAP-HIT`, `OB-LAP-DAMAGE`,
-`OB-LAP-RESOLVE`, and `OB-LAP-A11Y`, and `scene.feature`.
+`OB-LAP-RESOLVE`, and `OB-LAP-A11Y`, and `contract.feature`.
 
-### EP-M3: Verus proofs, formal CI workflow, and ADR 0009
+### EP-M3: Verus proofs and formal CI workflow
 
 Following S-VERUS's outcome, write the lemma statements first and run
 `make verus` to see the expected open goals; then prove `OB-LAP-XFORM-BOUNDS`,
@@ -1095,8 +1133,9 @@ minimum-region assertion. Add `.github/workflows/formal.yml`, triggered by
 `setup-rust` with `install-mold: 'true'` (build scripts and procedural macros
 still link through `scripts/clang-pinned-mold.sh`) and runs `make install-kani`,
 `make kani`, `make install-verus`, and `make verus`; it must satisfy the
-existing workflow contract tests. Accept ADR 0009 and record the proof
-inventory, and what each proof does not cover, in `docs/developers-guide.md`.
+existing workflow contract tests. Leave ADR 0009 proposed for the 1.0.4 plan
+(decision T16). Record the proof inventory, and what each proof does not cover,
+in `docs/developers-guide.md`.
 
 ## Milestones and plateaus
 
@@ -1126,16 +1165,16 @@ pre-1.0 and internal.
   accessibility nodes. Requirements: `RM-1.0.3` (hit regions, invalidation,
   physical units), `TDD-LAP`, `TDD-PRES`. Evidence: `OB-LAP-BACKEND` (Kani),
   `OB-LAP-WINDING`, `OB-LAP-HIT`, `OB-LAP-DAMAGE`, `OB-LAP-RESOLVE`, and
-  `OB-LAP-A11Y` property suites, and `scene.feature`.
+  `OB-LAP-A11Y` property suites, and `contract.feature`.
 - EP-M3. Outcome: the five kernels are proved. Evidence:
   `make verus` (whose recipe passes no extra Verus arguments) reports zero
   errors, and the verified-item count recorded at completion becomes the
   minimum; `OB-PROOF-MIRROR` finds five or more regions; `make kani` and
-  `make test` pass; ADR 0009 accepted.
+  `make test` pass. ADR 0009 is accepted by the 1.0.4 plan (decision T16).
 
 ## Behavioural specification
 
-`crates/cabochon-lapidary/tests/features/scene.feature`, bound with
+`crates/cabochon-substrate-testkit/tests/features/contract.feature`, bound with
 `rstest-bdd` and run red first:
 
 ```gherkin
@@ -1215,12 +1254,12 @@ cargo nextest run -p cabochon-lapidary --test damage_properties
 ## Validation and acceptance
 
 - Tests: `make test` passes, including every obligation's tests and
-  `scene.feature`.
-- Verification: `make kani` discharges `OB-LAP-UNITS`, `OB-LAP-FIXED`, and
-  `OB-LAP-BACKEND`; `make verus` discharges `OB-LAP-XFORM-BOUNDS`,
-  `OB-LAP-WINDING`, `OB-LAP-HIT`, `OB-LAP-DAMAGE`, and `OB-LAP-SNAP` with no
-  construct banned by C8 and no extra Verus arguments; the proof-hygiene and
-  tooling contracts pass.
+  `contract.feature`.
+- Verification: `make kani` discharges the constructors of `OB-LAP-UNITS` and
+  `OB-LAP-FIXED`; `make verus` discharges the parser of `OB-LAP-UNITS`,
+  `OB-LAP-BACKEND`, `OB-LAP-XFORM-BOUNDS`, `OB-LAP-WINDING`, `OB-LAP-HIT`,
+  `OB-LAP-DAMAGE`, and `OB-LAP-SNAP` with no construct banned by C8 and no
+  extra Verus arguments; the proof-hygiene and tooling contracts pass.
 - Lint and formatting: `make check-fmt` and `make lint` pass with no
   `#[expect]` in Lapidary except where a reason cites a proven macro-expansion
   artefact (for example from `verus!`, if the single-source route is taken).
@@ -1278,6 +1317,23 @@ every exact image. It still needs the production refinement link. Generated
 tests compare both output axes with exhaustive enumeration of the points of
 small rectangles. The local coverage run measured 131 of 131 executable lines
 with cargo-llvm-cov 0.9.0.
+
+On 2026-12-24 `make verus` reported 165 verified and zero errors on the
+production kernels. That count is the minimum from now on. `make kani` verified
+eight harnesses and satisfied all 28 cover properties, with a separate witness
+for each constructor. Verus rejected twelve faults, each seeded alone in a copy
+of the kernels: two transform corners instead of four, a non-strict half-plane,
+an inclusive scanline end, a dropped clip check, a wrong scan index, omitted
+removed items, overlapping damage ends, snapping without a ceiling, a 2^25
+renderer bound, an ignored decimal remainder, a dropped sign and a widened
+coordinate limit.
+
+The generated suites rejected nine further faults, each seeded alone in the
+code outside the kernels: a print exclusion lost on groups, a missing placement
+clip, an unclipped embedded page, an unclipped hit region, flattened accessible
+children, an ignored mitre limit, clip corners rounded down or inward, and
+unreported new paint. No generated case disagreed with the reference on the
+unmodified code.
 
 ## Interfaces and dependencies
 
@@ -1566,6 +1622,10 @@ record deviations in `Decision log`.
 - 2026-12-12: recorded the signed transform implementation and solver
   experiment. The next work must connect production bounds to the theorem and
   continue the scene model.
+
+- 2026-12-24: applied the maintainer's sequencing and scope decisions (T16 and
+  T17) and removed the blocked status. Recorded the stronger proof methods, the
+  clip policy, the solver and the comparison method (T18 to T21).
 
 [assessment]: https://github.com/leynos/cabochon/pull/134#issuecomment-7659937504
 [proof]: https://github.com/leynos/cabochon/pull/134#issuecomment-7659864576

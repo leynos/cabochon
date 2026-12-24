@@ -245,6 +245,9 @@ Task-level decisions:
 - Decision T4: add a `render_all` example to `cabochon-burin` as this task's
   observable demonstration, since the hello-window application belongs to the
   1.0.1 plan. Date: 2026-10-23.
+- Decision (maintainer, 2026-12-24): this plan accepts ADR 0009. The 1.0.3 plan
+  supplies its production proofs, and the parity suites here supply the
+  cross-target evidence that its acceptance also requires.
 
 ## Outcomes & retrospective
 
@@ -529,9 +532,9 @@ and the PDF part of `ClipboardWorkstation`. Write `OB-BUR-PARITY-GEOM`,
 `OB-BUR-PARITY-TEXT`, the vector half of `OB-BUR-NODROP`, the PDF
 structure-tree half of `OB-BUR-A11Y`, the PDF half of `OB-BUR-CLIP`,
 `OB-BUR-PRINT`, `OB-BUR-DET`, and the remaining scenario. Add the `render_all`
-example. Accept ADR 0011. Record tolerances in `docs/cabochon-design.md` §8.4
-and the SVG deferral (decision D7) in §15. Mark roadmap tasks 1.0.3 and 1.0.4
-done.
+example. Accept ADR 0011. Accept ADR 0009 once the parity suites pass (decision
+T16 of the 1.0.3 plan). Record tolerances in `docs/cabochon-design.md` §8.4 and
+the SVG deferral (decision D7) in §15. Mark roadmap tasks 1.0.3 and 1.0.4 done.
 
 ## Milestones and plateaus
 
@@ -767,3 +770,5 @@ starts):
 - 2026-11-05: the combining-mark case of `OB-TEXT-FALLBACK` now independently
   asserts one shared cluster, because the font oracle trusts the
   implementation's cluster values.
+- 2026-12-24: added acceptance of ADR 0009 to the final milestone, following the
+  maintainer's sequencing decision in the 1.0.3 plan (T16).

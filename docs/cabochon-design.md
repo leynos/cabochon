@@ -421,6 +421,37 @@ polygons after mapping. The resolved scene retains group spans and namespaced
 node paths for accessibility and hit delivery. Output adapters reuse these
 lists. No adapter repeats layout or resolves object identity.
 
+Clip corners round to integer EMU, and paint and hits share the rounded
+polygon. Each source axis contributes an interval whose lower end rounds down
+and whose upper end rounds up. A scale, reflection or quarter turn therefore
+covers its exact image, and adjacent clips overlap by at most one EMU without a
+gap. Under other maps, a corner moves by less than two EMU on each axis. Within
+that distance of an edge, exact membership is unspecified. Painting order
+decides a hit in an overlap.
+
+Lapidary's private kernel module owns the geometry whose correctness must hold
+for scenes of any size. Verus proves these facts about the code that ships:
+
+- Coordinates stay within ±2^47 EMU, and a rectangle is never empty. Both hold
+  by construction, so kernels are total and cannot overflow.
+- A decimal length of any text length is accepted exactly when it matches the
+  grammar and denotes a whole number of EMU in range.
+- Transformed bounds contain the exact image of every point in a rectangle.
+- Winding uses half-open crossings and the nonzero rule for clips. A point
+  outside the vertex bounds has zero winding.
+- A hit test returns the greatest index in painting order whose clip and
+  contours both cover the point.
+- Damage lists the extents of both changed middles between a common prefix and
+  a disjoint common suffix. Outside it, both paint lists draw the same
+  operations in the same order.
+- Snapping covers every pixel that a rectangle touches, and the one-pixel
+  margin covers every neighbour. Renderer units are the exact floor.
+
+Damage compares operations directly by equality instead of interning them to
+keys, because only aligned pairs need comparison. The
+[developers' guide](developers-guide.md#formal-verification-scope) records what
+each proof excludes.
+
 ### 8.4. Burin renderer
 
 Burin turns Lapidary scenes into concrete output: Wayland buffers, software

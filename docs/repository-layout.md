@@ -65,8 +65,10 @@ compact and omits build output such as `target/`.
 - `crates/cabochon-substrate-testkit/` owns cross-crate fixtures for integration
   tests only. Its monospace adapter supplies synthetic glyph geometry.
   Production, build and unit-test code cannot import it.
-- `verus/` contains the geometry proof entry point and the winding and selection
-  models. Tool revisions under `tools/` govern separate Kani and Verus checks.
+- `crates/cabochon-lapidary/src/kernel/` holds the geometry whose correctness
+  Verus proves. Cargo and Verus read the same files.
+- `verus/` contains the proof entry point, which includes that kernel. Tool
+  revisions under `tools/` govern separate Kani and Verus checks.
 - `.cargo/config.toml`: Configures the default LLVM development backend,
   parallel frontend, and Linux linker. Cranelift is disabled and opt-in only,
   under review on 14 May 2027

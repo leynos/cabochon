@@ -47,8 +47,12 @@ fraction of one EMU has no representation.
 ## Supporting evidence
 
 [The Lapidary plan](../execplans/1-0-3-lapidary-scene-contract.md) defines the
-conversion, overflow, transform and snapping obligations. Acceptance requires
-the production proof and cross-target evidence described there.
+conversion, overflow, transform and snapping obligations. Its verified kernels
+establish them for the production code.
+
+Acceptance also needs cross-target evidence that rendered outputs agree. The
+[Burin plan](../execplans/1-0-4-burin-output-contract.md) produces that
+evidence, so this record stays proposed until that plan accepts it.
 
 ## Consequences
 
