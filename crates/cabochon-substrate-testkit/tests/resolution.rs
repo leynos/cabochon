@@ -36,8 +36,14 @@ use rstest::{fixture, rstest};
 
 #[path = "resolution/behaviour.rs"]
 mod behaviour;
+#[path = "resolution/contract.rs"]
+mod contract;
 #[path = "resolution/paint.rs"]
 mod paint;
+#[path = "support/scanline.rs"]
+mod scanline;
+
+use scanline::winding;
 
 /// Fixture coordinates are always within the physical domain.
 fn point(x: i32, y: i32) -> Point {
@@ -72,32 +78,12 @@ fn target(id: u32) -> Node {
     })
 }
 
-/// A scanline intersects an edge at an exact rational x. Compare the
-/// ceiling of that x with the integral query, without a cross-product test.
-fn reference(vertices: &[Point], p: Point) -> i64 {
-    let mut count = 0;
-    for (&a, &b) in vertices.iter().zip(vertices.iter().cycle().skip(1)) {
-        let (low, high, sign) = if a.y <= b.y { (a, b, 1) } else { (b, a, -1) };
-        if p.y < low.y || p.y >= high.y {
-            continue;
-        }
-        let dy = i128::from(high.y.to_emu() - low.y.to_emu());
-        let delta = i128::from(p.y.to_emu() - low.y.to_emu())
-            * i128::from(high.x.to_emu() - low.x.to_emu());
-        let ceil = i128::from(low.x.to_emu()) - (-delta).div_euclid(dy);
-        if ceil > i128::from(p.x.to_emu()) {
-            count += sign;
-        }
-    }
-    count
-}
-
 proptest! {
     #[test]
     fn rational_scanline(vertices in prop::collection::vec((-100..=100,-100..=100),0..24),x in -110..=110,y in -110..=110){
         let points:Vec<_>=vertices.into_iter().map(|(a,b)|point(a,b)).collect();
         let p=point(x,y);
-        let n=reference(&points,p);
+        let n=winding(&points,p);
         let mut contours=Contours{paths:vec![points],rule:FillRule::NonZero};
         prop_assert_eq!(contours.contains(p),n!=0,"nonzero winding");
         contours.rule=FillRule::EvenOdd;
@@ -134,7 +120,7 @@ fn pentagram_centre() {
         point(-6, 8),
     ];
     assert_eq!(
-        reference(&points, Point::ORIGIN).abs(),
+        winding(&points, Point::ORIGIN).abs(),
         2,
         "test requires two circuits"
     );
