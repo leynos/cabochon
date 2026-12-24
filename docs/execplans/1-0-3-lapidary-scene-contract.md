@@ -612,8 +612,9 @@ Decisions made for this task-level plan:
   example program that `make warm-test-builds` runs first. Rationale: identical
   settings keep Cargo's fingerprints equal, so the timed test reuses the
   compiled dependencies. The test fails with an instruction if Cargo compiles
-  any dependency. That check exposed a rebuild under coverage, which moves
-  Cargo's build directory.
+  any dependency. That check exposed two rebuilds under coverage: the tool
+  moves Cargo's build directory, and the CI action removes the backend
+  selection. The shared module therefore fixes those settings itself.
 - Decision T23 (2026-12-24): make the order of length faults part of the
   contract. An excessive whole part is out of range, then a remainder is
   inexact, then an excessive total is out of range. The parser already behaved

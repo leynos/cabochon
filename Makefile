@@ -123,8 +123,7 @@ target/debug/$(TARGET): | check-build-tools ## Build the debug binary
 target/release/$(TARGET): ## Build the release binary with LLVM and the platform linker
 	cd "$(dir $(CURDIR))" && env -u CARGO_ENCODED_RUSTFLAGS -u CARGO_PROFILE_DEV_CODEGEN_BACKEND -u CARGO_PROFILE_TEST_CODEGEN_BACKEND -u CARGO_PROFILE_RELEASE_CODEGEN_BACKEND RUSTFLAGS="" CARGO_TARGET_DIR="$(CURDIR)/target" $(CARGO) +stable build $(BUILD_JOBS) --release --manifest-path "$(CURDIR)/Cargo.toml" --bin $(TARGET)
 
-# Both commands share one environment. The linker and profile settings are part
-# of Cargo's fingerprint for the builds that tests start.
+# The warm-up and the measured suite use the same non-development route.
 COVERAGE_ENV = env -u CARGO_ENCODED_RUSTFLAGS \
 		CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=clang \
 		CARGO_PROFILE_DEV_CODEGEN_BACKEND=llvm \

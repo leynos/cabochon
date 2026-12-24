@@ -291,9 +291,11 @@ which fixes the target directory, flags and offline mode.
 To add a test that starts a build with dependencies, put the build in that
 module and call it from the warm-up program. Before running the public API test
 directly with Cargo, run `make warm-test-builds`. The test reads Cargo's report
-and fails with that instruction if any dependency was compiled. The module also
-fixes Cargo's build directory, because `cargo llvm-cov` moves it. The lint
-policy probe needs no warm-up, because it has no dependencies.
+and fails with that instruction if any dependency was compiled. The module
+fixes every setting that enters Cargo's fingerprint, because `cargo llvm-cov`
+moves the build directory and the CI coverage action removes the backend
+selection. Do not rely on matching environments between workflow steps. The
+lint policy probe needs no warm-up, because it has no dependencies.
 
 ### Cranelift
 

@@ -106,12 +106,8 @@ jobs:
             exit 1
           fi
       - name: Warm the builds that tests start
-        # The linker and profile settings are part of Cargo's fingerprint, so
-        # they match the coverage step, whose tests reuse this output.
-        env:
-          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
-          CARGO_PROFILE_DEV_CODEGEN_BACKEND: llvm
-          CARGO_PROFILE_TEST_CODEGEN_BACKEND: llvm
+        # tests/support/nested_builds.rs fixes every setting in Cargo's
+        # fingerprint, so the coverage step's tests reuse this output.
         run: make warm-test-builds
       - name: Test and Measure Coverage
         # Coverage here is for the local ratchet and nothing else. The report
