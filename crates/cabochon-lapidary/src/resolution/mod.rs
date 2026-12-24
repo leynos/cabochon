@@ -11,6 +11,7 @@ use crate::{
     TextLayout,
     TextLayoutError,
     Transform,
+    kernel::hit::topmost,
     scene::{
         Annotation,
         ColourIntent,
@@ -31,7 +32,7 @@ mod damage;
 mod hit;
 mod walk;
 pub use damage::{Damage, damage};
-pub use hit::{Clip, Contours};
+pub use hit::{Clip, Contours, ResolvedHit};
 
 /// Failed resolution never exposes a partial display list.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, thiserror::Error)]
@@ -132,22 +133,6 @@ pub struct HitPath {
     pub region: HitRegionId,
 }
 
-/// Geometry query shared by all output targets.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct ResolvedHit {
-    /// Author and placement identity.
-    pub target: HitPath,
-    /// Effective clip.
-    pub clip: Clip,
-    /// Flattened geometry in scene units.
-    pub contours: Contours,
-}
-
-impl ResolvedHit {
-    /// A hit needs both ancestor coverage and local path coverage.
-    fn covers(&self, p: Point) -> bool { self.clip.contains(p) && self.contours.contains(p) }
-}
-
 /// Snapshot shared by display, export and interaction.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ResolvedScene {
@@ -235,11 +220,8 @@ impl ResolvedScene {
     /// ```
     #[must_use]
     pub fn hit_test(&self, p: Point) -> Option<HitPath> {
-        self.hits
-            .iter()
-            .rev()
-            .find(|h| h.covers(p))
-            .map(|h| h.target.clone())
+        let index = topmost(&self.hits, p)?;
+        self.hits.get(index).map(|h| h.target.clone())
     }
     /// All targets, frontmost first, for example when cycling overlapping objects.
     #[must_use]

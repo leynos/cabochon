@@ -1,32 +1,21 @@
 //! Map clips and flatten hit curves with a shared work budget.
 
 use super::ResolveError;
+pub use crate::kernel::hit::{Clip, Contours};
 use crate::{
     Emu,
     GeometryOutOfRange,
     Point,
     Rect,
     Transform,
-    kernel::winding,
-    scene::{FillRule, Path, Segment},
+    kernel::hit::Region,
+    scene::{Path, Segment},
 };
 
-/// Page rectangle intersected with every mapped ancestor polygon.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Clip {
-    /// Physical page.
-    pub page: Rect,
-    /// Four mapped corners per restriction in outer-to-inner order.
-    pub polygons: Vec<[Point; 4]>,
-}
+/// Geometry query shared by all output targets.
+pub type ResolvedHit = Region<super::HitPath>;
 
 impl Clip {
-    /// Test a physical point against every restriction, e.g. before dispatch.
-    #[must_use]
-    pub fn contains(&self, p: Point) -> bool {
-        self.page.contains(p) && self.polygons.iter().all(|corners| winding(corners, p) != 0)
-    }
-
     /// Preserve rotated edges instead of replacing the clip with its box.
     pub(super) fn restrict(
         &mut self,
@@ -42,27 +31,6 @@ impl Clip {
             map.clip_corner(Point { x: a.x, y: b.y }, rect)?,
         ]);
         Ok(())
-    }
-}
-
-/// Closed contours, including implicitly closed open subpaths.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Contours {
-    /// Physical vertices, without a repeated closing vertex.
-    pub paths: Vec<Vec<Point>>,
-    /// Classification across all contours.
-    pub rule: FillRule,
-}
-
-impl Contours {
-    /// Classify a point, including holes and multiply wound regions.
-    #[must_use]
-    pub fn contains(&self, p: Point) -> bool {
-        let value: i128 = self.paths.iter().map(|path| winding(path, p)).sum();
-        match self.rule {
-            FillRule::NonZero => value != 0,
-            FillRule::EvenOdd => value & 1 != 0,
-        }
     }
 }
 

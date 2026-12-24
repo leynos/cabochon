@@ -1,5 +1,7 @@
 //! Inspect module imports and qualified paths, resolving Cargo package aliases.
 
+#[path = "architecture/ownership.rs"]
+mod ownership;
 #[path = "architecture/rules.rs"]
 mod rules;
 
@@ -20,17 +22,16 @@ type Aliases = BTreeMap<String, String>;
 /// Keep parse and gathering errors separate from actionable findings.
 type Error = Box<dyn std::error::Error>;
 
-/// The Lapidary model is free of serialization and proof-specific types.
-fn permitted(package: &str, module: &str, external: &str) -> bool {
-    if package != "cabochon-lapidary" {
-        return true;
-    }
-    match external {
-        "serde" | "serde_json" | "base64" => module == "document",
-        "vstd" | "verus_builtin_macros" => module == "kernel",
-        "thiserror" => true,
-        _ => false,
-    }
+/// Apply the shared ownership table. A package missing from the table fails
+/// here as well as in the crate-level guard. Development dependencies never
+/// appear outside test-only modules.
+fn is_permitted(package: &str, module: &str, external: &str) -> bool {
+    ownership::upper_layer(external).is_none()
+        && ownership::permitted(package).is_ok_and(|rows| {
+            rows.iter().any(|(name, owners)| {
+                *name == external && (owners.is_empty() || owners.contains(&module))
+            })
+        })
 }
 
 /// File-scoped observations. Test modules are excluded before descent.
@@ -54,7 +55,7 @@ impl Inspector<'_> {
         let Some(real) = self.aliases.get(name.trim_start_matches("r#")) else {
             return;
         };
-        if !permitted(self.package, self.module, real) {
+        if !is_permitted(self.package, self.module, real) {
             self.issues
                 .insert(format!("move {real} behind its permitted adapter"));
         }
@@ -223,16 +224,37 @@ fn workspace_imports_match_module_ownership() -> Result<(), Error> {
     Err(failed.join("\n").into())
 }
 
+/// A stale row would silently stop protecting a renamed adapter.
+#[test]
+fn owning_modules_exist() -> Result<(), Error> {
+    let root = Dir::open_ambient_dir(env!("CARGO_MANIFEST_DIR"), ambient_authority())?;
+    for package in ownership::members() {
+        let owners = ownership::permitted(package)?
+            .iter()
+            .flat_map(|(_, owners)| owners.iter());
+        let missing: Vec<_> = owners
+            .map(|owner| format!("crates/{package}/src/{owner}/mod.rs"))
+            .filter(|module| !root.exists(module))
+            .collect();
+        if !missing.is_empty() {
+            return Err(format!("update the ownership table: missing {missing:?}").into());
+        }
+    }
+    Ok(())
+}
+
 #[rstest]
 #[case("use serde::Serialize;", "serde")]
 #[case("fn f(){serde_json::to_string(&42);}", "serde_json")]
 #[case("use {other::X,wire::Y};", "serde")]
+#[case("use vstd::prelude::*;", "vstd")]
 #[case("#[expect(clippy::float_arithmetic)] fn f(){}", "float_arithmetic")]
 fn rejects_misplaced_dependency(#[case] source: &str, #[case] expected: &str) {
     let aliases = Aliases::from([
         ("wire".into(), "serde".into()),
         ("serde".into(), "serde".into()),
         ("serde_json".into(), "serde_json".into()),
+        ("vstd".into(), "vstd".into()),
     ]);
     let violations =
         evaluate("cabochon-lapidary", "geometry", &aliases, source).expect("parse probe");
@@ -244,9 +266,13 @@ fn rejects_misplaced_dependency(#[case] source: &str, #[case] expected: &str) {
 
 #[test]
 fn accepts_adapter_and_exempts_unit_tests() {
-    let aliases = Aliases::from([("serde".into(), "serde".into())]);
+    let aliases = Aliases::from([
+        ("serde".into(), "serde".into()),
+        ("vstd".into(), "vstd".into()),
+    ]);
     for (module, source) in [
         ("document", "use serde::Serialize;"),
+        ("kernel", "use vstd::prelude::*;"),
         ("scene", "#[cfg(test)] mod tests { use serde::Serialize; }"),
     ] {
         assert!(

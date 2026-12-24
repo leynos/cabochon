@@ -1,6 +1,12 @@
 //! Invalidate both changed middles after excluding common, disjoint ends.
 
-use super::{Rect, ResolvedScene};
+use super::{Rect, ResolvedItem, ResolvedScene};
+use crate::kernel::damage::{Painted, changed_regions};
+
+/// Derived equality compares every retained input of the operation.
+impl Painted for ResolvedItem {
+    fn ink(&self) -> Option<Rect> { self.bounds }
+}
 
 /// Scene-space invalidation before device snapping and antialiasing.
 #[derive(Clone, Debug, Eq, PartialEq, Default)]
@@ -19,29 +25,9 @@ pub fn damage(old: &ResolvedScene, new: &ResolvedScene) -> Damage {
     if old.colour != new.colour || changed_faces(old, new) {
         return full(old, new);
     }
-    let left = old.items.iter();
-    let right = new.items.iter();
-    let prefix = left
-        .clone()
-        .zip(right.clone())
-        .take_while(|(a, b)| a == b)
-        .count();
-    let a = left.skip(prefix);
-    let b = right.skip(prefix);
-    let suffix = a
-        .clone()
-        .rev()
-        .zip(b.clone().rev())
-        .take_while(|(x, y)| x == y)
-        .count();
-    let n = a.len() - suffix;
-    let m = b.len() - suffix;
-    let regions = a
-        .take(n)
-        .chain(b.take(m))
-        .filter_map(|item| item.bounds)
-        .collect();
-    Damage { regions }
+    Damage {
+        regions: changed_regions(&old.items, &new.items),
+    }
 }
 
 /// Global rendering options can change every pixel on either page.

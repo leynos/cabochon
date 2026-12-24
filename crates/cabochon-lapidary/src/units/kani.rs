@@ -20,14 +20,26 @@ fn check_scale(raw: i64, scale: i64, result: Result<Emu, LengthOutOfRange>) {
     kani::cover!(result.is_err());
 }
 
-/// Verify rejection as well as each accepted value.
-#[kani::proof]
-#[kani::solver(z3)]
-fn conversions_are_exact() {
-    let raw: i64 = kani::any();
-    check_scale(raw, 1, Emu::from_emu(raw));
-    check_scale(raw, 914_400, Emu::from_inches(raw));
-    check_scale(raw, 12_700, Emu::from_points(raw));
-    check_scale(raw, 36_000, Emu::from_millimetres(raw));
-    check_scale(raw, 9_525, Emu::from_reference_pixels(raw));
+/// Give each constructor its own harness, so that every cover property is
+/// reported for that constructor alone.
+macro_rules! exact_conversion {
+    ($name:ident, $scale:expr, $convert:path) => {
+        /// Verify rejection as well as each accepted value.
+        #[kani::proof]
+        #[kani::solver(z3)]
+        fn $name() {
+            let raw: i64 = kani::any();
+            check_scale(raw, $scale, $convert(raw));
+        }
+    };
 }
+
+exact_conversion!(raw_counts_are_exact, 1, Emu::from_emu);
+exact_conversion!(inches_are_exact, 914_400, Emu::from_inches);
+exact_conversion!(points_are_exact, 12_700, Emu::from_points);
+exact_conversion!(millimetres_are_exact, 36_000, Emu::from_millimetres);
+exact_conversion!(
+    reference_pixels_are_exact,
+    9_525,
+    Emu::from_reference_pixels
+);

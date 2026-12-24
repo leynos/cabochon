@@ -9,7 +9,6 @@ mod validate;
 
 pub use content::{
     Colour,
-    FillRule,
     FontRequest,
     HitRegion,
     HitRegionId,
@@ -30,6 +29,8 @@ pub use content::{
     TextRun,
 };
 pub use validate::SceneError;
+
+pub use crate::kernel::hit::FillRule;
 
 /// Stable identity within one scene, including the root group.
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]

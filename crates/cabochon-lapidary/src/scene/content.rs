@@ -1,6 +1,6 @@
 //! Drawing primitives and references owned by a single scene.
 
-use super::{Annotation, LayerId, NodeId};
+use super::{Annotation, FillRule, LayerId, NodeId};
 use crate::{Emu, Fixed16, Point, Rect};
 
 /// Physical dimensions.
@@ -25,15 +25,6 @@ pub enum Segment {
     Cubic(Point, Point, Point),
     /// Return to the contour start.
     Close,
-}
-
-/// Interior classification for overlapping contours.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum FillRule {
-    /// Count signed crossings.
-    NonZero,
-    /// Use crossing parity.
-    EvenOdd,
 }
 
 /// Ordered contours in local coordinates.

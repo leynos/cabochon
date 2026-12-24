@@ -10,24 +10,17 @@ mod kani;
 #[error("length exceeds the scene coordinate limit")]
 pub struct LengthOutOfRange;
 
-/// Signed English Metric Units, with 914,400 units per inch.
-#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
-pub struct Emu(i64);
+pub use crate::kernel::lattice::Emu;
+use crate::kernel::lattice::LIMIT;
 
 /// All signed 32-bit counts fit the physical domain without rounding.
 impl From<i32> for Emu {
-    fn from(count: i32) -> Self { Self(i64::from(count)) }
+    fn from(count: i32) -> Self { Self::widened(count) }
 }
 
 impl Emu {
-    /// Largest permitted absolute coordinate.
-    pub const LIMIT: i64 = 1 << 47;
-    /// The origin of a physical axis.
-    pub const ZERO: Self = Self(0);
-
-    /// Return the exact coordinate, e.g. one point yields 12,700.
-    #[must_use]
-    pub const fn to_emu(self) -> i64 { self.0 }
+    /// Largest permitted absolute coordinate, 2^47.
+    pub const LIMIT: i64 = LIMIT;
 
     /// Check a raw coordinate.
     ///
@@ -45,10 +38,9 @@ impl Emu {
     /// );
     /// ```
     pub const fn from_emu(value: i64) -> Result<Self, LengthOutOfRange> {
-        if value < -Self::LIMIT || value > Self::LIMIT {
-            Err(LengthOutOfRange)
-        } else {
-            Ok(Self(value))
+        match Self::checked(value) {
+            Some(length) => Ok(length),
+            None => Err(LengthOutOfRange),
         }
     }
 
@@ -59,7 +51,7 @@ impl Emu {
         if value < -limit || value > limit {
             Err(LengthOutOfRange)
         } else {
-            Ok(Self(value * factor))
+            Self::from_emu(value * factor)
         }
     }
 

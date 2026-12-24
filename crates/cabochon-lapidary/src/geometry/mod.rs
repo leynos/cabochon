@@ -1,7 +1,15 @@
 //! Half-open lattice geometry and checked affine transforms.
 
 mod compose;
-use crate::{Emu, LengthOutOfRange};
+pub use crate::kernel::lattice::{Point, Rect};
+use crate::{
+    Emu,
+    LengthOutOfRange,
+    kernel::{
+        lattice::narrowed,
+        transform::{Row, image_bounds},
+    },
+};
 
 #[cfg(kani)]
 mod kani;
@@ -14,15 +22,6 @@ pub struct GeometryOutOfRange;
 
 impl From<LengthOutOfRange> for GeometryOutOfRange {
     fn from(_: LengthOutOfRange) -> Self { Self }
-}
-
-/// A location in physical scene coordinates.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub struct Point {
-    /// Horizontal coordinate, increasing to the right.
-    pub x: Emu,
-    /// Vertical coordinate, increasing downwards.
-    pub y: Emu,
 }
 
 impl Point {
@@ -39,15 +38,6 @@ impl Point {
             y: Emu::from_emu(self.y.to_emu() + amount)?,
         })
     }
-}
-
-/// A non-empty rectangle with inclusive minimum and exclusive maximum.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub struct Rect {
-    /// First included lattice point.
-    min: Point,
-    /// First excluded position on each axis.
-    max: Point,
 }
 
 impl Rect {
@@ -72,26 +62,10 @@ impl Rect {
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub const fn new(min: Point, max: Point) -> Result<Self, GeometryOutOfRange> {
-        if min.x.to_emu() >= max.x.to_emu() || min.y.to_emu() >= max.y.to_emu() {
-            Err(GeometryOutOfRange)
-        } else {
-            Ok(Self { min, max })
+        match Self::checked(min, max) {
+            Some(rect) => Ok(rect),
+            None => Err(GeometryOutOfRange),
         }
-    }
-
-    /// Return the first included point, as in [`Self::new`].
-    #[must_use]
-    pub const fn min(self) -> Point { self.min }
-
-    /// Return both exclusive limits, as in [`Self::new`].
-    #[must_use]
-    pub const fn max(self) -> Point { self.max }
-
-    /// Test membership. Adjacent rectangles share no points at their seam.
-    /// See [`Self::new`] for an example.
-    #[must_use]
-    pub fn contains(self, point: Point) -> bool {
-        (self.min.x..self.max.x).contains(&point.x) && (self.min.y..self.max.y).contains(&point.y)
     }
 }
 
@@ -147,13 +121,19 @@ pub struct Transform {
     pub ty: Emu,
 }
 
+/// Pair two coefficients with the translation of one output axis.
+const fn row(a: Fixed16, b: Fixed16, shift: Emu) -> Row {
+    Row {
+        a: a.to_bits(),
+        b: b.to_bits(),
+        shift,
+    }
+}
+
 /// Resolve one row, flooring only after summing both fractional products.
 /// Two half-unit contributions must yield one full unit.
-fn axis(a: Fixed16, b: Fixed16, shift: Emu, p: Point) -> Result<Emu, GeometryOutOfRange> {
-    let integral = (a.product(p.x) + b.product(p.y)) >> 16;
-    let raw =
-        i64::try_from(integral + i128::from(shift.to_emu())).map_err(|_| GeometryOutOfRange)?;
-    Ok(Emu::from_emu(raw)?)
+fn axis(row: Row, p: Point) -> Result<Emu, GeometryOutOfRange> {
+    narrowed(row.image(p.x, p.y)).ok_or(GeometryOutOfRange)
 }
 
 impl Transform {
@@ -166,6 +146,12 @@ impl Transform {
         tx: Emu::ZERO,
         ty: Emu::ZERO,
     };
+
+    /// Coefficients of the horizontal output.
+    const fn across(self) -> Row { row(self.xx, self.xy, self.tx) }
+
+    /// Coefficients of the vertical output.
+    const fn down(self) -> Row { row(self.yx, self.yy, self.ty) }
 
     /// Round the two clip edges separately so that a shear cannot erase
     /// the width of a strip. For example, x/2 + y on [0, 1) at y = 1
@@ -181,7 +167,7 @@ impl Transform {
             if upper { -((-raw) >> 16) } else { raw >> 16 }
         };
         let row = |a: Fixed16, b: Fixed16, shift: Emu| -> Result<Emu, GeometryOutOfRange> {
-            let scaled = edge(a, point.x, rect.max.x) + edge(b, point.y, rect.max.y);
+            let scaled = edge(a, point.x, rect.max().x) + edge(b, point.y, rect.max().y);
             let translated = scaled + i128::from(shift.to_emu());
             let count = i64::try_from(translated).map_err(|_| GeometryOutOfRange)?;
             Ok(Emu::from_emu(count)?)
@@ -210,8 +196,8 @@ impl Transform {
     /// ```
     pub fn apply(self, point: Point) -> Result<Point, GeometryOutOfRange> {
         Ok(Point {
-            x: axis(self.xx, self.xy, self.tx, point)?,
-            y: axis(self.yx, self.yy, self.ty, point)?,
+            x: axis(self.across(), point)?,
+            y: axis(self.down(), point)?,
         })
     }
 
@@ -235,29 +221,6 @@ impl Transform {
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn transform_bounds(self, rect: Rect) -> Result<Rect, GeometryOutOfRange> {
-        let first = rect.min;
-        let last = rect.max.offset(-1)?;
-        let mut low = self.apply(first)?;
-        let mut high = low;
-        // Each axis is monotone in either input separately. Opposing signs
-        // put extrema at the off-diagonal corners.
-        for corner in [
-            Point {
-                x: first.x,
-                y: last.y,
-            },
-            Point {
-                x: last.x,
-                y: first.y,
-            },
-            last,
-        ] {
-            let p = self.apply(corner)?;
-            low.x = low.x.min(p.x);
-            low.y = low.y.min(p.y);
-            high.x = high.x.max(p.x);
-            high.y = high.y.max(p.y);
-        }
-        Rect::new(low, high.offset(1)?)
+        image_bounds(self.across(), self.down(), rect).ok_or(GeometryOutOfRange)
     }
 }

@@ -44,6 +44,8 @@ rstest-bdd-macros = "0.6.0"
 proptest = "1.11"
 rstest = "0.26.1"
 thiserror = "2.0.17"
+# The proof library must match tools/verus/VERSION exactly. Update both together.
+vstd = "=0.0.0-2026-12-06-0432"
 
 [lints]
 workspace = true
@@ -113,7 +115,7 @@ error_impl_error                    = "deny"
 result_large_err                    = "deny"
 
 [workspace.lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)', 'cfg(verus_keep_ghost)'] }
 unknown_lints                       = "deny"
 renamed_and_removed_lints           = "deny"
 unsafe_code                         = "forbid"

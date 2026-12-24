@@ -5,12 +5,7 @@
 use proptest::prelude::*;
 use rstest::rstest;
 
-use super::{
-    Emu,
-    LengthOutOfRange,
-    LengthParseError,
-    parse::{MAX_FRACTION_DIGITS, UNIT_SCALES},
-};
+use super::{Emu, LengthOutOfRange, LengthParseError};
 
 #[rstest]
 #[case(Emu::from_emu, 1)]
@@ -116,7 +111,12 @@ proptest! {
             Just(vec![0]),
             Just(vec![1, 2, 3, 4, 5, 0]),
             Just(vec![1, 2, 3, 4, 5, 6]),
-            prop::collection::vec(0_u8..10, 0..=6),
+            prop::collection::vec(0_u8..10, 0..=18),
+            // Reach exact values whose fraction has redundant trailing zeros.
+            (prop::collection::vec(0_u8..10, 0..=3), 0_usize..=12).prop_map(|(mut digits, zeros)| {
+                digits.resize(digits.len() + zeros, 0);
+                digits
+            }),
         ],
     ) {
         let (suffix, scale) = unit;
@@ -161,36 +161,6 @@ proptest! {
             Ok(expected),
             "whole-unit text must round-trip for {}",
             input
-        );
-    }
-}
-
-#[rstest]
-fn unit_scales_bound_fraction_digits() {
-    // A sixth decimal place contributes both 2^6 and 5^6 to its denominator.
-    // Positive remainders prove each parser scale has fewer than six factors
-    // of both primes, which supports the exactness bound in fractional_units.
-    assert_eq!(
-        MAX_FRACTION_DIGITS, 5,
-        "the exactness bound must match the checked sixth-place factors"
-    );
-    let two_power = 2_i64.pow(6);
-    let five_power = 5_i64.pow(6);
-
-    for (suffix, scale) in UNIT_SCALES {
-        assert!(
-            scale > 0,
-            "parser scale {suffix} must be positive, got {scale}"
-        );
-        let remainder_two = scale.rem_euclid(two_power);
-        let remainder_five = scale.rem_euclid(five_power);
-        assert!(
-            remainder_two > 0,
-            "scale {suffix} has remainder {remainder_two} modulo 2^6, expected nonzero"
-        );
-        assert!(
-            remainder_five > 0,
-            "scale {suffix} has remainder {remainder_five} modulo 5^6, expected nonzero"
         );
     }
 }
