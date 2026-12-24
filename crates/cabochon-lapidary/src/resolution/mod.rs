@@ -156,30 +156,72 @@ pub struct ResolvedScene {
 
 impl ResolvedScene {
     /// Original physical page extent.
+    ///
+    /// # Returns
+    ///
+    /// The media box in scene coordinates.
     #[must_use]
     pub const fn media(&self) -> Rect { self.media }
     /// Requested destination.
+    ///
+    /// # Returns
+    ///
+    /// The destination, with finishing boxes for print.
     #[must_use]
     pub const fn intent(&self) -> OutputIntent { self.intent }
     /// Requested gamut mapping.
+    ///
+    /// # Returns
+    ///
+    /// The gamut mapping policy for the page.
     #[must_use]
     pub const fn colour(&self) -> ColourIntent { self.colour }
     /// Back-to-front paint list.
+    ///
+    /// # Returns
+    ///
+    /// The visible paint operations, backmost first.
     #[must_use]
     pub fn items(&self) -> &[ResolvedItem] { &self.items }
     /// Groups in opening order.
+    ///
+    /// # Returns
+    ///
+    /// The paint range and bounds of each group.
     #[must_use]
     pub fn groups(&self) -> &[GroupSpan] { &self.groups }
     /// Hit regions in painting order.
+    ///
+    /// # Returns
+    ///
+    /// The interaction regions, backmost first.
     #[must_use]
     pub fn hits(&self) -> &[ResolvedHit] { &self.hits }
     /// Retained face data for glyph playback.
+    ///
+    /// # Returns
+    ///
+    /// The faces that the resolved glyphs name, by key.
     #[must_use]
     pub const fn fonts(&self) -> &FontSet { &self.fonts }
     /// Accessible tree in logical painting order.
+    ///
+    /// # Returns
+    ///
+    /// The top-level accessible objects with their descendants.
     #[must_use]
     pub const fn accessibility_nodes(&self) -> &AccessibilityNodes { &self.accessible }
     /// Frontmost target, for example when delivering a click.
+    ///
+    /// # Parameters
+    ///
+    /// - `p`: The position in scene coordinates.
+    ///
+    /// # Returns
+    ///
+    /// The region painted last at the point, or `None` if no region covers it.
+    ///
+    /// # Examples
     ///
     /// ```
     /// use cabochon_lapidary::{scene::*, *};
@@ -224,6 +266,14 @@ impl ResolvedScene {
         self.hits.get(index).map(|h| h.target.clone())
     }
     /// All targets, frontmost first, for example when cycling overlapping objects.
+    ///
+    /// # Parameters
+    ///
+    /// - `p`: The position in scene coordinates.
+    ///
+    /// # Returns
+    ///
+    /// Every region that covers the point, or an empty list.
     #[must_use]
     pub fn hit_test_all(&self, p: Point) -> Vec<HitPath> {
         self.hits
@@ -236,6 +286,15 @@ impl ResolvedScene {
 }
 
 /// Resolve one page, e.g. `resolve(&scene, &layout)?.hit_test(point)`.
+///
+/// # Parameters
+///
+/// - `scene`: The page to validate and compile.
+/// - `layout`: The adapter that shapes text and supplies its fonts.
+///
+/// # Returns
+///
+/// An immutable snapshot for display, export and interaction.
 ///
 /// # Errors
 ///

@@ -75,18 +75,44 @@ pub enum TextLayoutError {
 pub trait TextLayout {
     /// Shape one logical run, e.g. a label in an embedded scene.
     ///
+    /// # Parameters
+    ///
+    /// - `run`: The logical text with its style and direction.
+    ///
+    /// # Returns
+    ///
+    /// Positioned glyphs, ink bounds and caret stops relative to the baseline.
+    ///
     /// # Errors
     ///
     /// Report missing coverage, malformed text metrics or excessive output.
     fn layout(&self, run: &TextRun) -> Result<ShapedRun, TextLayoutError>;
 
     /// Return stable data for a selected face, or `None` for an unknown key.
+    ///
+    /// # Parameters
+    ///
+    /// - `key`: The face that a shaped glyph names.
+    ///
+    /// # Returns
+    ///
+    /// The face bytes and collection index, or `None` for an unknown key.
     fn font_data(&self, key: FontKey) -> Option<FontData>;
 }
 
 impl ShapedRun {
     /// Check UTF-8 offsets and retain used faces once per resolution.
     /// For example, two runs with a common fallback share its data.
+    ///
+    /// # Parameters
+    ///
+    /// - `source`: The logical text that produced this run.
+    /// - `layout`: The adapter that supplies the data for each face.
+    /// - `fonts`: The shared cache, which gains an entry for each new face.
+    ///
+    /// # Returns
+    ///
+    /// `Ok(())` once `fonts` holds every face that this run uses.
     ///
     /// # Errors
     ///

@@ -43,6 +43,15 @@ impl Point {
 impl Rect {
     /// Construct a rectangle from its upper left and exclusive lower right.
     ///
+    /// # Parameters
+    ///
+    /// - `min`: The first included point.
+    /// - `max`: The first excluded position on each axis.
+    ///
+    /// # Returns
+    ///
+    /// The non-empty half-open rectangle.
+    ///
     /// # Errors
     ///
     /// An empty or inverted axis cannot define a non-empty rectangle.
@@ -80,10 +89,22 @@ impl Fixed16 {
     pub const ZERO: Self = Self(0);
 
     /// Interpret raw bits, e.g. 32,768 for one half.
+    ///
+    /// # Parameters
+    ///
+    /// - `bits`: The coefficient multiplied by 65,536.
+    ///
+    /// # Returns
+    ///
+    /// The coefficient with exactly those bits.
     #[must_use]
     pub const fn from_bits(bits: i32) -> Self { Self(bits) }
 
     /// Recover the coefficient bits, e.g. 65,536 for [`Self::ONE`].
+    ///
+    /// # Returns
+    ///
+    /// The coefficient multiplied by 65,536.
     #[must_use]
     pub const fn to_bits(self) -> i32 { self.0 }
 
@@ -91,6 +112,14 @@ impl Fixed16 {
     fn product(self, length: Emu) -> i128 { i128::from(self.0) * i128::from(length.to_emu()) }
 
     /// Scale and floor a length. The wide result can exceed scene limits.
+    ///
+    /// # Parameters
+    ///
+    /// - `length`: The scene length to scale.
+    ///
+    /// # Returns
+    ///
+    /// The product in EMU, rounded towards negative infinity.
     ///
     /// # Examples
     ///
@@ -180,6 +209,14 @@ impl Transform {
 
     /// Map a point onto the integer lattice.
     ///
+    /// # Parameters
+    ///
+    /// - `point`: The position in local coordinates.
+    ///
+    /// # Returns
+    ///
+    /// The image in outer coordinates. Each axis is floored to one EMU.
+    ///
     /// # Errors
     ///
     /// Returns [`GeometryOutOfRange`] if either output exceeds the scene domain.
@@ -202,6 +239,14 @@ impl Transform {
     }
 
     /// Enclose every exact image of an included lattice point.
+    ///
+    /// # Parameters
+    ///
+    /// - `rect`: The rectangle in local coordinates.
+    ///
+    /// # Returns
+    ///
+    /// An axis-aligned rectangle in outer coordinates that contains the image.
     ///
     /// # Errors
     ///

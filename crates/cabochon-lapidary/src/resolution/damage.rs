@@ -17,6 +17,15 @@ pub struct Damage {
 
 /// Compute conservative invalidation. For example, `damage(&scene,&scene)`
 /// contains no regions. A change to output policy invalidates the full page.
+///
+/// # Parameters
+///
+/// - `old`: The scene on display.
+/// - `new`: The scene that replaces it.
+///
+/// # Returns
+///
+/// Regions in scene coordinates that contain every changed point.
 #[must_use]
 pub fn damage(old: &ResolvedScene, new: &ResolvedScene) -> Damage {
     if old.media != new.media || old.intent != new.intent {

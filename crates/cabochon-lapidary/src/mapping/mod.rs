@@ -21,6 +21,14 @@ pub struct Scale120(NonZeroU32);
 impl Scale120 {
     /// Construct a display scale. For example 150 denotes 125%, and zero
     /// returns `None` because the inverse would be undefined.
+    ///
+    /// # Parameters
+    ///
+    /// - `steps`: Device pixels for each reference pixel, multiplied by 120.
+    ///
+    /// # Returns
+    ///
+    /// The scale, or `None` for zero.
     #[must_use]
     pub const fn new(steps: u32) -> Option<Self> {
         match NonZeroU32::new(steps) {
@@ -30,6 +38,10 @@ impl Scale120 {
     }
 
     /// Recover the host scale, e.g. 120 for a reference display.
+    ///
+    /// # Returns
+    ///
+    /// The positive number of 1/120 steps.
     #[must_use]
     pub const fn steps(self) -> u32 { self.0.get() }
 }
@@ -57,6 +69,15 @@ pub struct DevicePoint {
 impl DevicePoint {
     /// Construct an integral pointer position, e.g. `from_pixels(0,0)` for
     /// the display origin.
+    ///
+    /// # Parameters
+    ///
+    /// - `x`: Whole device pixels to the right of the display origin.
+    /// - `y`: Whole device pixels below the display origin.
+    ///
+    /// # Returns
+    ///
+    /// The exact position without a fraction.
     #[must_use]
     pub const fn from_pixels(x: i64, y: i64) -> Self {
         Self {
@@ -72,6 +93,10 @@ impl DevicePoint {
     }
 
     /// Return the containing pixel, e.g. −1 for a displacement of −0.5.
+    ///
+    /// # Returns
+    ///
+    /// The horizontal and vertical pixel indices, each floored.
     #[must_use]
     pub const fn pixel(self) -> (i64, i64) { (self.x.whole, self.y.whole) }
 }
@@ -119,6 +144,14 @@ pub struct DeviceMapping {
 
 impl DeviceMapping {
     /// Preserve the exact projected position, as in [`Self`].
+    ///
+    /// # Parameters
+    ///
+    /// - `p`: The position in scene coordinates, in EMU.
+    ///
+    /// # Returns
+    ///
+    /// The exact position in device pixels, including its fraction.
     #[must_use]
     pub fn scene_to_device(self, p: Point) -> DevicePoint {
         DevicePoint {
@@ -129,6 +162,14 @@ impl DeviceMapping {
 
     /// Map a device position back to the scene, flooring sub-EMU fractions.
     /// See [`Self`] for an exact round trip.
+    ///
+    /// # Parameters
+    ///
+    /// - `p`: The position in device pixels.
+    ///
+    /// # Returns
+    ///
+    /// The scene position in EMU, floored on each axis.
     ///
     /// # Errors
     ///
@@ -142,12 +183,28 @@ impl DeviceMapping {
 
     /// Cover all intersected pixels. For example, an interval from −0.5 to
     /// 0.5 maps to [−1, 1) before any antialiasing margin.
+    ///
+    /// # Parameters
+    ///
+    /// - `rect`: The rectangle in scene coordinates, in EMU.
+    ///
+    /// # Returns
+    ///
+    /// The smallest rectangle of whole device pixels that encloses the projection.
     #[must_use]
     pub fn snap_out(self, rect: Rect) -> PixelRect {
         snapped(rect, self.origin, self.scale.steps())
     }
 
     /// Floor to 1/256 pixel, e.g. 320 units for one reference pixel at 125%.
+    ///
+    /// # Parameters
+    ///
+    /// - `p`: The position in scene coordinates, in EMU.
+    ///
+    /// # Returns
+    ///
+    /// The device position in 1/256 pixels, floored on each axis.
     ///
     /// # Errors
     ///
@@ -169,6 +226,14 @@ pub struct PageMapping {
 
 impl PageMapping {
     /// Floor to 1/256 point, e.g. 18,432 units for one inch.
+    ///
+    /// # Parameters
+    ///
+    /// - `p`: The position in scene coordinates, in EMU.
+    ///
+    /// # Returns
+    ///
+    /// The page position in 1/256 points, floored on each axis.
     ///
     /// # Errors
     ///

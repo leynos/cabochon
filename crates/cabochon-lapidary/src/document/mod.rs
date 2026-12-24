@@ -53,6 +53,14 @@ pub struct SceneDocument;
 impl SceneDocument {
     /// Export a validated scene as compact version 1 JSON. See [`Self`].
     ///
+    /// # Parameters
+    ///
+    /// - `scene`: The scene to validate and export.
+    ///
+    /// # Returns
+    ///
+    /// One compact JSON document in format version 1.
+    ///
     /// # Errors
     ///
     /// Returns a validation or serialization error.
@@ -66,6 +74,14 @@ impl SceneDocument {
     }
 
     /// Import a scene and check its expanded tree. See [`Self`].
+    ///
+    /// # Parameters
+    ///
+    /// - `text`: The JSON document, at most 128 MiB of UTF-8.
+    ///
+    /// # Returns
+    ///
+    /// The validated scene.
     ///
     /// # Errors
     ///

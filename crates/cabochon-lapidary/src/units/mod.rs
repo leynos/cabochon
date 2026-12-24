@@ -24,6 +24,14 @@ impl Emu {
 
     /// Check a raw coordinate.
     ///
+    /// # Parameters
+    ///
+    /// - `value`: The coordinate in EMU.
+    ///
+    /// # Returns
+    ///
+    /// The coordinate, unchanged.
+    ///
     /// # Errors
     ///
     /// Returns [`LengthOutOfRange`] beyond either inclusive limit.
@@ -57,6 +65,14 @@ impl Emu {
 
     /// Convert whole inches to scene coordinates.
     ///
+    /// # Parameters
+    ///
+    /// - `value`: Whole inches.
+    ///
+    /// # Returns
+    ///
+    /// The exact length in EMU. One inch is 914,400 EMU.
+    ///
     /// # Errors
     ///
     /// Rejects coordinates outside the scene domain, including overflow.
@@ -76,6 +92,14 @@ impl Emu {
     }
 
     /// Convert whole millimetres to scene coordinates.
+    ///
+    /// # Parameters
+    ///
+    /// - `value`: Whole millimetres.
+    ///
+    /// # Returns
+    ///
+    /// The exact length in EMU. One millimetre is 36,000 EMU.
     ///
     /// # Errors
     ///
@@ -97,6 +121,14 @@ impl Emu {
 
     /// Convert whole points to scene coordinates.
     ///
+    /// # Parameters
+    ///
+    /// - `value`: Whole points.
+    ///
+    /// # Returns
+    ///
+    /// The exact length in EMU. One point is 12,700 EMU.
+    ///
     /// # Errors
     ///
     /// Rejects coordinates outside the scene domain, including overflow.
@@ -116,6 +148,14 @@ impl Emu {
     }
 
     /// Convert whole reference pixels to scene coordinates.
+    ///
+    /// # Parameters
+    ///
+    /// - `value`: Whole reference pixels, 96 to the inch.
+    ///
+    /// # Returns
+    ///
+    /// The exact length in EMU. One reference pixel is 9,525 EMU.
     ///
     /// # Errors
     ///

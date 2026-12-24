@@ -96,6 +96,15 @@ pub struct Group {
 
 impl Group {
     /// Start with no clip or children, as in [`Scene::blank`].
+    ///
+    /// # Parameters
+    ///
+    /// - `id`: The group's identity, unique within its scene.
+    /// - `layer`: The visibility policy for the entire subtree.
+    ///
+    /// # Returns
+    ///
+    /// An empty group with the identity transform and no clip or annotation.
     #[must_use]
     pub const fn new(id: NodeId, layer: LayerId) -> Self {
         Self {
@@ -219,6 +228,14 @@ pub struct Scene {
 
 impl Scene {
     /// Start with a printable, visible layer and root, both numbered zero.
+    ///
+    /// # Parameters
+    ///
+    /// - `media`: The physical page extent.
+    ///
+    /// # Returns
+    ///
+    /// An empty screen page with relative colorimetric intent and no images.
     ///
     /// # Examples
     ///

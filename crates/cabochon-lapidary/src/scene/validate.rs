@@ -70,6 +70,10 @@ impl Scene {
     /// Check all references and dimensions before resolution or exchange.
     /// See [`Scene::blank`] for an example.
     ///
+    /// # Returns
+    ///
+    /// `Ok(())` if the scene satisfies every structural rule.
+    ///
     /// # Errors
     ///
     /// Returns the first [`SceneError`] in traversal order. The root counts

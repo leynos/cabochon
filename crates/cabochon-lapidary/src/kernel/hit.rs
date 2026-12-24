@@ -36,6 +36,14 @@ impl Clip {
     }
 
     /// Test a physical point against every restriction, e.g. before dispatch.
+    ///
+    /// # Parameters
+    ///
+    /// - `p`: The position in scene coordinates.
+    ///
+    /// # Returns
+    ///
+    /// `true` if the page and every restriction contain the point.
     #[must_use]
     pub fn contains(&self, p: Point) -> (inside: bool)
         ensures inside == self.has(p),
@@ -93,6 +101,14 @@ impl Contours {
     }
 
     /// Classify a point, including holes and multiply wound regions.
+    ///
+    /// # Parameters
+    ///
+    /// - `p`: The position in scene coordinates.
+    ///
+    /// # Returns
+    ///
+    /// `true` if the fill rule places the point inside the outline.
     #[must_use]
     pub fn contains(&self, p: Point) -> (inside: bool)
         ensures inside == self.has(p),

@@ -26,6 +26,15 @@ impl Transform {
     /// Apply a child's local transform inside this parent. For example,
     /// `Transform::IDENTITY.compose(child)?` preserves the child's matrix.
     ///
+    /// # Parameters
+    ///
+    /// - `child`: The child's local transform, applied before this one.
+    ///
+    /// # Returns
+    ///
+    /// One transform from the child's coordinates to this parent's outer space. Each
+    /// coefficient is floored to 16 fractional bits.
+    ///
     /// # Errors
     ///
     /// Reject an unrepresentable coefficient, translation or singular result.

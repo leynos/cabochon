@@ -31,6 +31,10 @@ impl Emu {
     }
 
     /// Return the exact coordinate, e.g. one point yields 12,700.
+    ///
+    /// # Returns
+    ///
+    /// The signed count of EMU, within the scene domain.
     #[must_use]
     pub const fn to_emu(self) -> (count: i64)
         ensures
@@ -111,6 +115,10 @@ impl Rect {
     }
 
     /// Return the first included point, as in [`Self::new`].
+    ///
+    /// # Returns
+    ///
+    /// The inclusive minimum on both axes.
     #[must_use]
     pub const fn min(self) -> (p: Point)
         ensures
@@ -123,6 +131,10 @@ impl Rect {
     }
 
     /// Return both exclusive limits, as in [`Self::new`].
+    ///
+    /// # Returns
+    ///
+    /// The exclusive maximum on both axes.
     #[must_use]
     pub const fn max(self) -> (p: Point)
         ensures
@@ -152,6 +164,15 @@ impl Rect {
 
     /// Test membership. Adjacent rectangles share no points at their seam.
     /// See [`Self::new`] for an example.
+    ///
+    /// # Parameters
+    ///
+    /// - `point`: The position to test, in the rectangle's coordinates.
+    ///
+    /// # Returns
+    ///
+    /// `true` if the point is at or after the minimum and before the maximum on both
+    /// axes.
     #[must_use]
     pub const fn contains(self, point: Point) -> (inside: bool)
         ensures inside == self.has(point),

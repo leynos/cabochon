@@ -27,6 +27,14 @@ impl Emu {
     /// Parse signed decimal points, millimetres, inches, reference pixels or
     /// integer EMU. The suffix is mandatory and case-sensitive.
     ///
+    /// # Parameters
+    ///
+    /// - `text`: The number and its unit suffix, without spaces.
+    ///
+    /// # Returns
+    ///
+    /// The exact length in EMU.
+    ///
     /// # Errors
     ///
     /// Returns [`LengthParseError`] for invalid syntax, a fractional EMU or a

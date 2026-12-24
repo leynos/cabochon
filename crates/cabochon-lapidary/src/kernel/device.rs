@@ -111,6 +111,10 @@ impl PixelRect {
     /// Include one antialiasing pixel per edge. Manually supplied limits
     /// saturate. All [`DeviceMapping::snap_out`](crate::DeviceMapping::snap_out)
     /// results have headroom.
+    ///
+    /// # Returns
+    ///
+    /// The rectangle with each edge moved outwards by one pixel.
     #[must_use]
     pub const fn dilated_by_one(self) -> (wider: Self)
         ensures
