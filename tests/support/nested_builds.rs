@@ -13,30 +13,55 @@ use cap_std::{ambient_authority, fs_utf8::Dir};
 pub(crate) type Error = Box<dyn std::error::Error>;
 
 /// Persistent output, separate from the suite's own build.
-pub(crate) fn target() -> Utf8PathBuf {
+fn target() -> Utf8PathBuf {
     Utf8Path::new(env!("CARGO_MANIFEST_DIR")).join("target/nested/public-api")
 }
 
-/// Child builds must not inherit test coverage instrumentation.
-fn public_api(manifest: &Utf8Path) -> Result<public_api::PublicApi, Error> {
+/// A public interface and the dependencies that Cargo compiled to read it.
+pub(crate) struct Documented {
+    /// Exported items.
+    pub(crate) api: public_api::PublicApi,
+    /// Cargo's report of each compiled dependency, empty for a warm build.
+    pub(crate) compiled: Vec<String>,
+}
+
+/// Child builds must not inherit test coverage instrumentation. Coverage also
+/// moves Cargo's intermediate output, so both directories are fixed here.
+fn public_api(manifest: &Utf8Path) -> Result<Documented, Error> {
+    let mut report = Vec::new();
     let json = rustdoc_json::Builder::default()
         .manifest_path(manifest)
         .target_dir(target())
+        .env("CARGO_BUILD_BUILD_DIR", target().as_str())
         .env("CARGO_NET_OFFLINE", "true")
         .env("CARGO_ENCODED_RUSTFLAGS", "")
         .env("RUSTDOCFLAGS", "")
-        .build()?;
-    Ok(public_api::Builder::from_rustdoc_json(json).build()?)
+        .build_with_captured_output(std::io::sink(), &mut report)
+        .map_err(|error| format!("{error}: {}", String::from_utf8_lossy(&report)))?;
+    Ok(Documented {
+        api: public_api::Builder::from_rustdoc_json(json).build()?,
+        compiled: compiled(&String::from_utf8(report)?),
+    })
+}
+
+/// Select the lines in which Cargo names a compiled dependency.
+fn compiled(report: &str) -> Vec<String> {
+    report
+        .lines()
+        .map(str::trim)
+        .filter(|line| line.starts_with("Compiling ") || line.starts_with("Checking "))
+        .map(str::to_owned)
+        .collect()
 }
 
 /// Document the production crate.
-pub(crate) fn lapidary() -> Result<public_api::PublicApi, Error> {
+pub(crate) fn lapidary() -> Result<Documented, Error> {
     let root = Utf8Path::new(env!("CARGO_MANIFEST_DIR"));
     public_api(&root.join("crates/cabochon-lapidary/Cargo.toml"))
 }
 
 /// Document a crate that deliberately exposes two adapter details.
-pub(crate) fn leaking_probe() -> Result<public_api::PublicApi, Error> {
+pub(crate) fn leaking_probe() -> Result<Documented, Error> {
     let temp = tempfile::tempdir()?;
     let root = Utf8Path::from_path(temp.path()).ok_or("temporary path is not UTF-8")?;
     let dir = Dir::open_ambient_dir(root, ambient_authority())?;

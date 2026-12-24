@@ -290,9 +290,10 @@ which fixes the target directory, flags and offline mode.
 
 To add a test that starts a build with dependencies, put the build in that
 module and call it from the warm-up program. Before running the public API test
-directly with Cargo, run `make warm-test-builds`. The test stops with that
-instruction if the output directory is absent. The lint policy probe needs no
-warm-up, because it has no dependencies.
+directly with Cargo, run `make warm-test-builds`. The test reads Cargo's report
+and fails with that instruction if any dependency was compiled. The module also
+fixes Cargo's build directory, because `cargo llvm-cov` moves it. The lint
+policy probe needs no warm-up, because it has no dependencies.
 
 ### Cranelift
 
@@ -603,22 +604,23 @@ outside `verus!` and trusted proof shortcuts such as `assume` and
 
 ### Proof inventory
 
-| Kernel      | Proved                                                       | Not covered                                                  |
-| ----------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
-| `lattice`   | Coordinate range, non-empty rectangles, membership           | Unit scaling, which Kani checks                              |
-| `decimal`   | Grammar, exactness and rejection for text of any length      | Conversion of faults to public errors                        |
-| `transform` | Exact floor and bounds that enclose every exact image        | Composition, clip corners, continuous ink bounds             |
-| `winding`   | Signed half-open crossings, prefilter, rectangle agreement   | Curve flattening                                             |
-| `hit`       | Clip conjunction, fill rules and the greatest covering index | Construction of regions, `hit_test_all`                      |
-| `damage`    | Equal paint order outside the listed extents                 | That resolved extents contain all ink, global output changes |
-| `device`    | Exact projection, pixel coverage with margin, floored units  | Inverse mapping and Burin's conversion to floating point     |
+| Kernel      | Proved                                                          | Not covered                                                  |
+| ----------- | --------------------------------------------------------------- | ------------------------------------------------------------ |
+| `lattice`   | Coordinate range, non-empty rectangles, membership              | Unit scaling, which Kani checks                              |
+| `decimal`   | Grammar, exact values and one verdict for text of any length    | Conversion of faults to public errors                        |
+| `transform` | Exact floor and bounds that enclose every exact image           | Composition, clip corners, continuous ink bounds             |
+| `winding`   | Signed half-open crossings, prefilter, rectangle agreement      | Curve flattening                                             |
+| `hit`       | Clip conjunction, fill rules and the greatest covering index    | Construction of regions, `hit_test_all`                      |
+| `damage`    | Equal paint order outside the listed extents                    | That resolved extents contain all ink, global output changes |
+| `device`    | Exact projection and edges, coverage with margin, floored units | Inverse mapping and Burin's conversion to floating point     |
 
 The damage theorem has two premises that its caller supplies. Equal operations
 must look alike, which holds because `ResolvedItem` derives equality over every
 painting input. Ink must stay inside its extent, which the generated resolution
-suite checks for paths, images and text boxes. The trusted base is Verus, Kani,
-their solvers, the Rust compiler and the `vstd` specifications of standard
-library functions.
+suite checks for paths, images and text boxes. The generated damage suite also
+decides from independent ink which operations mark a point. The trusted base is
+Verus, Kani, their solvers, the Rust compiler and the `vstd` specifications of
+standard library functions.
 
 ### Generated suites
 
@@ -629,6 +631,10 @@ fails if the generator reaches too few, for example fewer than 20% with
 overlapping hit regions. Set `PROPTEST_CASES` for a deeper run. When a new kind
 of content is added, extend `generated/scene.rs`, `generated/oracle.rs` and the
 class lists together.
+
+A failure adds its seed to `proptest-regressions/generated.txt` in the testkit
+crate. Commit that file with the repair. Every suite replays all saved seeds
+before its own cases, and one test checks the saving and replay.
 
 ## Checking adapter and public type boundaries
 
@@ -649,7 +655,7 @@ The [public interface test](../tests/public_api_contract.rs) uses
 `rustdoc-json` with the repository nightly and `public-api` to inspect
 qualified type paths, including aliases. It allows Lapidary and the standard
 library. The fixture must expose two deliberate serialization leaks. The child
-build uses an isolated target directory with instrumentation flags cleared and
-offline Cargo resolution. Nextest runs one such check at a time. On a clean
-machine, let Cargo fetch the locked workspace dependencies before running the
-tests offline.
+build uses [its own output directory](#builds-that-tests-start) with
+instrumentation flags cleared and offline Cargo resolution. Nextest runs one
+such check at a time. On a clean machine, let Cargo fetch the locked workspace
+dependencies before running the tests offline.

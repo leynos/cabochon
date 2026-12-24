@@ -2,14 +2,13 @@
 
 use std::collections::BTreeSet;
 
-use cap_std::{ambient_authority, fs_utf8::Dir};
 use rstest::rstest;
 use syn::visit::Visit;
 
 #[path = "support/nested_builds.rs"]
 mod nested_builds;
 
-use nested_builds::Error;
+use nested_builds::{Documented, Error};
 
 /// Read fully qualified paths, without interpreting similarly named methods.
 fn leaks(api: &public_api::PublicApi, local: &str) -> BTreeSet<String> {
@@ -70,18 +69,31 @@ fn private_wire_conversions(source: &str) -> Result<BTreeSet<String>, syn::Error
 }
 
 /// A cold build would charge its dependencies to the timed suite.
-fn require_warm_build() -> Result<(), Error> {
-    let target = nested_builds::target();
-    if Dir::open_ambient_dir(&target, ambient_authority()).is_err() {
-        return Err(format!("run `make warm-test-builds` to prepare {target}").into());
+fn warm(build: Documented) -> Result<public_api::PublicApi, Error> {
+    if !build.compiled.is_empty() {
+        let found = build.compiled;
+        return Err(format!("run `make warm-test-builds` first; compiled {found:?}").into());
+    }
+    Ok(build.api)
+}
+
+#[test]
+fn a_cold_build_is_rejected() -> Result<(), Error> {
+    let mut build = nested_builds::leaking_probe()?;
+    build.compiled.push("Checking serde v1.0.229".to_owned());
+    let message = warm(build)
+        .err()
+        .ok_or("accepted a cold build")?
+        .to_string();
+    if !message.contains("make warm-test-builds") || !message.contains("serde") {
+        return Err(format!("name the repair and the dependency: {message}").into());
     }
     Ok(())
 }
 
 #[test]
 fn lapidary_exposes_only_domain_and_standard_types() -> Result<(), Error> {
-    require_warm_build()?;
-    let findings = leaks(&nested_builds::lapidary()?, "cabochon_lapidary");
+    let findings = leaks(&warm(nested_builds::lapidary()?)?, "cabochon_lapidary");
     if !findings.is_empty() {
         return Err(
             format!("move external types behind the Lapidary adapter: {findings:?}").into(),
@@ -92,8 +104,7 @@ fn lapidary_exposes_only_domain_and_standard_types() -> Result<(), Error> {
 
 #[test]
 fn reject_real_serialization_types() -> Result<(), Error> {
-    require_warm_build()?;
-    let findings = leaks(&nested_builds::leaking_probe()?, "api_probe");
+    let findings = leaks(&warm(nested_builds::leaking_probe()?)?, "api_probe");
     for name in ["type api_probe::Leak", "fn api_probe::leak"] {
         if !findings.iter().any(|line| line.contains(name)) {
             return Err(format!("missing {name} in findings: {findings:?}").into());

@@ -316,10 +316,16 @@ plan, and `T` a decision made for this task-level plan.
   tests. `make warm-test-builds` now prepares the public API builds, and the
   raised timeout for that suite is gone.
 - [x] (2026-12-24) EP-M3: Verus proofs and formal CI workflow. `make verus`
-  reports 165 verified and no errors. `make kani` verifies eight harnesses with
+  reports 171 verified and no errors. `make kani` verifies eight harnesses with
   every cover satisfied. The Rust 1.85 checks pass. The formal workflow can
   first run after merge, because GitHub dispatches and schedules only workflows
   on the default branch.
+
+- [x] (2026-12-24) Close the gaps from the [second plan assessment][assessment2]
+  and [second proof assessment][proof2]. The snap contract fixes each edge, the
+  composed margin is proved, and each invalid length has one proved fault.
+  Generated failures are saved and replayed. The damage suite uses independent
+  ink.
 
 ## Surprises & discoveries
 
@@ -605,8 +611,13 @@ Decisions made for this task-level plan:
 - Decision T22 (2026-12-24): share one module between the public API test and an
   example program that `make warm-test-builds` runs first. Rationale: identical
   settings keep Cargo's fingerprints equal, so the timed test reuses the
-  compiled dependencies. A directly invoked test stops with an instruction when
-  that output is absent.
+  compiled dependencies. The test fails with an instruction if Cargo compiles
+  any dependency. That check exposed a rebuild under coverage, which moves
+  Cargo's build directory.
+- Decision T23 (2026-12-24): make the order of length faults part of the
+  contract. An excessive whole part is out of range, then a remainder is
+  inexact, then an excessive total is out of range. The parser already behaved
+  this way, but its specification accepted either fault where both applied.
 
 ## Outcomes & retrospective
 
@@ -1332,22 +1343,24 @@ tests compare both output axes with exhaustive enumeration of the points of
 small rectangles. The local coverage run measured 131 of 131 executable lines
 with cargo-llvm-cov 0.9.0.
 
-On 2026-12-24 `make verus` reported 165 verified and zero errors on the
+On 2026-12-24 `make verus` reported 171 verified and zero errors on the
 production kernels. That count is the minimum from now on. `make kani` verified
 eight harnesses and satisfied all 28 cover properties, with a separate witness
-for each constructor. Verus rejected twelve faults, each seeded alone in a copy
-of the kernels: two transform corners instead of four, a non-strict half-plane,
-an inclusive scanline end, a dropped clip check, a wrong scan index, omitted
+for each constructor. Verus rejected 17 faults, each seeded alone in a copy of
+the kernels: two transform corners instead of four, a non-strict half-plane, an
+inclusive scanline end, a dropped clip check, a wrong scan index, omitted
 removed items, overlapping damage ends, snapping without a ceiling, a 2^25
-renderer bound, an ignored decimal remainder, a dropped sign and a widened
-coordinate limit.
+renderer bound, an ignored decimal remainder, a dropped sign, a widened
+coordinate limit, edges rounded to nearest, a needless extra pixel, an omitted
+margin, a remainder reported before an excessive whole part, and a contract
+that allows either fault.
 
-The generated suites rejected nine further faults, each seeded alone in the
-code outside the kernels: a print exclusion lost on groups, a missing placement
+The generated suites rejected ten further faults, each seeded alone in the code
+outside the kernels: a print exclusion lost on groups, a missing placement
 clip, an unclipped embedded page, an unclipped hit region, flattened accessible
-children, an ignored mitre limit, clip corners rounded down or inward, and
-unreported new paint. No generated case disagreed with the reference on the
-unmodified code.
+children, an ignored mitre limit, clip corners rounded down or inward,
+unreported new paint, and an ink extent one unit too narrow. No generated case
+disagreed with the reference on the unmodified code.
 
 ## Interfaces and dependencies
 
@@ -1640,7 +1653,9 @@ record deviations in `Decision log`.
 - 2026-12-24: applied the maintainer's sequencing and scope decisions (T16 and
   T17) and removed the blocked status. Recorded the stronger proof methods, the
   clip policy, the solver and the comparison method (T18 to T21). Added the
-  warm-up for builds that tests start (T22).
+  warm-up for builds that tests start (T22) and the fault order (T23).
 
 [assessment]: https://github.com/leynos/cabochon/pull/134#issuecomment-7659937504
+[assessment2]: https://github.com/leynos/cabochon/pull/134#issuecomment-8040119534
 [proof]: https://github.com/leynos/cabochon/pull/134#issuecomment-7659864576
+[proof2]: https://github.com/leynos/cabochon/pull/134#issuecomment-8040207687
