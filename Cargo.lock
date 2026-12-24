@@ -135,6 +135,7 @@ dependencies = [
  "rstest-bdd",
  "rstest-bdd-macros",
  "sha2",
+ "tempfile",
  "unicode-segmentation",
 ]
 

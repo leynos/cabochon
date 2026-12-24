@@ -8,6 +8,12 @@ type Spot = (i64, i64);
 /// Half-open extent as left, top, right and bottom.
 pub(crate) type Extent = [i64; 4];
 
+/// Test half-open membership without the production rectangle.
+pub(crate) fn encloses([left, top, right, bottom]: Extent, p: Point) -> bool {
+    let (x, y) = (p.x.to_emu(), p.y.to_emu());
+    (left..right).contains(&x) && (top..bottom).contains(&y)
+}
+
 /// Two rows of an exact affine map: x, y and constant.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) struct Matrix([[i64; 3]; 2]);

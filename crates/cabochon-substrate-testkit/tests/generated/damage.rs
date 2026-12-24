@@ -1,20 +1,12 @@
 //! Edit generated scenes and compare the paint outside the damage.
 
-use cabochon_lapidary::{
-    Damage,
-    Emu,
-    Point,
-    ResolvedItem,
-    ResolvedScene,
-    damage,
-    resolve,
-    scene::*,
-};
-use cabochon_substrate_testkit::MonospaceTextLayout;
+use cabochon_lapidary::{Damage, Emu, Point, ResolvedItem, ResolvedScene, damage, scene::*};
 use proptest::{prelude::*, sample::select};
 
 use super::{
-    resolve::probes,
+    oracle::Expected,
+    plane::{encloses, point as locate},
+    resolve::{both, probes},
     scene::{before, point, scenes},
     tally::check,
 };
@@ -134,23 +126,27 @@ fn apply(scene: &mut Scene, edit: Edit, at: usize) {
     }
 }
 
-/// Operations that can mark a point, in painting order.
-fn painted(scene: &ResolvedScene, p: Point) -> Vec<&ResolvedItem> {
+/// Operations that can mark a point, in painting order. The reference decides
+/// which ones do, so an extent that omits ink cannot hide its own change.
+fn painted((scene, reference): &(ResolvedScene, Expected), p: Point) -> Vec<&ResolvedItem> {
     scene
         .items()
         .iter()
-        .filter(|item| item.bounds.is_some_and(|bounds| bounds.contains(p)))
-        .filter(|item| item.clip.contains(p))
+        .zip(&reference.items)
+        .filter(|(_, wanted)| wanted.bounds.is_some_and(|ink| encloses(ink, p)))
+        .filter(|(_, wanted)| wanted.crop.contains(p))
+        .map(|(item, _)| item)
         .collect()
 }
 
-/// Corners of every operation, one unit inside and outside each edge.
-fn edges(scene: &ResolvedScene) -> Vec<Point> {
-    scene
-        .items()
+/// Corners of all independent ink, one unit inside and outside each edge.
+fn edges(reference: &Expected) -> Vec<Point> {
+    reference
+        .items
         .iter()
         .filter_map(|item| item.bounds)
-        .flat_map(|r| [r.min(), r.max()])
+        .flat_map(|[left, top, right, bottom]| [(left, top), (right, bottom)])
+        .filter_map(locate)
         .flat_map(|p| [Some(p), before(p)])
         .flatten()
         .collect()
@@ -158,11 +154,6 @@ fn edges(scene: &ResolvedScene) -> Vec<Point> {
 
 /// Test whether any region contains a point.
 fn damaged(damage: &Damage, p: Point) -> bool { damage.regions.iter().any(|r| r.contains(p)) }
-
-/// Resolve with the shared test face.
-fn snapshot(scene: &Scene) -> Result<ResolvedScene, TestCaseError> {
-    resolve(scene, &MonospaceTextLayout).map_err(|error| TestCaseError::fail(error.to_string()))
-}
 
 #[test]
 fn paint_outside_the_damage_is_unchanged() {
@@ -183,16 +174,20 @@ fn paint_outside_the_damage_is_unchanged() {
         |tally, (generated, edit, at, queries)| {
             let mut scene = generated;
             prepare(&mut scene, at);
-            let old = snapshot(&scene)?;
+            let old = both(&scene)?;
             apply(&mut scene, edit.0, at);
-            let new = snapshot(&scene)?;
+            let new = both(&scene)?;
             for (_, name) in EDITS {
                 tally.note(name, name == edit.1);
             }
-            let changed = damage(&old, &new);
-            prop_assert!(damage(&new, &new).regions.is_empty(), "identical scenes");
+            let changed = damage(&old.0, &new.0);
+            prop_assert!(
+                damage(&new.0, &new.0).regions.is_empty(),
+                "identical scenes"
+            );
             if edit.0 == Edit::Insert {
                 let added = new
+                    .0
                     .items()
                     .iter()
                     .find(|item| item.path.nodes.last() == Some(&NodeId(999)));
@@ -204,7 +199,11 @@ fn paint_outside_the_damage_is_unchanged() {
                 );
             }
             let (mut beside, mut inside) = (false, false);
-            for p in edges(&old).into_iter().chain(edges(&new)).chain(queries) {
+            for p in edges(&old.1)
+                .into_iter()
+                .chain(edges(&new.1))
+                .chain(queries)
+            {
                 let before = painted(&old, p);
                 if damaged(&changed, p) {
                     inside |= !before.is_empty();
@@ -227,9 +226,9 @@ fn removing_one_of_two_equal_children_reports_damage() {
     let media = cabochon_lapidary::Rect::new(point(-99, -99), point(99, 99)).expect("media");
     let mut scene = Scene::blank(media);
     scene.root.children = vec![square(1, 0, 1), square(2, 0, 1)];
-    let old = snapshot(&scene).expect("two squares");
+    let (old, _) = both(&scene).expect("two squares");
     scene.root.children.pop();
-    let new = snapshot(&scene).expect("one square");
+    let (new, _) = both(&scene).expect("one square");
     let removed = old.items().last().and_then(|item| item.bounds);
     assert_eq!(
         damage(&old, &new).regions,
