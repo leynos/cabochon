@@ -12,6 +12,7 @@ use super::config::{Flags, LINKER_FLAG, Pin, Problems, THREADS_FLAG};
 /// being defined fails the contract rather than dropping out of it.
 const DEVELOPMENT_TARGETS: &[&str] = &[
     "test",
+    "warm-test-builds",
     "typecheck",
     "lint-clippy",
     "build",

@@ -101,6 +101,29 @@ fn inherited_backend_override_fails_before_cargo(#[case] key: &str, #[case] valu
     );
 }
 
+/// Scenario: a test starts a Cargo build of its own.
+///
+/// Invariant: the warm-up fills that build's target directory before the
+/// timed suite, for both the development and the coverage route.
+#[rstest]
+#[case::development("test", "probe-cargo nextest run", "probe-cargo test")]
+#[case::coverage("coverage", "probe-cargo llvm-cov", "probe-cargo llvm-cov")]
+fn nested_builds_are_warm_before_the_suite(
+    #[case] target: &str,
+    #[case] runner: &str,
+    #[case] fallback: &str,
+) {
+    let output =
+        make(&["--dry-run", target, "CARGO=probe-cargo"]).expect("read the evaluated suite recipe");
+    let stdout = String::from_utf8(output.stdout).expect("read Make output");
+    let warm = stdout.find("--example warm_test_builds");
+    let suite = stdout.find(runner).or_else(|| stdout.find(fallback));
+    assert!(
+        warm.is_some() && suite.is_some() && warm < suite,
+        "{target} must warm nested builds before the suite: {stdout}"
+    );
+}
+
 /// Scenario: the evaluated lint recipe retains the docsrs rustdoc contract.
 #[test]
 fn rustdoc_lint_uses_docsrs_and_deny_warnings() {

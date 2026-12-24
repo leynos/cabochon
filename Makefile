@@ -1,4 +1,4 @@
-.PHONY: help all clean test build dev-test dev-build release coverage lint lint-clippy lint-whitaker typecheck fmt check-fmt markdownlint install-markdownlint spelling nixie audit rust-audit install-build-tools check-build-tools test-workflow-contracts
+.PHONY: help all clean test warm-test-builds build dev-test dev-build release coverage lint lint-clippy lint-whitaker typecheck fmt check-fmt markdownlint install-markdownlint spelling nixie audit rust-audit install-build-tools check-build-tools test-workflow-contracts
 
 SHELL := bash
 
@@ -77,6 +77,8 @@ CLANG_REQUIRED = $(call NEEDS_CLANG,)
 # an earlier route that already needs a tool.
 test: MOULD_REQUIRED = $(strip $(call NEEDS_MOULD,$(TEST_FLAGS) $(BUILD_JOBS)) $(call NEEDS_MOULD,$(BUILD_JOBS)))
 test: CLANG_REQUIRED = $(strip $(call NEEDS_CLANG,$(TEST_FLAGS) $(BUILD_JOBS)) $(call NEEDS_CLANG,$(BUILD_JOBS)))
+warm-test-builds: MOULD_REQUIRED = $(call NEEDS_MOULD,$(BUILD_JOBS))
+warm-test-builds: CLANG_REQUIRED = $(call NEEDS_CLANG,$(BUILD_JOBS))
 target/debug/$(TARGET): MOULD_REQUIRED = $(call NEEDS_MOULD,$(BUILD_JOBS))
 target/debug/$(TARGET): CLANG_REQUIRED = $(call NEEDS_CLANG,$(BUILD_JOBS))
 lint-clippy: MOULD_REQUIRED = $(strip $(call NEEDS_MOULD,) $(call NEEDS_MOULD,$(CLIPPY_FLAGS)))
@@ -108,7 +110,10 @@ check-build-tools: ## Verify development build prerequisites
 clean: ## Remove build artefacts
 	$(CARGO) clean
 
-test: check-build-tools ## Run tests with warnings treated as errors
+warm-test-builds: check-build-tools ## Compile dependencies of the builds that tests start
+	RUSTFLAGS="$${RUSTFLAGS:+$$RUSTFLAGS }$(RUST_FLAGS) $(STANDARD_FRONTEND_FLAG)$(if $(call NEEDS_MOULD,$(BUILD_JOBS)), $(STANDARD_LINKER_FLAG))" $(CARGO) run $(BUILD_JOBS) --example warm_test_builds
+
+test: check-build-tools warm-test-builds ## Run tests with warnings treated as errors
 	RUSTFLAGS="$${RUSTFLAGS:+$$RUSTFLAGS }$(RUST_FLAGS) $(STANDARD_FRONTEND_FLAG)$(if $(call NEEDS_MOULD,$(TEST_FLAGS) $(BUILD_JOBS)), $(STANDARD_LINKER_FLAG))" $(CARGO) $(TEST_CMD) $(TEST_FLAGS) $(BUILD_JOBS)
 	RUSTFLAGS="$${RUSTFLAGS:+$$RUSTFLAGS }$(RUST_FLAGS) $(STANDARD_FRONTEND_FLAG)$(if $(call NEEDS_MOULD,$(BUILD_JOBS)), $(STANDARD_LINKER_FLAG))" $(CARGO) test --doc --workspace --all-features $(BUILD_JOBS)
 
@@ -118,15 +123,20 @@ target/debug/$(TARGET): | check-build-tools ## Build the debug binary
 target/release/$(TARGET): ## Build the release binary with LLVM and the platform linker
 	cd "$(dir $(CURDIR))" && env -u CARGO_ENCODED_RUSTFLAGS -u CARGO_PROFILE_DEV_CODEGEN_BACKEND -u CARGO_PROFILE_TEST_CODEGEN_BACKEND -u CARGO_PROFILE_RELEASE_CODEGEN_BACKEND RUSTFLAGS="" CARGO_TARGET_DIR="$(CURDIR)/target" $(CARGO) +stable build $(BUILD_JOBS) --release --manifest-path "$(CURDIR)/Cargo.toml" --bin $(TARGET)
 
-coverage: ## Generate lcov coverage with lld for llvm-tools compatibility
-	@echo "coverage linker flags: $(COVERAGE_LINKER_FLAGS)"
-	env -u CARGO_ENCODED_RUSTFLAGS \
+# Both commands share one environment. The linker and profile settings are part
+# of Cargo's fingerprint for the builds that tests start.
+COVERAGE_ENV = env -u CARGO_ENCODED_RUSTFLAGS \
 		CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=clang \
 		CARGO_PROFILE_DEV_CODEGEN_BACKEND=llvm \
 		CARGO_PROFILE_TEST_CODEGEN_BACKEND=llvm \
 		RUSTFLAGS="$(COVERAGE_RUST_FLAGS)" \
 		CFLAGS="$(COVERAGE_LINKER_FLAGS)" \
-		LDFLAGS="$(COVERAGE_LINKER_FLAGS)" \
+		LDFLAGS="$(COVERAGE_LINKER_FLAGS)"
+
+coverage: ## Generate lcov coverage with lld for llvm-tools compatibility
+	@echo "coverage linker flags: $(COVERAGE_LINKER_FLAGS)"
+	$(COVERAGE_ENV) $(CARGO) run --example warm_test_builds
+	$(COVERAGE_ENV) \
 		$(CARGO) llvm-cov --lcov --output-path lcov.info $(TEST_FLAGS)
 
 lint: yamllint actionlint ## Run rustdoc, Clippy, then Whitaker sequentially

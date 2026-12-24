@@ -262,9 +262,10 @@ plan, and `T` a decision made for this task-level plan.
   integration in the scene resolver. Keep the PDF consumer and cross-output
   comparisons in the Burin task. Exercise screen-only ancestors, individual
   labels and printable siblings through the public resolver.
-- [ ] Validate the consolidated #134 candidate against the full EP-M0a through
-  EP-M3 acceptance criteria. Re-run the required local and hosted gates after
-  all layers are replayed. Preserve open proof refinement and ADR obligations.
+- [x] (2026-12-24) Validate the consolidated #134 candidate locally against the
+  EP-M0a through EP-M3 acceptance criteria. Proof refinement is complete, and
+  ADR 0009 moves to the 1.0.4 plan (decision T16).
+- [ ] Pass the hosted gates and review. The pull request records those results.
 - [ ] Replay each dependent PR onto the consolidated stack in dependency order;
   validate each rewritten head before relying on prior CI or review evidence.
 - [x] (2026-12-12) Implement signed fixed-point scaling, half-open rectangles,
@@ -275,14 +276,15 @@ plan, and `T` a decision made for this task-level plan.
   nightly. The seeded alias and return type are both reported. Private tuple
   decoder signatures also appeared in the generated public view and were
   replaced by private functions.
-- [ ] EP-M0a: workspace, prover tooling, guards, and spikes.
-- [ ] EP-M0b: Kani route and `OB-KANI-COMPAT` under the pinned LLVM build
+- [x] (2026-12-24) EP-M0a: workspace, prover tooling, guards, and spikes.
+- [x] (2026-12-24) EP-M0b: Kani route and `OB-KANI-COMPAT` under the pinned
+      LLVM build
   configuration.
 - [x] (2026-12-12) Add retained content, page-local references, print boxes
   and validation with a shared budget across embedded scenes.
 - [x] (2026-12-12) Exchange version 1 scenes through private records and
   exercise all six node kinds, output targets and gamut intents.
-- [ ] EP-M1: scene model and scene documents.
+- [x] (2026-12-24) EP-M1: scene model and scene documents.
 - [x] (2026-12-12) Implement display and page projection, exact inverse
   round trips, outward snapping and the explicit antialiasing margin. Verus
   checks the mathematical split, interval and pixel coverage lemmas.
@@ -293,7 +295,7 @@ plan, and `T` a decision made for this task-level plan.
   ordering and winding against independent scanline expectations. Exercise
   damage and accessibility through the public snapshot. Broader edit and
   resolution generators and proof refinement remain open.
-- [ ] EP-M2: resolution, device mapping, hit testing, damage, and
+- [x] (2026-12-24) EP-M2: resolution, device mapping, hit testing, damage, and
   accessibility nodes.
 - [x] (2026-12-12) Add Kani configuration probes, proof hygiene checks,
   the scheduled verification workflow and the Verus semantic models for
@@ -310,7 +312,14 @@ plan, and `T` a decision made for this task-level plan.
   counts.
 - [x] (2026-12-24) Repin `rust-prover-tools`. The earlier revision expected an
   archive that its publisher had replaced, so `make install-kani` failed.
-- [ ] EP-M3: Verus proofs and formal CI workflow.
+- [x] (2026-12-24) Rebase onto `main` and adopt its rule against cold builds in
+  tests. `make warm-test-builds` now prepares the public API builds, and the
+  raised timeout for that suite is gone.
+- [x] (2026-12-24) EP-M3: Verus proofs and formal CI workflow. `make verus`
+  reports 165 verified and no errors. `make kani` verifies eight harnesses with
+  every cover satisfied. The Rust 1.85 checks pass. The formal workflow can
+  first run after merge, because GitHub dispatches and schedules only workflows
+  on the default branch.
 
 ## Surprises & discoveries
 
@@ -593,6 +602,11 @@ Decisions made for this task-level plan:
 - Decision T21 (2026-12-24): compare paint operations by direct equality instead
   of interning them. Only aligned pairs are compared, so keys would add work
   and a second notion of equality to verify.
+- Decision T22 (2026-12-24): share one module between the public API test and an
+  example program that `make warm-test-builds` runs first. Rationale: identical
+  settings keep Cargo's fingerprints equal, so the timed test reuses the
+  compiled dependencies. A directly invoked test stops with an instruction when
+  that output is absent.
 
 ## Outcomes & retrospective
 
@@ -1625,7 +1639,8 @@ record deviations in `Decision log`.
 
 - 2026-12-24: applied the maintainer's sequencing and scope decisions (T16 and
   T17) and removed the blocked status. Recorded the stronger proof methods, the
-  clip policy, the solver and the comparison method (T18 to T21).
+  clip policy, the solver and the comparison method (T18 to T21). Added the
+  warm-up for builds that tests start (T22).
 
 [assessment]: https://github.com/leynos/cabochon/pull/134#issuecomment-7659937504
 [proof]: https://github.com/leynos/cabochon/pull/134#issuecomment-7659864576

@@ -145,6 +145,23 @@ fn coverage_route(step: &Value) -> Vec<String> {
     problems
 }
 
+/// Checks that the warm-up shares the settings in Cargo's fingerprint with the
+/// coverage step. A difference would compile the nested builds inside a test.
+fn warm_up_problems(steps: &[Value], coverage: &Value) -> Vec<String> {
+    let Some((_, warm)) = named_step(steps, "Warm the builds that tests start") else {
+        return vec!["coverage must follow a warm-up step".to_owned()];
+    };
+    [
+        "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER",
+        "CARGO_PROFILE_DEV_CODEGEN_BACKEND",
+        "CARGO_PROFILE_TEST_CODEGEN_BACKEND",
+    ]
+    .into_iter()
+    .filter(|key| field(warm, "env", key) != field(coverage, "env", key))
+    .map(|key| format!("the warm-up and coverage must agree on {key}"))
+    .collect()
+}
+
 /// Reports gaps in one coverage workflow's suite job.
 fn coverage_problems(text: &str, job: &str) -> Result<Vec<String>, String> {
     let workflow: Value = serde_norway::from_str(text).map_err(|error| error.to_string())?;
@@ -165,6 +182,7 @@ fn coverage_problems(text: &str, job: &str) -> Result<Vec<String>, String> {
         return Err(format!("{job} has no coverage action"));
     };
     let mut problems = coverage_route(action);
+    problems.extend(warm_up_problems(steps, action));
     let isolation = named_step(steps, "Check coverage flag isolation");
     if !isolation.is_some_and(|(at, step)| {
         at < coverage_at
@@ -199,7 +217,7 @@ fn coverage_uses_llvm_in_both_lanes(#[case] workflow: &str, #[case] job: &str) {
 )]
 #[case::encoded_guard_removed("[[ -v CARGO_ENCODED_RUSTFLAGS ]]", "[[ false ]]")]
 fn coverage_mutations_are_detected(#[case] old: &str, #[case] new: &str) {
-    let mutated = CI.replacen(old, new, 1);
+    let mutated = CI.replace(old, new);
     assert_ne!(mutated, CI, "fixture did not mutate the workflow");
     let problems = coverage_problems(&mutated, "build-test").expect("read mutated coverage");
     assert_ne!(
@@ -214,7 +232,7 @@ fn coverage_mutations_are_detected(#[case] old: &str, #[case] new: &str) {
 #[case::llvm_removed("CARGO_PROFILE_DEV_CODEGEN_BACKEND: llvm", "")]
 #[case::encoded_guard_removed("[[ -v CARGO_ENCODED_RUSTFLAGS ]]", "[[ false ]]")]
 fn publisher_exclusion_mutations_are_detected(#[case] old: &str, #[case] new: &str) {
-    let mutated = PUBLISHER.replacen(old, new, 1);
+    let mutated = PUBLISHER.replace(old, new);
     assert_ne!(mutated, PUBLISHER, "fixture did not mutate the publisher");
     let problems =
         coverage_problems(&mutated, "coverage-upload").expect("read mutated publisher workflow");
@@ -222,6 +240,24 @@ fn publisher_exclusion_mutations_are_detected(#[case] old: &str, #[case] new: &s
         problems,
         [] as [String; 0],
         "publisher mutation must be detected"
+    );
+}
+
+/// Scenario: only the warm-up step, which comes first, loses a setting.
+#[rstest]
+#[case::linker("CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang")]
+#[case::profile("CARGO_PROFILE_DEV_CODEGEN_BACKEND: llvm")]
+fn warm_up_drift_is_detected(
+    #[case] setting: &str,
+    #[values((CI, "build-test"), (PUBLISHER, "coverage-upload"))] lane: (&str, &str),
+) {
+    let (workflow, job) = lane;
+    let mutated = workflow.replacen(setting, "", 1);
+    assert_ne!(mutated, workflow, "fixture did not mutate {job}");
+    let problems = coverage_problems(&mutated, job).expect("read mutated warm-up");
+    assert!(
+        matches!(problems.as_slice(), [only] if only.contains("warm-up")),
+        "{job} must report only the warm-up drift: {problems:?}"
     );
 }
 

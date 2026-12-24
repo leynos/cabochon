@@ -105,6 +105,14 @@ jobs:
             echo 'Inherited CARGO_ENCODED_RUSTFLAGS would override coverage instrumentation; remove it before this job' >&2
             exit 1
           fi
+      - name: Warm the builds that tests start
+        # The linker and profile settings are part of Cargo's fingerprint, so
+        # they match the coverage step, whose tests reuse this output.
+        env:
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
+          CARGO_PROFILE_DEV_CODEGEN_BACKEND: llvm
+          CARGO_PROFILE_TEST_CODEGEN_BACKEND: llvm
+        run: make warm-test-builds
       - name: Test and Measure Coverage
         # Coverage here is for the local ratchet and nothing else. The report
         # is neither archived (`publish-artefact: 'false'`) nor sent to

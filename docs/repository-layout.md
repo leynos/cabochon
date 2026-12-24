@@ -107,7 +107,8 @@ compact and omits build output such as `target/`.
   examples.
 - `src/main.rs`: Contains the application entrypoint and top-level executable
   wiring.
-
+- `examples/warm_test_builds.rs`: Compiles the dependencies of builds that
+  tests start, before the timed suite.
 - `tests/`: Holds integration and behavioural tests that exercise public
   behaviour.
 - `scripts/*build-tools.sh`: Installs and checks the binary and toolchain

@@ -280,6 +280,20 @@ LLVM default and the coverage, Whitaker, and release exclusions. CI installs
 the linker through `setup-rust` before running the suite, including the
 coverage action's indirect test route.
 
+### Builds that tests start
+
+`tests/public_api_contract.rs` starts its own rustdoc builds. `make test`,
+`make coverage` and both CI coverage jobs first run `make warm-test-builds` or
+the same program, so the timed suite never compiles a dependency for them. The
+test and `examples/warm_test_builds.rs` share `tests/support/nested_builds.rs`,
+which fixes the target directory, flags and offline mode.
+
+To add a test that starts a build with dependencies, put the build in that
+module and call it from the warm-up program. Before running the public API test
+directly with Cargo, run `make warm-test-builds`. The test stops with that
+instruction if the output directory is absent. The lint policy probe needs no
+warm-up, because it has no dependencies.
+
 ### Cranelift
 
 The development builds use LLVM. Experiments showed no benefit from Cranelift

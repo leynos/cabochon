@@ -6,8 +6,10 @@ use cap_std::{ambient_authority, fs_utf8::Dir};
 use rstest::rstest;
 use syn::visit::Visit;
 
-/// Preserve metadata, compiler and rustdoc decoding failures.
-type Error = Box<dyn std::error::Error>;
+#[path = "support/nested_builds.rs"]
+mod nested_builds;
+
+use nested_builds::Error;
 
 /// Read fully qualified paths, without interpreting similarly named methods.
 fn leaks(api: &public_api::PublicApi, local: &str) -> BTreeSet<String> {
@@ -67,25 +69,19 @@ fn private_wire_conversions(source: &str) -> Result<BTreeSet<String>, syn::Error
     Ok(aliases)
 }
 
-/// Child builds must not inherit test coverage instrumentation.
-fn build(manifest: &camino::Utf8Path) -> Result<public_api::PublicApi, Error> {
-    let temp = tempfile::tempdir()?;
-    let json = rustdoc_json::Builder::default()
-        .manifest_path(manifest)
-        .target_dir(temp.path())
-        .env("CARGO_NET_OFFLINE", "true")
-        .env("CARGO_ENCODED_RUSTFLAGS", "")
-        .env("RUSTDOCFLAGS", "")
-        .build()?;
-    Ok(public_api::Builder::from_rustdoc_json(json).build()?)
+/// A cold build would charge its dependencies to the timed suite.
+fn require_warm_build() -> Result<(), Error> {
+    let target = nested_builds::target();
+    if Dir::open_ambient_dir(&target, ambient_authority()).is_err() {
+        return Err(format!("run `make warm-test-builds` to prepare {target}").into());
+    }
+    Ok(())
 }
 
 #[test]
 fn lapidary_exposes_only_domain_and_standard_types() -> Result<(), Error> {
-    let manifest = camino::Utf8Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("crates/cabochon-lapidary/Cargo.toml");
-    let api = build(&manifest)?;
-    let findings = leaks(&api, "cabochon_lapidary");
+    require_warm_build()?;
+    let findings = leaks(&nested_builds::lapidary()?, "cabochon_lapidary");
     if !findings.is_empty() {
         return Err(
             format!("move external types behind the Lapidary adapter: {findings:?}").into(),
@@ -94,35 +90,10 @@ fn lapidary_exposes_only_domain_and_standard_types() -> Result<(), Error> {
     Ok(())
 }
 
-#[rstest]
+#[test]
 fn reject_real_serialization_types() -> Result<(), Error> {
-    let temp = tempfile::tempdir()?;
-    let root = camino::Utf8Path::from_path(temp.path()).ok_or("temporary path is not UTF-8")?;
-    let dir = Dir::open_ambient_dir(root, ambient_authority())?;
-    dir.write("Cargo.lock", include_bytes!("../Cargo.lock"))?;
-    dir.write(
-        "Cargo.toml",
-        r#"[package]
-name="api-probe"
-edition="2024"
-version="0.0.0"
-[dependencies]
-serde="1.0.229"
-serde_json="1.0.157"
-[lib]
-path="lib.rs"
-[workspace]
-"#,
-    )?;
-    dir.write(
-        "lib.rs",
-        r"//! Deliberately expose two adapter details.
-pub type Leak=serde_json::Value;
-pub fn leak()->serde::de::value::Error { todo!() }
-",
-    )?;
-    let api = build(&root.join("Cargo.toml"))?;
-    let findings = leaks(&api, "api_probe");
+    require_warm_build()?;
+    let findings = leaks(&nested_builds::leaking_probe()?, "api_probe");
     for name in ["type api_probe::Leak", "fn api_probe::leak"] {
         if !findings.iter().any(|line| line.contains(name)) {
             return Err(format!("missing {name} in findings: {findings:?}").into());

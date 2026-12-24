@@ -168,6 +168,27 @@ fn build_test_runs_coverage_unconditionally() {
     );
 }
 
+#[rstest]
+#[case::pull_request("ci.yml")]
+#[case::main("coverage-main.yml")]
+fn coverage_finds_its_nested_builds_warm(#[case] workflow: &str) {
+    let found = workflows().expect("failed to read the workflows");
+    let warm = Command::from_line("make warm-test-builds");
+    let order: Vec<bool> = found
+        .iter()
+        .filter(|(name, _)| name == workflow)
+        .flat_map(|(_, text)| Workflow(text).jobs())
+        .flat_map(|job| job.steps())
+        .filter(|step| step.uses(COVERAGE_ACTION) || step.runs(warm))
+        .map(|step| step.is_conditional() || step.uses(COVERAGE_ACTION))
+        .collect();
+    assert_eq!(
+        order,
+        [false, true],
+        "{workflow} must always warm nested builds before coverage"
+    );
+}
+
 #[test]
 fn coverage_leaves_the_doctests_off() {
     let found = workflows().expect("failed to read the workflows");

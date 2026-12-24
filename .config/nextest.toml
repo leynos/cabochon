@@ -10,4 +10,3 @@ max-threads = 1
 [[profile.default.overrides]]
 filter = 'binary(public_api_contract)'
 test-group = 'api'
-slow-timeout = { period = "120s", terminate-after = 5 }
