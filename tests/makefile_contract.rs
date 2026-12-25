@@ -24,6 +24,8 @@ fn make(args: &[&str]) -> Result<std::process::Output, std::io::Error> {
     Command::new("make")
         .args(YAML_TOOL_PROBES)
         .args(args)
+        // Make translates its diagnostics, and a test reads them.
+        .env("LC_ALL", "C")
         .env_remove("CARGO_ENCODED_RUSTFLAGS")
         .env_remove("CARGO_PROFILE_DEV_CODEGEN_BACKEND")
         .env_remove("CARGO_PROFILE_TEST_CODEGEN_BACKEND")
