@@ -496,6 +496,15 @@ resolution. A shared child can reuse its parent's identifiers. All placements
 contribute to the
 [expansion limits](cabochon-design.md#83-lapidary-virtual-device-interface).
 
+### Keeping checked types sealed
+
+`Emu`, `Rect`, `Fixed16`, `Scale120`, `DevicePoint` and `ResolvedScene` keep
+their fields private, so other crates must use the checked constructors.
+`crates/cabochon-lapidary/src/sealed_contract.rs` holds a `compile_fail`
+doctest for each type. The doctests build as separate crates and need no nested
+Cargo build, so they replace `trybuild` here. Add a case with its exact error
+code for each new type that relies on private fields.
+
 ### Exchanging a scene
 
 Use `cabochon_lapidary::SceneDocument` as the sole interchange API.

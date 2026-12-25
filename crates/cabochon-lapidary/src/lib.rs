@@ -29,3 +29,6 @@ pub use text::{
 mod kernel;
 mod resolution;
 pub use resolution::*;
+
+#[cfg(doctest)]
+mod sealed_contract;
