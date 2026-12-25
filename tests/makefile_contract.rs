@@ -1,12 +1,19 @@
 //! Exercises the Makefile's build preflight and sequential lint failure paths.
 //!
-//! Controlled executables stand in for the tool check, Cargo, and Whitaker;
-//! these tests do not compile the crate or depend on locally installed tools.
+//! Controlled executables stand in for the tool check, the YAML linters, Cargo,
+//! and Whitaker; these tests do not compile the crate or depend on locally
+//! installed tools.
 
 use std::process::Command;
 
 use camino::Utf8Path;
 use rstest::rstest;
+
+/// Stand-ins for the tools `lint` runs before its Cargo recipes.
+///
+/// The coverage lane on `main` does not install them, and without them `lint`
+/// stops before it reaches the behaviour these tests observe.
+const YAML_TOOL_PROBES: [&str; 2] = ["YAMLLINT=true", "ACTIONLINT=true"];
 
 /// Runs Make from the checkout while replacing compilers with harmless probes.
 ///
@@ -15,7 +22,10 @@ use rstest::rstest;
 /// Returns an operating-system error if Make cannot be started.
 fn make(args: &[&str]) -> Result<std::process::Output, std::io::Error> {
     Command::new("make")
+        .args(YAML_TOOL_PROBES)
         .args(args)
+        // Make translates its diagnostics, and a test reads them.
+        .env("LC_ALL", "C")
         .env_remove("CARGO_ENCODED_RUSTFLAGS")
         .env_remove("CARGO_PROFILE_DEV_CODEGEN_BACKEND")
         .env_remove("CARGO_PROFILE_TEST_CODEGEN_BACKEND")
@@ -75,6 +85,11 @@ fn a_failed_preflight_stops_the_target(#[case] target: &str) {
     assert!(
         stdout.trim().is_empty(),
         "{target} invoked Cargo after the preflight failed: {stdout}"
+    );
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains(": check-build-tools]"),
+        "{target} stopped before its preflight: {stderr}"
     );
 }
 
