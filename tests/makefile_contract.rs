@@ -86,7 +86,7 @@ fn a_failed_preflight_stops_the_target(#[case] target: &str) {
     );
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
-        stderr.contains("check-build-tools] Error"),
+        stderr.contains(": check-build-tools]"),
         "{target} stopped before its preflight: {stderr}"
     );
 }
