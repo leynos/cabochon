@@ -192,8 +192,11 @@ fn warm_up_order(workflow: &str) -> Vec<Vec<bool>> {
 fn a_warm_up_in_another_job_does_not_count() {
     let step = format!("      - uses: {COVERAGE_ACTION}0000\n");
     let split = format!(
-        "jobs:\n  warm:\n    steps:\n      - run: make warm-test-builds\n  measure:\n    \
-         steps:\n{step}"
+        concat!(
+            "jobs:\n  warm:\n    steps:\n      - run: make warm-test-builds\n",
+            "  measure:\n    steps:\n{step}",
+        ),
+        step = step,
     );
     assert_eq!(
         warm_up_order(&split),
