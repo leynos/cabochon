@@ -501,9 +501,10 @@ contribute to the
 `Emu`, `Rect`, `Fixed16`, `Scale120`, `DevicePoint` and `ResolvedScene` keep
 their fields private, so other crates must use the checked constructors.
 `crates/cabochon-lapidary/src/sealed_contract.rs` holds a `compile_fail`
-doctest for each type. The doctests build as separate crates and need no nested
-Cargo build, so they replace `trybuild` here. Add a case with its exact error
-code for each new type that relies on private fields.
+doctest for each tuple type and for each private field of the others. The
+doctests build as separate crates and need no nested Cargo build, so they
+replace `trybuild` here. Add a case with its exact error code for each new
+private field that a guarantee relies on.
 
 ### Exchanging a scene
 
