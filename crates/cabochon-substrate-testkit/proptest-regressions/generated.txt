@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc fcd28a3462d6bee8ab718557169ab42ec0a2e3903a91b527345f2fc72c1bd930 # an ink extent one unit too narrow (seeded fault)

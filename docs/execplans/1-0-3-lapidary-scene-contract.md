@@ -5,11 +5,19 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: APPROVED
+Status: IN PROGRESS
 
-The reviewer approved this plan on 2026-11-04. The pull request that carries
-the plan does not implement it. Once that pull request has merged, implement on
-a branch named `1-0-3-lapidary-scene-contract`, in its own pull request.
+On 2026-12-24 the maintainer approved the pending sequencing change (decision
+T16) and directed that the remaining proofs and property suites land in this
+pull request (decision T17). ADR 0009 stays proposed here. The 1.0.4 plan
+accepts it with the cross-target evidence that decision T1 assigns to Burin.
+
+The 2026-12-12 maintainer decision consolidates the implementation assigned to
+PR #134, #137–140 and #148–151 into one pull request. The original approved
+task scope remains EP-M0a through EP-M3. The consolidated candidate includes
+geometry, scenes, exchange, mapping, text, resolution, verification and
+architecture guards. The remaining plan work and whole-plan verification still
+apply.
 
 ## Purpose / big picture
 
@@ -48,7 +56,7 @@ arithmetic safe.
 Observable success:
 
 1. `make test` passes, including the new `cabochon-lapidary` property suites
-   and `crates/cabochon-lapidary/tests/features/scene.feature`.
+   and `crates/cabochon-substrate-testkit/tests/features/contract.feature`.
 2. `make kani` reports every harness `VERIFICATION:- SUCCESSFUL`.
 3. `make verus` reports `verification results:: <N> verified, 0 errors`.
 4. A doctest on `SceneDocument` builds a scene, encodes it, decodes it, and
@@ -98,9 +106,9 @@ plan, and `T` a decision made for this task-level plan.
   introduced; member crates declare no Cargo features (every gate runs with
   `--all-features`). The root package keeps `rust-version = "1.85"`, and the
   `msrv` CI job (`cargo +1.85.0 check --lib --all-features --locked`) keeps
-  passing after the workspace conversion. The one sanctioned exception is
-  EP-M0b's Cranelift contingency under C13, which would rewrite the
-  build-standard contracts that assert Cranelift. It is not expected to run.
+  passing after the workspace conversion. Development uses the estate LLVM
+  configuration. Cranelift is not required for the Rust build process and is
+  not part of this plan's acceptance criteria.
 - C7, no persisted user-document format. The scene document defined here is a
   Lapidary interchange and test format, not a user-document format, and must
   not be presented as one.
@@ -113,17 +121,16 @@ plan, and `T` a decision made for this task-level plan.
   forbids direct `std::env` access.
 - C10, library instrumentation only. Lapidary emits no global subscriber or
   recorder.
-- C13, Kani takes precedence over Cranelift (reviewer direction,
-  2026-10-23). Kani runs through `prover-tools kani exec`. Since
-  `rust-prover-tools`
-  [#206](https://github.com/leynos/rust-prover-tools/issues/206) was resolved,
-  the tool accepts this repository's Cranelift configuration, so Cranelift
-  stays. `OB-KANI-COMPAT` keeps the configuration inside what the tool accepts.
-  The precedence still stands: if Kani ever cannot run while Cranelift is
-  configured, Cranelift is expunged from the development standard, not worked
-  around, and a GitHub issue is raised to revisit the matter six months later
-  (decision T10). No handwritten Kani invocation that sidesteps the
-  repository's Cargo configuration is introduced.
+- C13, use the repository's pinned `prover-tools kani exec` route for Kani.
+  Development and Rust build gates use the estate LLVM configuration, with
+  parallel rustc frontend threads and `mold` on Linux, as recorded in the
+  [Concordat estate ADR](https://github.com/leynos/concordat/blob/main/docs/adrs/adr-0004-cranelift-is-not-part-of-the-rust-build-standard.md).
+  The maintainer decision on 2026-12-12 records that Cranelift experiments did
+  not show a benefit here. Cranelift is not required for the Rust build process
+  and is outside this plan's build requirements. `make kani` remains the
+  verification entry point and delegates to the pinned `prover-tools kani exec`
+  route. `OB-KANI-COMPAT` checks the configuration positions that this pinned
+  tool accepts, independently of any Cranelift selection.
 
 ## Tolerances (exception triggers)
 
@@ -136,12 +143,8 @@ plan, and `T` a decision made for this task-level plan.
   must move to a new major or pre-1.0 minor series.
 - Proof: a Verus obligation stays unproved after two working days, or appears
   to need a construct banned by C8. Use the named fallback only after approval.
-- Spike: S-VERUS rejects its hypothesis, or S-KANI fails for a reason other
-  than a refusal of the Cranelift configuration. A Cranelift refusal is not an
-  escalation: C13 resolves it through EP-M0b's contingency.
-- Cranelift removal: Kani still cannot run after Cranelift is expunged, or
-  removing Cranelift would change a contract unrelated to the development
-  backend (for example release routing, coverage, or the `mold` linker).
+- Spike: S-VERUS rejects its hypothesis, or S-KANI fails. Resolve a failure
+  against the pinned LLVM development configuration before continuing.
 - MSRV: the `msrv` CI job cannot stay green after the workspace conversion.
 - Upstream conflict: evidence contradicts `docs/cabochon-design.md`, an ADR,
   or the roadmap. Set `Status: BLOCKED` and record the proposed deviation.
@@ -182,11 +185,8 @@ plan, and `T` a decision made for this task-level plan.
   `.cargo/config.toml` `include`, or a compiler-routing `[env]` entry. Kani
   would then refuse to run, and `make kani` is not part of the routine gates.
   Severity: medium. Likelihood: low. Mitigation: `OB-KANI-COMPAT` runs under
-  `make test` and rejects those positions. Should Kani still come to refuse
-  Cranelift, EP-M0b's contingency removes it; that touches the build standard
-  (`.cargo/config.toml`, `rust-toolchain.toml`, the Makefile, both build-tools
-  scripts, three CI workflows, about ten contract tests, and the developer,
-  user, layout, and agent documentation) and slows development builds.
+  `make test` and rejects those positions. If a supported configuration causes
+  Kani to fail, repair the tool invocation or escalate the incompatibility.
 - Risk: backend units bound coordinates below 2^24 / 256 = 65,536 device
   pixels (or points). A surface or page larger than that, or an item far
   outside the visible area, returns `GeometryOutOfRange`. Severity: low.
@@ -225,16 +225,133 @@ plan, and `T` a decision made for this task-level plan.
 - [x] (2026-11-04) #206 resolved by `rust-prover-tools`
   [#217](https://github.com/leynos/rust-prover-tools/pull/217); reran the
   S-KANI scenario against `main`, which verified a harness with Cranelift
-  configured, so Cranelift stays.
+  configured. This records the historical probe. The current estate backend
+  state is reconciled under C13 above.
 - [x] (2026-11-04) Reviewer approval of this plan.
-- [ ] EP-M0a: workspace, prover tooling, guards, and spikes.
-- [ ] EP-M0b: Kani route and `OB-KANI-COMPAT`, with Cranelift retained.
-- [ ] EP-M1: scene model and scene documents.
-- [ ] EP-M2: resolution, device mapping, hit testing, damage, and
+- [x] (2026-12-12) Introduce the workspace, proof tool pins, lint and
+  dependency checks, behavioural fixture and checked unit constructors.
+- [x] (2026-12-12) Record the whole-plan assessment for
+  [PR #134](https://github.com/leynos/cabochon/pull/134#issuecomment-7652287926).
+  At that point the approved delivery boundary conflicted with the published
+  stack, and the plan remained blocked. The seeded negative control replaced
+  `Self::scaled(value, 914_400)` with
+  `Self::from_emu(value.wrapping_mul(914_400))`. On 1ee3a2f, `make kani`
+  detected the removed guard with the excessive-coordinate check at
+  `kani.rs:16`, so the negative control passed
+  ([evidence](https://github.com/leynos/cabochon/pull/134#issuecomment-7650791917)).
+  The rational-oracle parser property
+  (`decimal_lengths_match_rational_oracle`) is present in
+  `crates/cabochon-lapidary/src/units/tests.rs`. The parser proof and remaining
+  production proof obligations remain open.
+- [x] (2026-12-12) Maintainer decision: consolidate the Lapidary implementation
+  assigned to #137–140 and #148–151 into #134, implementing the original T8
+  boundary of one PR for this approved task plan. Replay the remaining stack
+  descendants after the consolidated #134 head is validated. The whole-plan
+  assessment still records open implementation and production-proof
+  obligations. Moving implementation into #134 does not complete milestones.
+- [x] (2026-12-12) Maintainer decision: the Rust build process uses the estate
+  LLVM standard. Cranelift experiments did not show a benefit for this
+  repository, so Cranelift is not a build requirement. This supersedes the
+  active Cranelift contingency in C13 and T10. The consolidation implements the
+  original T8 boundary. Keep earlier probes and decisions as dated history.
+- [x] (2026-12-12) Remove the Cranelift component requirement from rustup,
+  local installation and preflight, and Whitaker setup. Preserve LLVM tools,
+  frontend and linker checks. Exercise a preflight with only the standard
+  components and a failing control with the LLVM tools missing.
+- [x] (2026-12-12) Include the inherited print policy from the later Burin
+  integration in the scene resolver. Keep the PDF consumer and cross-output
+  comparisons in the Burin task. Exercise screen-only ancestors, individual
+  labels and printable siblings through the public resolver.
+- [x] (2026-12-24) Validate the consolidated #134 candidate locally against the
+  EP-M0a through EP-M3 acceptance criteria. Proof refinement is complete, and
+  ADR 0009 moves to the 1.0.4 plan (decision T16).
+- [ ] Pass the hosted gates and review. The pull request records those results.
+- [ ] Replay each dependent PR onto the consolidated stack in dependency order;
+  validate each rewritten head before relying on prior CI or review evidence.
+- [x] (2026-12-12) Implement signed fixed-point scaling, half-open rectangles,
+  checked point transforms and corner bounds. Verify scaling in Kani and the
+  mathematical enclosure lemma in Verus. Production refinement remains open.
+- [x] (2026-12-12) Exercise the module and public type guards.
+  `public-api` 0.53.1 and `rustdoc-json` 0.9.11 accept the repository's pinned
+  nightly. The seeded alias and return type are both reported. Private tuple
+  decoder signatures also appeared in the generated public view and were
+  replaced by private functions.
+- [x] (2026-12-24) EP-M0a: workspace, prover tooling, guards, and spikes.
+- [x] (2026-12-24) EP-M0b: Kani route and `OB-KANI-COMPAT` under the pinned
+      LLVM build
+  configuration.
+- [x] (2026-12-12) Add retained content, page-local references, print boxes
+  and validation with a shared budget across embedded scenes.
+- [x] (2026-12-12) Exchange version 1 scenes through private records and
+  exercise all six node kinds, output targets and gamut intents.
+- [x] (2026-12-24) EP-M1: scene model and scene documents.
+- [x] (2026-12-12) Implement display and page projection, exact inverse
+  round trips, outward snapping and the explicit antialiasing margin. Verus
+  checks the mathematical split, interval and pixel coverage lemmas.
+- [x] (2026-12-12) Define baseline-relative text geometry, retained faces
+  and the test-only monospace adapter. Exercise grapheme boundaries, visual
+  order, missing faces, empty labels and range limits.
+- [x] (2026-12-12) Resolve nested placements, clips and text. Check hit
+  ordering and winding against independent scanline expectations. Exercise
+  damage and accessibility through the public snapshot. Broader edit and
+  resolution generators and proof refinement remain open.
+- [x] (2026-12-24) EP-M2: resolution, device mapping, hit testing, damage, and
   accessibility nodes.
-- [ ] EP-M3: Verus proofs, formal CI workflow, and ADR 0009 accepted.
+- [x] (2026-12-12) Add Kani configuration probes, proof hygiene checks,
+  the scheduled verification workflow and the Verus semantic models for
+  winding, selection and damage. The integrated run reports 28 verified. The
+  proof inventory does not imply token correspondence. Keep the production
+  refinement gate and ADR 0009 open.
+- [x] 2026-12-12. Reproduce the fractional clip and production module
+  omissions from the [whole-plan assessment][assessment]. Exercise the public
+  resolver and the file collector. Add an executable topmost-hit example.
+- [x] (2026-12-24) Reconcile the [proof assessment][proof] with production
+  code. Verus verifies the five kernels, the decimal parser and the composed
+  mapping from the files that Cargo compiles (decision T17). Add the generated
+  resolution, hit, accessibility, damage, clip and exchange suites with class
+  counts.
+- [x] (2026-12-24) Repin `rust-prover-tools`. The earlier revision expected an
+  archive that its publisher had replaced, so `make install-kani` failed.
+- [x] (2026-12-24) Rebase onto `main` and adopt its rule against cold builds in
+  tests. `make warm-test-builds` now prepares the public API builds, and the
+  raised timeout for that suite is gone.
+- [x] (2026-12-24) EP-M3: Verus proofs and formal CI workflow. `make verus`
+  reports 171 verified and no errors. `make kani` verifies eight harnesses with
+  every cover satisfied. The Rust 1.85 checks pass. The formal workflow can
+  first run after merge, because GitHub dispatches and schedules only workflows
+  on the default branch.
+
+- [x] (2026-12-24) Close the gaps from the [second plan assessment][assessment2]
+  and [second proof assessment][proof2]. The snap contract fixes each edge, the
+  composed margin is proved, and each invalid length has one proved fault.
+  Generated failures are saved and replayed. The damage suite uses independent
+  ink.
 
 ## Surprises & discoveries
+
+- 2026-12-12. The consolidated LLVM route ran all six Kani harnesses.
+  Kani 0.67.0 warned about the unused `unstable.embed-metadata` key. The
+  standalone Verus release `0.2026.12.06.d8ac11a` uses Rust 1.100.1 and the
+  explicit Z3 path. The repository toolchain did not prevent verification.
+- 2026-12-12. In an isolated S-VERUS trial, the same `scale_all` loop and
+  `shift_bounds` proof compiled inside Lapidary with `vstd` and
+  `verus_builtin_macros` at `0.0.0-2026-12-06-0432`. The workspace tests
+  passed, including a negative product rounding down. Kani verified the
+  additional one-element probe with the pinned solver. Clippy rejected the
+  loop's indexing, casts and non-constant function declaration. This leaves the
+  single-source lint criterion open. No proof dependencies or lint exceptions
+  were added to the production crate.
+
+- 2026-12-12. A combined symbolic quotient and signed interval comparison
+  exceeded the 150-second Kani run budget. Separate the production numerator
+  and narrowing checks. Use Verus for the mathematical floor interval, Kani
+  witnesses for both results at three display scales and on paper, and an
+  independent rational property test for the composed API. CaDiCaL verified the
+  production numerator for every displacement on paper and at 100%, 125% and
+  200% in 41.8 seconds. Z3 checked both extreme displacements at every scale
+  and narrowing over all signed 128-bit inputs. A single exhaustive check of
+  the composed quotient remains open. Inverse mapping returns a range error
+  because host pointer coordinates can exceed the scene domain.
 
 - Observation: the lint baseline denies `float_arithmetic` and the lossy cast
   lints. Impact: integer geometry is the natural representation and makes the
@@ -275,8 +392,9 @@ plan, and `T` a decision made for this task-level plan.
   `CARGO_PROFILE_<NAME>_CODEGEN_BACKEND=llvm` in the Kani child only. It still
   refuses package-scoped backend overrides, unusual profile names, Cargo
   `include`, and a caller-set `CARGO_PROFILE_<NAME>_CODEGEN_BACKEND`. Evidence:
-  the tool's source and users' guide at `f70b02f`. Impact: EP-M0b keeps
-  Cranelift (decision T10).
+  the tool's source and users' guide at `f70b02f`. Historical impact: the
+  2026-11-04 plan retained Cranelift (decision T10), superseded by the
+  2026-12-12 maintainer decision recorded above.
 - Observation: the tool's own acceptance test does not use this repository's
   whole configuration, so the S-KANI scenario was run directly on 2026-11-04,
   from a throwaway copy of `origin/main` at `222ccf1` with one harness in a
@@ -310,6 +428,24 @@ plan, and `T` a decision made for this task-level plan.
   job, and this plan's ADR is ADR 0009 under `docs/adrs/`.
 
 ## Decision log
+
+- 2026-12-12. For the rest of EP-M2, use signed crossings per contour,
+  half-open clip rectangles and a shared subdivision budget. Compute
+  transformed control hulls independently of the approximation used by hit
+  testing. Match unchanged paint prefixes and suffixes by direct equality,
+  avoiding a separate interning pass when only aligned pairs are compared.
+  Verify with the independent scanline oracle, scene scenarios and the
+  workspace gates. Keep formal refinement obligations in EP-M3.
+
+- 2026-12-12. EP-M2 text. Keep font bytes, collection index and glyph
+  clusters in the layout result's scene-local namespace. Preserve an empty run
+  as one caret with no ink. Check UTF-8 offsets and availability of each used
+  face before handing glyphs to output adapters. The deterministic fake uses
+  extended graphemes, reversing their order for a right-to-left run. Compare
+  stops to generated logical boundaries, exercise missing fonts and range
+  errors, and run `cargo test -p cabochon-substrate-testkit --test text` before
+  the workspace gates. Mixed direction and real outlines remain Burin
+  obligations.
 
 Inherited decisions from the reviewed step-level plan. Those the reviewer
 accepted on 2026-10-22 say so; the rest were proposed in the step plan and are
@@ -377,21 +513,18 @@ Decisions made for this task-level plan:
   compile admission, and isolation from the development flags. A handwritten
   `cargo kani` route run from outside the checkout was considered and rejected
   under constraint C13. Date: 2026-10-23.
-- Decision T10 (reviewer direction, 2026-10-23; updated 2026-11-04): Kani is
-  more important than Cranelift. On 2026-10-23 the reviewer accepted the loss
-  of Cranelift until `rust-prover-tools`
-  [#206](https://github.com/leynos/rust-prover-tools/issues/206) was resolved.
-  It was resolved by `rust-prover-tools`
-  [#217](https://github.com/leynos/rust-prover-tools/pull/217), and the S-KANI
-  scenario then passed with this repository's configuration, so Cranelift
-  stays: EP-M0b adds the `kani` target and `OB-KANI-COMPAT`, and the Kani child
-  alone compiles with LLVM. Expunging Cranelift is now a contingency, taken
-  only if S-KANI or a later run shows `kani exec` refusing Cranelift's
-  configuration. It then follows EP-M0b's contingency steps: development
-  builds, tests, lint, and type checks use the default LLVM backend; ADR 0013
-  records the decision; and a GitHub issue on `leynos/cabochon` falls due when
-  the upstream refusal is resolved or six months after removal, whichever comes
-  first. Date: 2026-11-04.
+- Decision T10 (reviewer direction, 2026-10-23; updated 2026-11-04): the
+  historical decision prioritized Kani while retaining Cranelift after the
+  `rust-prover-tools`
+  [#206](https://github.com/leynos/rust-prover-tools/issues/206) issue was
+  resolved by [#217](https://github.com/leynos/rust-prover-tools/pull/217).
+  This records the earlier decision and probe only. Its active Cranelift
+  preference and removal contingency were superseded by the maintainer decision
+  dated 2026-12-12 below.
+- Decision T10 amendment (maintainer decision, 2026-12-12): the experiments
+  found no benefit from Cranelift for this repository. The Rust build process
+  uses the estate LLVM standard. Cranelift is not required and no Cranelift
+  removal contingency, ADR 0013, or revisit issue is part of this plan.
 - Decision T13 (reviewer direction, 2026-10-23): enforce the architecture
   mechanically, at three levels, with checkers that are themselves tested.
   Crate level: `OB-ARCH-DEPS` uses allow-lists of permitted dependencies per
@@ -431,11 +564,16 @@ Decisions made for this task-level plan:
   reviewer's direction on 2026-10-23 to review and merge these plans first and
   implement each in its own pull request. Milestones remain commit-level
   plateaus within that pull request. Date: 2026-10-23.
+- Decision T8 implementation (maintainer decision, 2026-12-12): consolidate
+  the Lapidary implementation from #137–140 and #148–151 into #134, satisfying
+  T8's one-PR-per-plan boundary for this task. Replay and validate dependent
+  stack PRs after the consolidated head is complete. The plan's implementation
+  and verification scope is unchanged.
 - Decision T9: ADR numbers are reserved by this decomposition: 0009 for this
   plan, 0010 for the 1.0.2 plan, 0011 for the 1.0.4 plan, 0012 for the 1.0.1
-  plan, and 0013 for this plan's Cranelift decision if EP-M0b's contingency
-  runs. Any other pull request needing an ADR takes 0014 or later. Date:
-  2026-10-23.
+  plan. Any other pull request needing an ADR takes 0014 or later. The
+  historical reservation of ADR 0013 for a Cranelift contingency is superseded
+  by the 2026-12-12 T10 amendment. Date: 2026-10-23.
 - Decision T3: the checked integer conversion from EMU to backend units
   (1/256 device pixel, or 1/256 point for PDF, each bounded below 2^24 so a
   later `f32` cast is exact) lives in Lapidary as
@@ -444,16 +582,61 @@ Decisions made for this task-level plan:
   checks a small, dependency-free crate rather than Burin's rendering stack.
   Date: 2026-10-23.
 
+- Decision T16 (maintainer decision, 2026-12-24): accept ADR 0009 in the 1.0.4
+  plan, with the cross-target evidence. Rationale: the ADR's supporting
+  evidence includes cross-target rendering, which decision T1 assigns to Burin,
+  so EP-M3 could not satisfy both. The production proofs stay in this plan.
+- Decision T17 (maintainer decision, 2026-12-24): complete the remaining proofs
+  and property suites in this pull request instead of deferring them. The
+  single-source route of decision D11 holds. The earlier trial failed Clippy on
+  indexing, casts and `const` functions; checked access and checked Euclidean
+  division satisfy both tools without any lint expectation.
+- Decision T18 (2026-12-24): strengthen two obligations by moving them to Verus.
+  `OB-LAP-UNITS` proves the parser for text of any length instead of using Kani
+  up to 24 characters. `OB-LAP-BACKEND` proves the composed conversion for
+  every position and scale, which the separate Kani harnesses did not. Kani
+  keeps the constructors, the fixed-point floor and an independent check of the
+  cutoff.
+- Decision T19 (2026-12-24): specify the clip policy. Corners round to integer
+  EMU, and paint and hits share them. Axis-aligned clips cover their exact
+  image and overlap neighbours by at most one EMU. Other corners move by less
+  than two EMU on each axis, and membership within that distance is
+  unspecified. This answers the shared-edge question from the
+  [clip assessment](https://github.com/leynos/cabochon/pull/134#issuecomment-7660464361).
+- Decision T20 (2026-12-24): accept Z3 as the solver for `OB-LAP-FIXED`. CaDiCaL
+  exceeded its budget, and Z3 proves the same unbounded statement.
+- Decision T21 (2026-12-24): compare paint operations by direct equality instead
+  of interning them. Only aligned pairs are compared, so keys would add work
+  and a second notion of equality to verify.
+- Decision T22 (2026-12-24): share one module between the public API test and an
+  example program that `make warm-test-builds` runs first. Rationale: identical
+  settings keep Cargo's fingerprints equal, so the timed test reuses the
+  compiled dependencies. The test fails with an instruction if Cargo compiles
+  any dependency. That check exposed two rebuilds under coverage: the tool
+  moves Cargo's build directory, and the CI action removes the backend
+  selection. The shared module therefore fixes those settings itself.
+- Decision T23 (2026-12-24): make the order of length faults part of the
+  contract. An excessive whole part is out of range, then a remainder is
+  inexact, then an excessive total is out of range. The parser already behaved
+  this way, but its specification accepted either fault where both applied.
+
 ## Outcomes & retrospective
 
-Not started.
+Production code now contains the proved kernels, so no model can drift from it.
+Two choices made this practical. Type invariants on `Emu` and `Rect` removed
+range preconditions from every kernel. Restricting kernels to checked slice
+access and checked Euclidean division kept Clippy and Verus satisfied by the
+same text.
+
+Independent interpretation found no production defect. It did require a stated
+clip policy, because rounding at a sheared edge had no specified result.
 
 ## Context and orientation
 
-The repository today holds one Rust package, `cabochon`, with `src/lib.rs` (a
-`greet()` function) and `src/main.rs`. The tests under `tests/` check the build
-standard: the Makefile, CI workflows, linker provisioning, and release routing.
-There is no workspace, no substrate code, and no prover tooling.
+At approval, the repository held one Rust package, `cabochon`, with
+`src/lib.rs` and `src/main.rs`. The workspace now also contains
+`cabochon-lapidary` and `cabochon-substrate-testkit`. Tests under `tests/`
+check the build standard, dependency boundaries and prover tooling.
 
 Governing documents: `docs/cabochon-design.md` §3 (GEM-derived invariants),
 §7.1, §8.3 (Lapidary), §8.9, and §13.1 (VDI conformance tests);
@@ -468,11 +651,13 @@ Build and quality gates live in `Makefile`. `make check-fmt` checks Rust and
 Markdown formatting, `make lint` runs rustdoc, Clippy, and Whitaker, and
 `make test` runs `cargo nextest` with
 `--workspace --all-targets --all-features` and then the doctests, so new member
-crates join every gate automatically. `.cargo/config.toml` selects the
-Cranelift backend, the parallel frontend, and the pinned `mold` linker;
-`prover-tools kani exec` overrides that selection for the Kani child only
-(constraint C13). Compilation passes through a shared admission queue
-(`build-limits-rustc`); a waiting build is not hung.
+crates join every gate automatically. For development, `.cargo/config.toml`
+selects LLVM, eight parallel rustc frontend threads and the pinned `mold`
+linker on Linux. Cranelift experiments found no benefit for this repository,
+and Cranelift is not required for the Rust build process. The pinned
+`prover-tools kani exec` runs with the current repository configuration.
+Compilation passes through a shared admission queue (`build-limits-rustc`). A
+build may wait for a slot.
 
 Terms:
 
@@ -511,7 +696,7 @@ Upstream artefacts at `main` commit `0de2b57`: `docs/terms-of-reference.md`,
 `TDD-VDI-INVAL` (§13.1).
 
 ```plaintext
-RM-1.0.3 -> TDD-LAP, TDD-VDI-RT -> EP-M1 -> tests/round_trip.rs, OB-LAP-ROUNDTRIP
+RM-1.0.3 -> TDD-LAP, TDD-VDI-RT -> EP-M1 -> cabochon-substrate-testkit/tests/{document,generated}.rs, OB-LAP-ROUNDTRIP
 RM-1.0.3 -> TDD-LAP (hit regions) -> EP-M2, EP-M3 -> OB-LAP-WINDING, OB-LAP-HIT, OB-LAP-RESOLVE
 RM-1.0.3 -> TDD-VDI-INVAL (semantic half) -> EP-M2, EP-M3 -> OB-LAP-DAMAGE, OB-LAP-SNAP
 RM-1.0.3 -> TDD-PRES -> EP-M2 -> OB-LAP-A11Y, OB-LAP-BACKEND (consumed by the 1.0.4 plan)
@@ -564,19 +749,20 @@ the same range check to a raw count; `Emu::parse` accepts a decimal with suffix
 value is a whole number of EMU in range, and otherwise returns `InexactLength`
 or `LengthOutOfRange`. `Display` always writes `<n>emu`, because one EMU has no
 finite decimal form in the other units and transforms can produce such values.
-No panic or overflow. Method: Kani (exhaustive for the constructors; inputs up
-to 24 characters for `parse`), named boundary cases, and a property test over
-the whole domain that `parse(e.to_string()) == e`, including `e = 1`. Artefacts:
-`crates/cabochon-lapidary/src/units/kani.rs` (behind `#[cfg(kani)]`) and
-`src/units/tests.rs`. Red step: the harness runs first against an unchecked
-multiply, and Kani reports the overflow. Non-vacuity: `kani::cover!` both
-outcomes and the boundaries; seeded fault `wrapping_mul` must fail.
+No panic or overflow. Method: Kani (exhaustive for the constructors), Verus
+(`parse`, for text of any length, decision T18), named boundary cases, and a
+property test over the whole domain that `parse(e.to_string()) == e`, including
+`e = 1`. Artefacts: `crates/cabochon-lapidary/src/units/kani.rs` (behind
+`#[cfg(kani)]`) and `src/units/tests.rs`. Red step: the harness runs first
+against an unchecked multiply, and Kani reports the overflow. Non-vacuity:
+`kani::cover!` both outcomes and the boundaries; seeded fault `wrapping_mul`
+must fail.
 
 `OB-LAP-FIXED`, fixed-point application. `Fixed16::apply(c, e)` computes
 `floor(c × e / 2^16)` with an `i128` intermediate and an arithmetic right shift
 (never `/`, which truncates towards zero), never overflows for any `c` and any
 in-domain `e`, and satisfies `r × 2^16 ≤ c × e < (r + 1) × 2^16`. Method: Kani
-with the CaDiCaL solver and a per-harness timeout; measured times recorded in
+with Z3 4.16.0 and a per-harness timeout. The CaDiCaL timeout is recorded in
 `Artefacts and notes`. Monotonicity is left to Verus. Non-vacuity: covers for
 negative, zero, and positive coefficients; seeded fault `/` must break the
 floor identity for negative products.
@@ -586,8 +772,9 @@ point and mapping, `DeviceMapping::to_backend_units` computes 1/256 device
 pixels in `i128` and returns them as `i32` exactly when their magnitude is
 below 2^24, and `GeometryOutOfRange` otherwise; `PageMapping::to_page_units`
 does the same for 1/256 points. Every returned value is therefore exactly
-representable as `f32`. Method: Kani. Non-vacuity: covers for both outcomes at
-100%, 125%, and 200% scale; seeded fault: a bound of 2^25 must fail.
+representable as `f32`. Method: Verus for every position and scale (decision
+T18), with Kani at the cutoff. Non-vacuity: covers for both outcomes at 100%,
+125%, and 200% scale; seeded fault: a bound of 2^25 must fail.
 
 `OB-LAP-XFORM-BOUNDS`, transformed bounds are sound for the exact image. For
 every rectangle `r` and transform `t` whose result is in range,
@@ -643,19 +830,18 @@ forward scan.
 
 `OB-LAP-DAMAGE`, damage soundness. For resolved scenes `old` and `new` and
 `D = damage(old, new)`, every point outside `D` is covered by the same paint
-items, in the same order, in both scenes. Algorithm: intern each item to a
-`u32` key by full equality (never a digest) over its path, transform, clip, and
-paint; find the longest common prefix `pre`, then the longest common suffix
-`suf` with `pre + suf ≤ min(old.len, new.len)`; add the bounds of every item in
-both middles to `D`. Lemma sketch: filtering distributes over concatenation; for
-`q` outside `D` no middle item covers `q`; prefix and suffix items are equal.
+items, in the same order, in both scenes. Algorithm: compare items by full
+equality over path, transform, clip, and paint (decision T21); find the longest
+common prefix `pre`, then the longest common suffix `suf` with
+`pre + suf ≤ min(old.len, new.len)`; add the bounds of every item in both
+middles to `D`. Lemma sketch: filtering distributes over concatenation; for `q`
+outside `D` no middle item covers `q`; prefix and suffix items are equal.
 Method: Verus; property tests over generated edits (insert, remove, move,
 recolour, retransform, layer visibility) checking identical scenes give empty
-damage, a single insertion damages exactly its bounds, interning agrees with
-equality, and an executable twin of the theorem for random points outside `D`
-biased to its edges. Non-vacuity: counters for each edit kind; seeded faults:
-omitting removed items must fail; overlapping prefix and suffix must fail on
-`old = [A, A]`, `new = [A]`.
+damage, a single insertion damages exactly its bounds, and an executable twin
+of the theorem for random points outside `D` biased to its edges. Non-vacuity:
+counters for each edit kind; seeded faults: omitting removed items must fail;
+overlapping prefix and suffix must fail on `old = [A, A]`, `new = [A]`.
 
 `OB-LAP-SNAP`, snapping covers damage. `m.snap_out(d)` floors minimum edges and
 ceils maximum edges, and adds no margin. `PixelRect::dilated_by_one` adds the
@@ -706,7 +892,7 @@ violations, each with a repair hint; a thin adapter gathers the observations
 them as an input error, never as a rule violation. The evaluators are
 unit-tested with rstest fixtures, including one seeded violation per rule kind
 that must be rejected for the intended reason, and a clean fixture that must
-pass. The rule tables live in one module, `tests/architecture/rules.rs`, so
+pass. The rule table lives in one module, `tests/architecture/ownership.rs`, so
 each later plan adds rows rather than code, and `docs/developers-guide.md`
 documents them.
 
@@ -808,11 +994,8 @@ compiler, and a `[build]` `rustc-wrapper`, `rustc-workspace-wrapper`, or
 `kani` recipe and `formal.yml` set no `CARGO_PROFILE_<NAME>_CODEGEN_BACKEND`,
 which the tool refuses. Its failure message names `make kani` and constraint
 C13. Non-vacuity: each rejected position is a seeded fixture that must fail,
-and the repository's real configuration must pass. If EP-M0b's contingency
-runs, the test instead asserts that no `codegen-backend` key or
-`rustc-codegen-cranelift-preview` request remains, and names the revisit issue.
-`make kani` remains the behavioural check; this guard only gives early warning
-under `make test`.
+and the repository's real LLVM configuration must pass. `make kani` remains the
+behavioural check; this guard only gives early warning under `make test`.
 
 ## Plan of work
 
@@ -892,8 +1075,8 @@ Spikes, each recording hypothesis, command, and result in `Artefacts and notes`:
    on one trivial harness with the repository's configuration unchanged.
    Hypothesis: it reports `VERIFICATION:- SUCCESSFUL`, as the 2026-11-04 probe
    did on a throwaway member. Record the exact outcome and whether the pinned
-   tool still warns about `unstable.embed-metadata`. It selects EP-M0b's branch
-   (decision T10).
+   tool still warns about `unstable.embed-metadata`. Confirm the pinned Kani
+   route under the estate LLVM development configuration.
 3. S-PUBAPI: `public-api` 0.52 accepts the rustdoc JSON that the pinned
    nightly emits for a small crate. If it does not, find the nightly that the
    release documents as supported, pin it in `tools/public-api/TOOLCHAIN`,
@@ -912,60 +1095,13 @@ the prover tooling. Update `docs/contents.md`.
 
 ### EP-M0b: Kani route and `OB-KANI-COMPAT`
 
-Constraint C13 and decision T10 govern this milestone. S-KANI is expected to
-pass, in which case Cranelift stays. Write
+Use the pinned LLVM development configuration under C13. Write
 `tests/kani_compatibility_contract.rs` (`OB-KANI-COMPAT`), add the `kani`
 target and its `OB-PROVER-TOOLING` expectations, and run `make kani` on the
 trivial harness, with `build-limits-status` showing its compiler invocations
 admitted through the queue. Then run S-VERUS's Kani half and record the
-outcomes.
-
-Contingency: only if S-KANI shows `kani exec` refusing Cranelift's
-configuration, raise the refusal on `leynos/rust-prover-tools`, then expunge
-Cranelift as its own sequence of commits before finishing the steps above:
-
-1. Measure cold and warm `make test` and `make lint` times with Cranelift and
-   record them in `Artefacts and notes`.
-2. Write `OB-KANI-COMPAT`'s contingency form and run it red against the
-   current configuration.
-3. Remove the `[unstable] codegen-backend` and `[profile.dev] codegen-backend`
-   keys from `.cargo/config.toml`, keeping the parallel frontend and the `mold`
-   linker; remove `rustc-codegen-cranelift-preview` from `rust-toolchain.toml`,
-   `scripts/install-build-tools.sh`, and `scripts/check-build-tools.sh`
-   (including the `CARGO_PROFILE_*_CODEGEN_BACKEND` override checks); and
-   remove Cranelift-specific Makefile lines and comments, such as the coverage
-   recipe's `CARGO_PROFILE_*_CODEGEN_BACKEND=llvm` overrides. Isolation that
-   stays in the release and `lint-whitaker` recipes must be justified without
-   reference to Cranelift.
-4. Update every contract test that asserts Cranelift
-   (`tests/build_backend_contract.rs` and its `ci_installs.rs` and `release.rs`
-   modules, `tests/build_standard_contract.rs`,
-   `tests/build_tools_installer_contract.rs`, `tests/makefile_contract.rs`,
-   `tests/build_target_routing.rs`, `tests/release_workflow/routing.rs`, and
-   `tests/stable_cargo_config.rs`) so it asserts the LLVM development standard
-   instead, and update the CI workflows (`ci.yml`, `coverage-main.yml`, and
-   `release.yml`) that install or mention the Cranelift component.
-5. Update `AGENTS.md` ("Development builds"), `docs/developers-guide.md` (the
-   build standard and its Figure 1), `docs/users-guide.md`, and
-   `docs/repository-layout.md` (the `.cargo/config.toml` description).
-6. Write ADR 0013 (Kani compatibility over the Cranelift development backend)
-   under `docs/adrs/`, status `Accepted`, citing this plan, the `prover-tools`
-   check, and the measured build times.
-7. Raise the revisit issue with the standard GitHub client, for example:
-
-   ```bash
-   gh issue create -R leynos/cabochon \
-     --title "Revisit the Cranelift development backend (after rust-prover-tools#<issue>, or <removal + 6 months>)" \
-     --body-file /tmp/cranelift-revisit-issue.md
-   ```
-
-   The body states the removal date and commit, why Cranelift was removed (the
-   exact `prover-tools kani exec` refusal, and the upstream issue tracking it),
-   the measured build-time cost, ADR 0013, and what to check on revisiting:
-   whether `rust-prover-tools` or Kani now tolerate a configured development
-   backend, and whether Cranelift's build-time gain still justifies it. Record
-   the issue number in decision T10, ADR 0013, and `docs/developers-guide.md`.
-8. Measure the build times again with LLVM and record them.
+outcomes. Cranelift is not required for the Rust build process, and no
+Cranelift-specific contingency is part of this milestone.
 
 ### EP-M1: scene model and scene documents
 
@@ -1006,9 +1142,9 @@ integer de Casteljau subdivision to a declared tolerance). Implement
 `crates/cabochon-lapidary/src/kernel/` as total, integer-only Rust shaped for
 proof (slices, `while` loops, no preconditions). Write the property suites and
 named cases for `OB-LAP-WINDING`, `OB-LAP-HIT`, `OB-LAP-DAMAGE`,
-`OB-LAP-RESOLVE`, and `OB-LAP-A11Y`, and `scene.feature`.
+`OB-LAP-RESOLVE`, and `OB-LAP-A11Y`, and `contract.feature`.
 
-### EP-M3: Verus proofs, formal CI workflow, and ADR 0009
+### EP-M3: Verus proofs and formal CI workflow
 
 Following S-VERUS's outcome, write the lemma statements first and run
 `make verus` to see the expected open goals; then prove `OB-LAP-XFORM-BOUNDS`,
@@ -1023,8 +1159,9 @@ minimum-region assertion. Add `.github/workflows/formal.yml`, triggered by
 `setup-rust` with `install-mold: 'true'` (build scripts and procedural macros
 still link through `scripts/clang-pinned-mold.sh`) and runs `make install-kani`,
 `make kani`, `make install-verus`, and `make verus`; it must satisfy the
-existing workflow contract tests. Accept ADR 0009 and record the proof
-inventory, and what each proof does not cover, in `docs/developers-guide.md`.
+existing workflow contract tests. Leave ADR 0009 proposed for the 1.0.4 plan
+(decision T16). Record the proof inventory, and what each proof does not cover,
+in `docs/developers-guide.md`.
 
 ## Milestones and plateaus
 
@@ -1041,15 +1178,11 @@ pre-1.0 and internal.
   S-VERUS's toy kernel; the five architecture guards pass and reject their
   seeded violations; S-PUBAPI's outcome is recorded; `cargo tree -p cabochon`
   is unchanged.
-- EP-M0b. Outcome: Kani runs through `prover-tools kani exec` with Cranelift
-  retained. Evidence: `make kani` runs the trivial harness under compile
-  admission; `OB-KANI-COMPAT` passes and rejects its seeded positions; the
-  build-standard contracts pass unchanged; all gates pass. If the contingency
-  ran: the rewritten build-standard contracts pass, ADR 0013 is accepted, the
-  revisit issue exists and is linked from decision T10 and the developers'
-  guide, and the before-and-after build times are recorded. Recovery: revert
-  the milestone's commits, which removes the `kani` target and restores
-  Cranelift if it was removed.
+- EP-M0b. Outcome: Kani runs through `prover-tools kani exec` with the pinned
+  LLVM development configuration. Evidence: `make kani` runs the trivial
+  harness under compile admission; `OB-KANI-COMPAT` passes and rejects its
+  seeded positions; the build-standard contracts pass; all gates pass.
+  Recovery: revert the milestone's commits, which removes the `kani` target.
 - EP-M1. Outcome: Lapidary models, validates, and round-trips scenes.
   Requirements: `RM-1.0.3` (data model), `TDD-VDI-RT`. Evidence: `OB-LAP-UNITS`,
   `OB-LAP-FIXED`, `OB-LAP-VALID`, and `OB-LAP-ROUNDTRIP` pass under
@@ -1058,16 +1191,16 @@ pre-1.0 and internal.
   accessibility nodes. Requirements: `RM-1.0.3` (hit regions, invalidation,
   physical units), `TDD-LAP`, `TDD-PRES`. Evidence: `OB-LAP-BACKEND` (Kani),
   `OB-LAP-WINDING`, `OB-LAP-HIT`, `OB-LAP-DAMAGE`, `OB-LAP-RESOLVE`, and
-  `OB-LAP-A11Y` property suites, and `scene.feature`.
+  `OB-LAP-A11Y` property suites, and `contract.feature`.
 - EP-M3. Outcome: the five kernels are proved. Evidence:
   `make verus` (whose recipe passes no extra Verus arguments) reports zero
   errors, and the verified-item count recorded at completion becomes the
   minimum; `OB-PROOF-MIRROR` finds five or more regions; `make kani` and
-  `make test` pass; ADR 0009 accepted.
+  `make test` pass. ADR 0009 is accepted by the 1.0.4 plan (decision T16).
 
 ## Behavioural specification
 
-`crates/cabochon-lapidary/tests/features/scene.feature`, bound with
+`crates/cabochon-substrate-testkit/tests/features/contract.feature`, bound with
 `rstest-bdd` and run red first:
 
 ```gherkin
@@ -1140,19 +1273,19 @@ verification results:: <N> verified, 0 errors
 Focused loops:
 
 ```bash
-cargo nextest run -p cabochon-lapidary --test hit_test_properties
-cargo nextest run -p cabochon-lapidary --test damage_properties
+cargo nextest run -p cabochon-substrate-testkit --test generated hits::
+cargo nextest run -p cabochon-substrate-testkit --test generated damage::
 ```
 
 ## Validation and acceptance
 
 - Tests: `make test` passes, including every obligation's tests and
-  `scene.feature`.
-- Verification: `make kani` discharges `OB-LAP-UNITS`, `OB-LAP-FIXED`, and
-  `OB-LAP-BACKEND`; `make verus` discharges `OB-LAP-XFORM-BOUNDS`,
-  `OB-LAP-WINDING`, `OB-LAP-HIT`, `OB-LAP-DAMAGE`, and `OB-LAP-SNAP` with no
-  construct banned by C8 and no extra Verus arguments; the proof-hygiene and
-  tooling contracts pass.
+  `contract.feature`.
+- Verification: `make kani` discharges the constructors of `OB-LAP-UNITS` and
+  `OB-LAP-FIXED`; `make verus` discharges the parser of `OB-LAP-UNITS`,
+  `OB-LAP-BACKEND`, `OB-LAP-XFORM-BOUNDS`, `OB-LAP-WINDING`, `OB-LAP-HIT`,
+  `OB-LAP-DAMAGE`, and `OB-LAP-SNAP` with no construct banned by C8 and no
+  extra Verus arguments; the proof-hygiene and tooling contracts pass.
 - Lint and formatting: `make check-fmt` and `make lint` pass with no
   `#[expect]` in Lapidary except where a reason cites a proven macro-expansion
   artefact (for example from `verus!`, if the single-source route is taken).
@@ -1161,8 +1294,8 @@ cargo nextest run -p cabochon-lapidary --test damage_properties
   `OB-ARCH-IMPORTS`, and `OB-ARCH-PUBAPI` pass, and each rejects its seeded
   violations.
 - Compatibility: the `msrv` command passes.
-- Kani precedence: `make kani` runs through `prover-tools kani exec` and
-  `OB-KANI-COMPAT` passes; if the contingency ran, the revisit issue is open.
+- Kani route: `make kani` runs through `prover-tools kani exec` under the
+  pinned LLVM development configuration, and `OB-KANI-COMPAT` passes.
 
 Record red, green, and refactor evidence per milestone in `Artefacts and notes`.
 
@@ -1178,8 +1311,57 @@ only after confirming they reflect an intended contract change.
 
 ## Artefacts and notes
 
-Record spike results, Kani run times, the Verus verified-item count, and red,
-green, and refactor transcripts here as work proceeds.
+On 2026-12-12 the root MSRV check passed from outside the checkout. The
+development configuration already selected LLVM. Kani 0.67.0 warned about the
+unused `unstable.embed-metadata` key and ran on the unchanged configuration. A
+scratch copy with unchecked inch multiplication failed with an overflow at
+`Emu::from_inches`. The checked constructors passed `make kani` in 1.52 seconds
+of verification with three cover properties. CaDiCaL and Kissat exceeded the
+local trial budgets. The harness uses Z3 4.16.0 and compares against the
+whole-unit bound before computing an exact product. A separate wider-product
+experiment exceeded 90 seconds. Named tests retain the independent 128-bit
+oracle. The parser proof remains open.
+
+The standalone signed scaling probe passed `make verus` with five verified
+checks and zero errors under Verus 0.2026.12.06.d8ac11a, Rust 1.100.1 and the
+explicitly selected Z3. This establishes the probe only. The single-source
+trial, production kernels and architecture checks remain in progress.
+
+The geometry increment verified the production scaling harness in 13.23 seconds
+and the constructor harness in 4.79 seconds. CaDiCaL exceeded the 90-second
+fixed-point trial and default Z3 exceeded 120 seconds. Replaying the same
+solver input with `smt.bv.solver=2` produced an unsatisfiable result. The
+Kani-only launcher now uses this strategy. Neither the bounds nor the
+arithmetic premises changed. Replacing the shift with truncating division
+failed two unit cases. The symbolic mutation run timed out after 90 seconds.
+Kani rejected the concrete witness of a coefficient of 32,768 and a length of
+minus one EMU with the diagnostic `rounded above product`.
+
+Verus verified eight checks including the mathematical enclosure lemma. The
+lemma proves the step from floored bounds at all four corners to containment of
+every exact image. It still needs the production refinement link. Generated
+tests compare both output axes with exhaustive enumeration of the points of
+small rectangles. The local coverage run measured 131 of 131 executable lines
+with cargo-llvm-cov 0.9.0.
+
+On 2026-12-24 `make verus` reported 171 verified and zero errors on the
+production kernels. That count is the minimum from now on. `make kani` verified
+eight harnesses and satisfied all 28 cover properties, with a separate witness
+for each constructor. Verus rejected 17 faults, each seeded alone in a copy of
+the kernels: two transform corners instead of four, a non-strict half-plane, an
+inclusive scanline end, a dropped clip check, a wrong scan index, omitted
+removed items, overlapping damage ends, snapping without a ceiling, a 2^25
+renderer bound, an ignored decimal remainder, a dropped sign, a widened
+coordinate limit, edges rounded to nearest, a needless extra pixel, an omitted
+margin, a remainder reported before an excessive whole part, and a contract
+that allows either fault.
+
+The generated suites rejected ten further faults, each seeded alone in the code
+outside the kernels: a print exclusion lost on groups, a missing placement
+clip, an unclipped embedded page, an unclipped hit region, flattened accessible
+children, an ignored mitre limit, clip corners rounded down or inward,
+unreported new paint, and an ink extent one unit too narrow. No generated case
+disagreed with the reference on the unmodified code.
 
 ## Interfaces and dependencies
 
@@ -1310,7 +1492,7 @@ pub fn resolve(scene: &Scene, layout: &dyn TextLayout) -> Result<ResolvedScene, 
 pub struct DeviceMapping { pub origin: Point, pub scale: Scale120 }
 impl DeviceMapping {
     pub fn scene_to_device(&self, point: Point) -> DevicePoint;
-    pub fn device_to_scene(&self, point: DevicePoint) -> Point;
+    pub fn device_to_scene(self, point: DevicePoint) -> Result<Point, GeometryOutOfRange>;
     pub fn snap_out(&self, rect: Rect) -> PixelRect; // no margin; see dilated_by_one
     pub fn to_backend_units(&self, point: Point) -> Result<BackendPoint, GeometryOutOfRange>; // 1/256 px, |v| < 2^24
 }
@@ -1384,12 +1566,9 @@ record deviations in `Decision log`.
 - A prose reference for scene document version 1.
 - `docs/developers-guide.md`: the architecture guards, their rule tables,
   how to add a row, their blind spots, and the `public-api` toolchain coupling.
-- `docs/developers-guide.md`: Kani's child build uses LLVM while Cranelift
-  stays the development backend, and what `OB-KANI-COMPAT` protects.
-- If EP-M0b's contingency runs: ADR 0013, the revisit issue, and updates to
-  `AGENTS.md`, `docs/developers-guide.md`, `docs/users-guide.md`, and
-  `docs/repository-layout.md` describing the LLVM development standard and
-  linking the issue.
+- `docs/developers-guide.md`: the estate LLVM development standard and the
+  pinned Kani route, including the configuration positions `OB-KANI-COMPAT`
+  protects.
 - `docs/repository-layout.md` and `docs/contents.md` list every new directory
   and document.
 
@@ -1465,3 +1644,19 @@ record deviations in `Decision log`.
   one EMU. `FontKey` moved from `ShapedRun` to the new `ShapedGlyph`, so
   fallback can mix fonts in one run. The MSRV command no longer moves the shell
   out of the checkout.
+- 2026-12-12: began workspace implementation. Both installers provision Z3
+  because the signed conversion harness requires it. The Kani recipe prepends
+  the local solver directory to its own process path.
+- 2026-12-12: recorded the signed transform implementation and solver
+  experiment. The next work must connect production bounds to the theorem and
+  continue the scene model.
+
+- 2026-12-24: applied the maintainer's sequencing and scope decisions (T16 and
+  T17) and removed the blocked status. Recorded the stronger proof methods, the
+  clip policy, the solver and the comparison method (T18 to T21). Added the
+  warm-up for builds that tests start (T22) and the fault order (T23).
+
+[assessment]: https://github.com/leynos/cabochon/pull/134#issuecomment-7659937504
+[assessment2]: https://github.com/leynos/cabochon/pull/134#issuecomment-8040119534
+[proof]: https://github.com/leynos/cabochon/pull/134#issuecomment-7659864576
+[proof2]: https://github.com/leynos/cabochon/pull/134#issuecomment-8040207687

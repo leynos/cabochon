@@ -1,4 +1,4 @@
-.PHONY: help all clean test build dev-test dev-build release coverage lint lint-clippy lint-whitaker typecheck fmt check-fmt markdownlint install-markdownlint spelling nixie audit rust-audit install-build-tools check-build-tools test-workflow-contracts
+.PHONY: help all clean test warm-test-builds build dev-test dev-build release coverage lint lint-clippy lint-whitaker typecheck fmt check-fmt markdownlint install-markdownlint spelling nixie audit rust-audit install-build-tools check-build-tools test-workflow-contracts
 
 SHELL := bash
 
@@ -77,6 +77,8 @@ CLANG_REQUIRED = $(call NEEDS_CLANG,)
 # an earlier route that already needs a tool.
 test: MOULD_REQUIRED = $(strip $(call NEEDS_MOULD,$(TEST_FLAGS) $(BUILD_JOBS)) $(call NEEDS_MOULD,$(BUILD_JOBS)))
 test: CLANG_REQUIRED = $(strip $(call NEEDS_CLANG,$(TEST_FLAGS) $(BUILD_JOBS)) $(call NEEDS_CLANG,$(BUILD_JOBS)))
+warm-test-builds: MOULD_REQUIRED = $(call NEEDS_MOULD,$(BUILD_JOBS))
+warm-test-builds: CLANG_REQUIRED = $(call NEEDS_CLANG,$(BUILD_JOBS))
 target/debug/$(TARGET): MOULD_REQUIRED = $(call NEEDS_MOULD,$(BUILD_JOBS))
 target/debug/$(TARGET): CLANG_REQUIRED = $(call NEEDS_CLANG,$(BUILD_JOBS))
 lint-clippy: MOULD_REQUIRED = $(strip $(call NEEDS_MOULD,) $(call NEEDS_MOULD,$(CLIPPY_FLAGS)))
@@ -108,7 +110,11 @@ check-build-tools: ## Verify development build prerequisites
 clean: ## Remove build artefacts
 	$(CARGO) clean
 
-test: check-build-tools ## Run tests with warnings treated as errors
+warm-test-builds: check-build-tools ## Fetch and compile dependencies of the builds that tests start
+	$(CARGO) fetch --locked
+	RUSTFLAGS="$${RUSTFLAGS:+$$RUSTFLAGS }$(RUST_FLAGS) $(STANDARD_FRONTEND_FLAG)$(if $(call NEEDS_MOULD,$(BUILD_JOBS)), $(STANDARD_LINKER_FLAG))" $(CARGO) run $(BUILD_JOBS) --example warm_test_builds
+
+test: check-build-tools warm-test-builds ## Run tests with warnings treated as errors
 	RUSTFLAGS="$${RUSTFLAGS:+$$RUSTFLAGS }$(RUST_FLAGS) $(STANDARD_FRONTEND_FLAG)$(if $(call NEEDS_MOULD,$(TEST_FLAGS) $(BUILD_JOBS)), $(STANDARD_LINKER_FLAG))" $(CARGO) $(TEST_CMD) $(TEST_FLAGS) $(BUILD_JOBS)
 	RUSTFLAGS="$${RUSTFLAGS:+$$RUSTFLAGS }$(RUST_FLAGS) $(STANDARD_FRONTEND_FLAG)$(if $(call NEEDS_MOULD,$(BUILD_JOBS)), $(STANDARD_LINKER_FLAG))" $(CARGO) test --doc --workspace --all-features $(BUILD_JOBS)
 
@@ -118,15 +124,20 @@ target/debug/$(TARGET): | check-build-tools ## Build the debug binary
 target/release/$(TARGET): ## Build the release binary with LLVM and the platform linker
 	cd "$(dir $(CURDIR))" && env -u CARGO_ENCODED_RUSTFLAGS -u CARGO_PROFILE_DEV_CODEGEN_BACKEND -u CARGO_PROFILE_TEST_CODEGEN_BACKEND -u CARGO_PROFILE_RELEASE_CODEGEN_BACKEND RUSTFLAGS="" CARGO_TARGET_DIR="$(CURDIR)/target" $(CARGO) +stable build $(BUILD_JOBS) --release --manifest-path "$(CURDIR)/Cargo.toml" --bin $(TARGET)
 
-coverage: ## Generate lcov coverage with lld for llvm-tools compatibility
-	@echo "coverage linker flags: $(COVERAGE_LINKER_FLAGS)"
-	env -u CARGO_ENCODED_RUSTFLAGS \
+# The warm-up and the measured suite use the same non-development route.
+COVERAGE_ENV = env -u CARGO_ENCODED_RUSTFLAGS \
 		CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=clang \
 		CARGO_PROFILE_DEV_CODEGEN_BACKEND=llvm \
 		CARGO_PROFILE_TEST_CODEGEN_BACKEND=llvm \
 		RUSTFLAGS="$(COVERAGE_RUST_FLAGS)" \
 		CFLAGS="$(COVERAGE_LINKER_FLAGS)" \
-		LDFLAGS="$(COVERAGE_LINKER_FLAGS)" \
+		LDFLAGS="$(COVERAGE_LINKER_FLAGS)"
+
+coverage: ## Generate lcov coverage with lld for llvm-tools compatibility
+	@echo "coverage linker flags: $(COVERAGE_LINKER_FLAGS)"
+	$(COVERAGE_ENV) $(CARGO) fetch --locked
+	$(COVERAGE_ENV) $(CARGO) run --example warm_test_builds
+	$(COVERAGE_ENV) \
 		$(CARGO) llvm-cov --lcov --output-path lcov.info $(TEST_FLAGS)
 
 lint: yamllint actionlint ## Run rustdoc, Clippy, then Whitaker sequentially
@@ -204,3 +215,36 @@ yamllint: ## Lint every tracked YAML file strictly
 
 actionlint: ## Lint the GitHub Actions workflows (and their shell scripts when ShellCheck is on PATH)
 	$(ACTIONLINT)
+
+.PHONY: install-kani install-verus verus kani
+override PROVER_TOOLS_REF_FILE := tools/rust-prover-tools/REF
+override PROVER_TOOLS_REF := $(shell awk '/^ref:/ { print $$2 }' $(PROVER_TOOLS_REF_FILE))
+ifeq ($(shell printf '%s' '$(PROVER_TOOLS_REF)' | grep -Ec '^[0-9a-f]{40}$$'),0)
+$(error PROVER_TOOLS_REF missing or malformed; expected "ref: <40-hex>" in $(PROVER_TOOLS_REF_FILE))
+endif
+override PROVER_TOOLS_SOURCE := git+https://github.com/leynos/rust-prover-tools.git@$(PROVER_TOOLS_REF)
+PROVER_TOOLS_ORIGINS := $(origin PROVER_TOOLS_CONTRACT_TEST),$(origin PROVER_TOOLS)
+ifeq ($(PROVER_TOOLS_ORIGINS),command line,command line)
+else
+override PROVER_TOOLS := $(UVX) --from "$(PROVER_TOOLS_SOURCE)" prover-tools
+endif
+KANI_VERSION := $(shell cat tools/kani/VERSION)
+KANI_INSTALLATION ?= $(HOME)/.kani/kani-$(KANI_VERSION)
+VERUS_PROOF_FILE ?= verus/lapidary_proofs.rs
+
+install-kani: ## Install the pinned Kani release and its Z3 solver
+	$(PROVER_TOOLS) z3 install --repo-root . --install-dir .verus/z3
+	$(PROVER_TOOLS) kani install --repo-root .
+
+kani: ## Run the Kani harnesses for the Lapidary kernels
+	$(PROVER_TOOLS) kani check-version --repo-root .
+	CABOCHON_KANI_Z3="$(CURDIR)/.verus/z3/z3" PATH="$(CURDIR)/tools/kani:$$PATH" \
+		$(PROVER_TOOLS) kani exec --installation "$(KANI_INSTALLATION)" --cwd crates/cabochon-lapidary \
+		--extra-arg=--package=cabochon-lapidary
+
+install-verus: ## Install the pinned Verus release and its Z3 solver
+	$(PROVER_TOOLS) verus install --repo-root .
+	$(PROVER_TOOLS) z3 install --repo-root . --install-dir .verus/z3
+
+verus: ## Run the Verus proofs
+	VERUS_Z3_PATH="$(CURDIR)/.verus/z3/z3" $(PROVER_TOOLS) verus run --repo-root . --proof-file "$(VERUS_PROOF_FILE)"

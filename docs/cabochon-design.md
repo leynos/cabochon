@@ -312,6 +312,28 @@ mutation. Partial success without a visible recovery state is forbidden.
 
 ## 8. Cabochon component responsibilities
 
+### Workspace ownership
+
+Application and renderer crates may consume `cabochon-lapidary` for checked
+physical coordinates and scene geometry. Only Lapidary owns unit conversion and
+fixed-point rounding. It has no host, provider or renderer dependency. One inch
+is 914,400 English Metric Units (EMU), so a 96 dpi reference pixel is exactly
+9,525 EMU. The inclusive magnitude limit of 2 to the power 47 leaves space for
+intermediate arithmetic. Reject inexact input before layout. See proposed
+[ADR 0009](adrs/adr-0009-use-integer-geometry-and-fixed-point-transforms.md).
+
+Lapidary's geometry module owns half-open rectangles and affine transforms.
+Scene authors, hit testing and output adapters use the same checked operations.
+Each output axis accumulates both 16.16 products before flooring once. The
+translation is an integer. Bounds cover the four inclusive lattice corners,
+including the off-diagonal pair needed for mixed-sign coefficients. A maximum
+that cannot be advanced to an exclusive edge is a geometry error. Output
+adapters cannot clamp it silently.
+
+Integration tests may use `cabochon-substrate-testkit` for shared scenes and
+oracles. Unit tests exercise their own crate directly to avoid cyclic test
+dependencies. Production and build dependencies must exclude the testkit.
+
 ### 8.1. Clerestory application environment
 
 Clerestory owns the Cabochon application contract: windows, menus, dialogs,
@@ -346,6 +368,89 @@ Lapidary is not Enfilade. An object may choose or provide a presentation, but
 the presentation must cross into the graphics world through a Lapidary contract
 when Cabochon renders, prints, exports, thumbnails, or exposes geometry for
 accessibility.
+
+The Lapidary scene module owns the retained tree and structural validation.
+Each scene has its own node, layer and image identifiers. An embedding has a
+distinct node identifier in its parent even when several placements share the
+same source. Its opaque origin carries at most 64 bytes of provenance and
+confers no authority. Hidden layers undergo the same checks as visible layers.
+
+Validation charges each placement to a single budget so sharing a subtree
+cannot disguise the cost of expanding it. The limits are 16 group levels
+(including embedded roots), 65,536 nodes, layer and image declarations and path
+segments combined, and 16 MiB of strings, origin bytes and encoded raster data.
+These limits bound structural work before rendering. Burin must separately
+check PNG decoding, pixel dimensions and the declared SHA-256 digest before use.
+
+The private Lapidary document adapter owns Serde, JSON and base64. Its
+[version 1 records](lapidary-scene-document-v1.md) preserve integer coordinates
+and resource declarations. Version dispatch precedes payload conversion.
+Validation runs before encoding and after import. The public API exposes domain
+errors and keeps JSON values and decoder diagnostics private. Decode placement
+tuples with private functions. A trait implementation on a domain type can
+expose those private tuple elements in generated documentation.
+
+Lapidary subtracts the physical origin before scaling. Display coordinates
+retain a whole pixel and a non-negative remainder over 1,143,000 (9,525 EMU per
+reference pixel times 120 scale steps). Splitting the displacement before
+multiplication keeps the whole and fractional products in signed 64-bit
+integers across all positive 32-bit scales. Inverse mapping floors to EMU and
+returns a range error for a pointer outside the scene domain.
+
+Damage snaps minimum edges down and maximum edges up. A caller that needs
+antialiasing coverage adds the separate one-pixel margin. Renderer coordinates
+floor directly to 1/256 pixel or 1/256 point with a signed 128-bit
+intermediate. Both conversions reject quantized magnitudes at or above 2^24.
+Page output uses 12,700 EMU per point regardless of display scale.
+
+Lapidary owns the `TextLayout` contract. Its caller supplies the adapter once
+per resolution. Glyph positions and ink are baseline-relative physical
+coordinates. Each glyph refers to a face in the adapter's local namespace and a
+UTF-8 byte offset. A resolved scene retains the bytes and collection index for
+each used face. Output adapters must use those faces and positions. Empty text
+contributes a caret at the origin and no ink. The test kit owns a deterministic
+one-cell-per-grapheme adapter for geometry tests. Real shaping and font
+selection belong to Burin.
+
+Lapidary resolution owns the ordered paint list and hit list. Nested transforms
+compose in parent order with checked 16.16 coefficients. Hit contours use a
+shared budget of 262,144 vertices. Integer subdivision stops when control
+points differ from the chord's corresponding points by at most 16 EMU on each
+axis. At depth 24 a curve still outside tolerance fails. Clip rectangles become
+polygons after mapping. The resolved scene retains group spans and namespaced
+node paths for accessibility and hit delivery. Output adapters reuse these
+lists. No adapter repeats layout or resolves object identity.
+
+Clip corners round to integer EMU, and paint and hits share the rounded
+polygon. Each source axis contributes an interval whose lower end rounds down
+and whose upper end rounds up. A scale, reflection or quarter turn therefore
+covers its exact image, and adjacent clips overlap by at most one EMU without a
+gap. Under other maps, a corner moves by less than two EMU on each axis. Within
+that distance of an edge, exact membership is unspecified. Painting order
+decides a hit in an overlap.
+
+Lapidary's private kernel module owns the geometry whose correctness must hold
+for scenes of any size. Verus proves these facts about the code that ships:
+
+- Coordinates stay within ±2^47 EMU, and a rectangle is never empty. Both hold
+  by construction, so kernels are total and cannot overflow.
+- A decimal length of any text length is accepted exactly when it matches the
+  grammar and denotes a whole number of EMU in range.
+- Transformed bounds contain the exact image of every point in a rectangle.
+- Winding uses half-open crossings and the nonzero rule for clips. A point
+  outside the vertex bounds has zero winding.
+- A hit test returns the greatest index in painting order whose clip and
+  contours both cover the point.
+- Damage lists the extents of both changed middles between a common prefix and
+  a disjoint common suffix. Outside it, both paint lists draw the same
+  operations in the same order.
+- Snapping covers every pixel that a rectangle touches, and the one-pixel
+  margin covers every neighbour. Renderer units are the exact floor.
+
+Damage compares operations directly by equality instead of interning them to
+keys, because only aligned pairs need comparison. The
+[developers' guide](developers-guide.md#formal-verification-scope) records what
+each proof excludes.
 
 ### 8.4. Burin renderer
 

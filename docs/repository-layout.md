@@ -29,6 +29,9 @@ compact and omits build output such as `target/`.
 │   ├── repository-layout.md
 │   ├── users-guide.md
 │   └── ...
+├── crates/
+│   ├── cabochon-lapidary/
+│   └── cabochon-substrate-testkit/
 ├── scripts/
 │   ├── check-build-tools.sh
 │   ├── clang-pinned-mold.sh
@@ -55,6 +58,17 @@ compact and omits build output such as `target/`.
 
 ## Path responsibilities
 
+- `crates/cabochon-lapidary/` owns device-independent geometry for presentation
+  authors and output adapters, including the text layout port and resolved face
+  data. The resolver owns clipping, hit geometry, paint order, accessibility
+  and damage. It cannot depend on a provider or host.
+- `crates/cabochon-substrate-testkit/` owns cross-crate fixtures for integration
+  tests only. Its monospace adapter supplies synthetic glyph geometry.
+  Production, build and unit-test code cannot import it.
+- `crates/cabochon-lapidary/src/kernel/` holds the geometry whose correctness
+  Verus proves. Cargo and Verus read the same files.
+- `verus/` contains the proof entry point, which includes that kernel. Tool
+  revisions under `tools/` govern separate Kani and Verus checks.
 - `.cargo/config.toml`: Configures the default LLVM development backend,
   parallel frontend, and Linux linker. Cranelift is disabled and opt-in only,
   under review on 14 May 2027
@@ -93,7 +107,8 @@ compact and omits build output such as `target/`.
   examples.
 - `src/main.rs`: Contains the application entrypoint and top-level executable
   wiring.
-
+- `examples/warm_test_builds.rs`: Compiles the dependencies of builds that
+  tests start, before the timed suite.
 - `tests/`: Holds integration and behavioural tests that exercise public
   behaviour.
 - `scripts/*build-tools.sh`: Installs and checks the binary and toolchain

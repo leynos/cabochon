@@ -26,6 +26,9 @@ use rstest::rstest;
 #[path = "workflow_suite/reading.rs"]
 mod reading;
 
+#[path = "architecture/rules.rs"]
+mod rules;
+
 use reading::{Command, Job, Manifest, Workflow, manifest_dir, workflows};
 
 /// The one suite command a workflow may run outside the coverage step.
@@ -165,6 +168,66 @@ fn build_test_runs_coverage_unconditionally() {
     );
 }
 
+/// For each job that measures coverage, lists its warm-up and coverage steps
+/// in order. A coverage step or a conditional warm-up reads `true`. Jobs stay
+/// separate, because each one starts with its own empty build output.
+fn warm_up_order(workflow: &str) -> Vec<Vec<bool>> {
+    let warm = Command::from_line("make warm-test-builds");
+    Workflow(workflow)
+        .jobs()
+        .iter()
+        .map(Job::steps)
+        .filter(|steps| steps.iter().any(|step| step.uses(COVERAGE_ACTION)))
+        .map(|steps| {
+            steps
+                .iter()
+                .filter(|step| step.uses(COVERAGE_ACTION) || step.runs(warm))
+                .map(|step| step.is_conditional() || step.uses(COVERAGE_ACTION))
+                .collect()
+        })
+        .collect()
+}
+
+#[test]
+fn a_warm_up_in_another_job_does_not_count() {
+    let step = format!("      - uses: {COVERAGE_ACTION}0000\n");
+    let split = format!(
+        concat!(
+            "jobs:\n  warm:\n    steps:\n      - run: make warm-test-builds\n",
+            "  measure:\n    steps:\n{step}",
+        ),
+        step = step,
+    );
+    assert_eq!(
+        warm_up_order(&split),
+        [[true]],
+        "the measuring job has no warm-up of its own"
+    );
+    let joined = split.replace("  measure:\n    steps:\n", "");
+    assert_eq!(
+        warm_up_order(&joined),
+        [[false, true]],
+        "the measuring job warms its own output"
+    );
+}
+
+#[rstest]
+#[case::pull_request("ci.yml")]
+#[case::main("coverage-main.yml")]
+fn coverage_finds_its_nested_builds_warm(#[case] workflow: &str) {
+    let found = workflows().expect("failed to read the workflows");
+    let order: Vec<_> = found
+        .iter()
+        .filter(|(name, _)| name == workflow)
+        .flat_map(|(_, text)| warm_up_order(text))
+        .collect();
+    assert_eq!(
+        order,
+        [[false, true]],
+        "{workflow} must always warm nested builds before coverage"
+    );
+}
+
 #[test]
 fn coverage_leaves_the_doctests_off() {
     let found = workflows().expect("failed to read the workflows");
@@ -197,12 +260,23 @@ fn manifest_features_are_read(#[case] text: &str, #[case] expected: &[&str]) {
 }
 
 #[test]
-fn the_crate_declares_no_features() {
-    let features = manifest("Cargo.toml")
-        .expect("failed to read Cargo.toml")
-        .features();
-    assert!(
-        features.is_empty(),
-        "Cargo.toml declares {features:?}; recheck make test against the coverage run"
-    );
+fn the_crate_declares_no_features() -> Result<(), Box<dyn std::error::Error>> {
+    let metadata = rules::workspace()?;
+    let packages = metadata.workspace_packages();
+    if packages.is_empty() {
+        return Err("expected at least the root package".into());
+    }
+    for package in packages {
+        let path = package
+            .manifest_path
+            .strip_prefix(&metadata.workspace_root)?;
+        let features = manifest(path.as_str())?.features();
+        if !features.is_empty() || !package.features.is_empty() {
+            let implicit = &package.features;
+            return Err(
+                format!("{path} declares {features:?} or implicit features {implicit:?}").into(),
+            );
+        }
+    }
+    Ok(())
 }

@@ -1,0 +1,5 @@
+//! Positive control for the inherited workspace lint levels.
+
+/// Preserve the input byte exactly.
+#[must_use]
+pub const fn preserve(value: u8) -> u8 { value }

@@ -86,7 +86,7 @@ jobs:
       - name: Install Whitaker
         uses: leynos/shared-actions/.github/actions/install-whitaker@0eabb6bc07148981de5da395e30cd78d83f5c7c2 # shared-actions 0eabb6bc (whitaker-installer 0.2.12)
         with:
-          cranelift: true
+          cranelift: false
       - name: Audit dependencies
         run: make audit
       - name: Install the YAML lint tools
@@ -105,6 +105,10 @@ jobs:
             echo 'Inherited CARGO_ENCODED_RUSTFLAGS would override coverage instrumentation; remove it before this job' >&2
             exit 1
           fi
+      - name: Warm the builds that tests start
+        # tests/support/nested_builds.rs fixes every setting in Cargo's
+        # fingerprint, so the coverage step's tests reuse this output.
+        run: make warm-test-builds
       - name: Test and Measure Coverage
         # Coverage here is for the local ratchet and nothing else. The report
         # is neither archived (`publish-artefact: 'false'`) nor sent to
