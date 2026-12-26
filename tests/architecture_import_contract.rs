@@ -26,7 +26,7 @@ type Error = Box<dyn std::error::Error>;
 /// here as well as in the crate-level guard. Development dependencies never
 /// appear outside test-only modules.
 fn is_permitted(package: &str, module: &str, external: &str) -> bool {
-    ownership::upper_layer(external).is_none()
+    ownership::upper_layer(package, external).is_none()
         && ownership::permitted(package).is_ok_and(|rows| {
             rows.iter().any(|(name, owners)| {
                 *name == external && (owners.is_empty() || owners.contains(&module))
