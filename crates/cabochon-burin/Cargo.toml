@@ -18,11 +18,16 @@ skrifa = "0.44.0"
 thiserror.workspace = true
 unicode-segmentation.workspace = true
 
-[dev-dependencies]
-cabochon-fonts = { path = "../cabochon-fonts", version = "0.1.0" }
-proptest.workspace = true
-unicode-bidi = "0.3.18"
 vello_cpu = "0.3.0"
 fearless_simd = { version = "0.7.0", features = ["force_support_fallback"] }
 
+png.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+googletest.workspace = true
+sha2.workspace = true
+cabochon-fonts = { path = "../cabochon-fonts", version = "0.1.0" }
+proptest.workspace = true
+unicode-bidi = "0.3.18"
 rstest.workspace = true
