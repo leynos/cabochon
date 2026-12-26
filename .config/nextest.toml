@@ -8,5 +8,5 @@ slow-timeout = { period = "60s", terminate-after = 5 }
 max-threads = 1
 
 [[profile.default.overrides]]
-filter = 'binary(public_api_contract)'
+filter = 'binary(public_api_contract) | binary_id(cabochon-enfilade::compile)'
 test-group = 'api'

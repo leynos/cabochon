@@ -290,6 +290,13 @@ offline and need crates that the root package does not use. The test and
 `examples/warm_test_builds.rs` share `tests/support/nested_builds.rs`, which
 fixes the target directory, flags and offline mode.
 
+The Enfilade token checks in `crates/cabochon-enfilade/tests/compile.rs` start
+builds through `trybuild`, which takes its flags and output directory from the
+environment. The test therefore runs its cases in a child process with the
+settings in `tests/support/nested_settings.rs`, which the other nested builds
+share. The warm-up program starts the same child, and the test fails if a
+dependency still needs compiling.
+
 To add a test that starts a build with dependencies, put the build in that
 module and call it from the warm-up program. Before running the public API test
 directly with Cargo, run `make warm-test-builds`. The test reads Cargo's report
@@ -673,3 +680,21 @@ build uses [its own output directory](#builds-that-tests-start) with
 instrumentation flags cleared and offline Cargo resolution. Nextest runs one
 such check at a time. On a clean machine, let Cargo fetch the locked workspace
 dependencies before running the tests offline.
+
+## Publishing semantic history
+
+Use `cabochon_enfilade::Token` for byte-preserving conversion of object and
+revision identifiers. The shared implementation uses `the_newtype::Newtype` for
+the two validated wrappers. `nutype` restricts provider keys to 1–96 ASCII
+letters, digits, dots, hyphens and underscores. Allocate tokens outside the
+graph. Keep the history private to the coordinator and submit the complete set
+of changes to `History::publish` in one call. A successful call advances
+in-memory heads together. Durability requires a separate storage commit.
+
+Run `cargo test -p cabochon-enfilade` to exercise token conversion, stale draft
+rejection, undo, restoration and opaque content preservation.
+
+Run `make warm-test-builds`, then
+`cargo test -p cabochon-enfilade --test compile`, to check the token types with
+`trybuild`. Review the diagnostics before updating fixtures. A missing import
+or a dependency error cannot establish that two token types remain distinct.
