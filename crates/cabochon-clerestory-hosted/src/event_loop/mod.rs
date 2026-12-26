@@ -174,5 +174,4 @@ impl<A: Application> ApplicationHandler<Event> for Driver<'_, A> {
     }
 }
 
-#[cfg(test)]
 mod tests;

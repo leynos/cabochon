@@ -1,4 +1,7 @@
 //! Read a real AccessKit update back through the independent consumer.
+
+#![cfg(test)]
+
 use accesskit_consumer::Tree;
 use cabochon_clerestory::Element;
 use cabochon_lapidary::{Point, Rect, Scale120};

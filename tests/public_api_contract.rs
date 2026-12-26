@@ -16,8 +16,7 @@ fn shares(local: &str, name: &str) -> bool {
     match local {
         "cabochon_clerestory_hosted" => name == "cabochon_clerestory",
         "cabochon_clerestory" => matches!(name, "cabochon_lapidary" | "cabochon_escutcheon"),
-        "cabochon_escutcheon" => name == "cabochon_lapidary",
-        "cabochon_burin" => name == "cabochon_lapidary",
+        "cabochon_escutcheon" | "cabochon_burin" => name == "cabochon_lapidary",
         _ => false,
     }
 }

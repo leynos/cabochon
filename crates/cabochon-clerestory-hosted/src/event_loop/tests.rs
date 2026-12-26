@@ -1,4 +1,7 @@
 //! Exercise native input mapping without constructing an event loop.
+
+#![cfg(test)]
+
 use cabochon_clerestory::ImeEvent;
 use pretty_assertions::assert_eq;
 use rstest::rstest;

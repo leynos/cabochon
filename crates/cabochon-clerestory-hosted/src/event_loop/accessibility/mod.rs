@@ -175,5 +175,4 @@ pub(super) fn signature(update: &TreeUpdate) -> u64 {
     state.finish()
 }
 
-#[cfg(test)]
 mod tests;
