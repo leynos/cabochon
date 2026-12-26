@@ -91,15 +91,23 @@ fn a_cold_build_is_rejected() -> Result<(), Error> {
     Ok(())
 }
 
+/// Read the members that the warm-up compiles, so neither list can fall behind.
 #[test]
-fn lapidary_exposes_only_domain_and_standard_types() -> Result<(), Error> {
-    let findings = leaks(&warm(nested_builds::lapidary()?)?, "cabochon_lapidary");
-    if !findings.is_empty() {
-        return Err(
-            format!("move external types behind the Lapidary adapter: {findings:?}").into(),
-        );
+fn substrate_exposes_only_domain_and_standard_types() -> Result<(), Error> {
+    let mut leaking = Vec::new();
+    for package in nested_builds::MEMBERS {
+        let api = warm(nested_builds::member(package)?)?;
+        let findings = leaks(&api, &package.replace('-', "_"));
+        if !findings.is_empty() {
+            leaking.push(format!(
+                "move external types behind the {package} adapter: {findings:?}"
+            ));
+        }
     }
-    Ok(())
+    if leaking.is_empty() {
+        return Ok(());
+    }
+    Err(leaking.join("\n").into())
 }
 
 #[test]
