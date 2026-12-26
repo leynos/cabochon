@@ -151,6 +151,9 @@ presentation contracts form a usable loop. See `cabochon-design.md` §§7-10.
   storage.
   - Requires steps 1.1-1.3.
   - Preserve unknown fields and unknown object types through round trips.
+  - Test revision history and import as
+    [ADR 0014](adrs/adr-0014-separate-object-identity-from-presentation.md)
+    requires.
   - Success: property-generated export/import cycles retain object identity and
     reachable links.
 - [ ] 2.1.2. Implement the currency provider and two currency presentations.
@@ -223,6 +226,14 @@ See `cabochon-design.md` §§7.1, 7.3, 9.2, and 10.
   - Requires 3.1.2.
   - Success: insertion, removal, move, and presentation change undo without
     changing the embedded object's identity.
+- [ ] 3.1.4. Duplicate a note, with or without the objects it includes.
+  - Requires 3.1.3.
+  - Allocate fresh identities and rewrite links as
+    [ADR 0014](adrs/adr-0014-separate-object-identity-from-presentation.md)
+    defines.
+  - Success: generated cyclic graphs keep their structure and external targets,
+    a bounded Kani check covers link rewriting, and a failed copy publishes
+    nothing.
 
 ### 3.2. Add focused dataframe, diagram, and bitmap editors
 

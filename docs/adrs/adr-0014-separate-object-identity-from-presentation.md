@@ -114,6 +114,27 @@ duplicate retains both targets. Including the amount in the copy creates one
 new amount shared by both new placements. Exporting either view creates no
 semantic object. These cases distinguish all three operations.
 
+## Verification
+
+These rules hold for every graph and every order of edits, so examples alone
+cannot establish them. The task that implements a rule supplies its checks.
+
+- **Revision history.** Generate sequences of commits, conflicts, aborts and
+  undos, and compare them with an independent model. Every token is unique, a
+  stale expected revision reports a conflict, and a draft made before an undo
+  stays stale.
+- **Import.** Generate identical, descendant, older and divergent revisions,
+  including collisions and tombstones. Different content under a known token is
+  rejected, and a rejected import leaves the store unchanged.
+- **Duplication.** Generate directed graphs with cycles, shared targets and
+  external targets. Each copied member receives one fresh identifier, internal
+  edges keep their structure, external targets are unchanged, and a failed copy
+  publishes nothing. Check the identifier-rewriting function with Kani for
+  every graph within a stated small bound.
+
+[Roadmap task 2.1.1](../roadmap.md) covers history and import. Task 3.1.4
+covers duplication.
+
 ## Consequences
 
 Storage must retain ancestry, tombstones and placement records. Import and
