@@ -229,6 +229,12 @@ accessibility extraction, printing, or export. Converting a presentation never
 creates a new semantic object unless the user explicitly duplicates or derives
 one.
 
+[ADR 0014](adrs/adr-0014-separate-object-identity-from-presentation.md) defines
+lifetime, revision ancestry, collision and restoration policy, copying and
+derivation. Each placement records a source and presentation definition
+independently. Changing one placement revises its container. Undo publishes a
+fresh revision so an obsolete edit cannot become valid again.
+
 The core conceptual contracts are:
 
 ```rust,no_run
@@ -303,8 +309,10 @@ the last successful value with silent corruption.
 Every mutating selector executes inside a transaction. A transaction records
 the target revisions it read, the capabilities it used, its mutation set, and
 the inverse or compensating operation required for undo. Commit succeeds only
-when the target revisions still match or the provider performs a declared,
-deterministic merge.
+when the target revisions still match. A provider may declare a deterministic
+merge, which builds a new edit on the current revisions and passes the same
+check, as
+[ADR 0014](adrs/adr-0014-separate-object-identity-from-presentation.md) defines.
 
 The runtime groups cross-object mutations into one transaction where every
 provider supports prepare and commit. Otherwise it rejects the operation before
@@ -586,7 +594,7 @@ export.
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Tool provider unavailable    | Keep the object and last successful presentation; mark the tool unavailable.                                 |
 | Unknown object type          | Preserve identity, payload, and links; present an opaque-object diagnostic.                                  |
-| Source revision conflict     | Reject commit or perform a provider-declared deterministic merge.                                            |
+| Source revision conflict     | Reject commit, or retry a provider-declared deterministic merge against the current revision.                |
 | Capability denied or expired | Do not invoke the provider; explain the required access at the point of use.                                 |
 | Mutation lacks a transaction | Do not invoke the provider; return a transaction-required diagnostic.                                        |
 | Live source unavailable      | Preserve the last successful value and expose the state required by ADR 0005.                                |
@@ -685,7 +693,7 @@ libraries only emit events and metrics.
 | ------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Product scope                              | Decided: prove the hosted runtime before a full desktop                | [ADR 0001](adrs/adr-0001-adopt-a-runtime-first-product-scope.md).                                                  |
 | Runtime versus full-desktop boundary       | Decided: one runtime contract supports hosted and shell modes          | [ADR 0002](adrs/adr-0002-keep-the-hosted-runtime-independent-of-the-shell.md).                                     |
-| Object identity versus presentation        | Decided: identity is stable across presentations and applications      | Record as an ADR with persistence consequences.                                                                    |
+| Object identity versus presentation        | Decided: identity is stable across presentations and applications      | [ADR 0014](adrs/adr-0014-separate-object-identity-from-presentation.md).                                           |
 | Tool discovery versus capability grant     | Decided: discovery never grants authority                              | [ADR 0003](adrs/adr-0003-separate-discovery-authority-and-mutation.md).                                            |
 | Initial document types                     | Decided: notes, dataframes, Mermaid diagrams, and bitmap images        | Enforce through roadmap scope.                                                                                     |
 | Developer authoring paths                  | Boundary decided; accessible path open                                 | [ADR 0004](adrs/adr-0004-require-interoperable-authoring-paths.md); use spikes to choose the accessible path.      |

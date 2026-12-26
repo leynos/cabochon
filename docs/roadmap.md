@@ -58,12 +58,13 @@ Plasma, or its future shell. The outcome fixes crate ownership and prevents the
 hosted runtime from becoming disposable scaffolding. See `cabochon-design.md`
 §§4-7 and §15.
 
-- [ ] 1.1.1. Record stable object identity and presentation separation in an
+- [x] 1.1.1. Record stable object identity and presentation separation in an
   ADR.
   - Define object lifetime, revision semantics, duplication, derivation, and
     presentation identity.
-  - Success: the ADR resolves every decided identity item in
-    `cabochon-design.md` §15.
+  - Complete:
+    [ADR 0014](adrs/adr-0014-separate-object-identity-from-presentation.md)
+    defines durable identity, history and independent presentation instances.
 - [x] 1.1.2. Record the hosted-runtime and future-shell boundary in an ADR.
   - Define which responsibilities remain in the runtime and which belong to a
     host or shell adapter.
@@ -150,6 +151,9 @@ presentation contracts form a usable loop. See `cabochon-design.md` §§7-10.
   storage.
   - Requires steps 1.1-1.3.
   - Preserve unknown fields and unknown object types through round trips.
+  - Test revision history and import as
+    [ADR 0014](adrs/adr-0014-separate-object-identity-from-presentation.md)
+    requires.
   - Success: property-generated export/import cycles retain object identity and
     reachable links.
 - [ ] 2.1.2. Implement the currency provider and two currency presentations.
@@ -222,6 +226,14 @@ See `cabochon-design.md` §§7.1, 7.3, 9.2, and 10.
   - Requires 3.1.2.
   - Success: insertion, removal, move, and presentation change undo without
     changing the embedded object's identity.
+- [ ] 3.1.4. Duplicate a note, with or without the objects it includes.
+  - Requires 3.1.3.
+  - Allocate fresh identities and rewrite links as
+    [ADR 0014](adrs/adr-0014-separate-object-identity-from-presentation.md)
+    defines.
+  - Success: generated cyclic graphs keep their structure and external targets,
+    a bounded Kani check covers link rewriting, and a failed copy publishes
+    nothing.
 
 ### 3.2. Add focused dataframe, diagram, and bitmap editors
 
