@@ -61,6 +61,12 @@ publication. Abort and cancellation leave committed history intact. Undo
 commits the previous content under a fresh revision on the same identity, so a
 draft based on the original token stays stale.
 
+A provider may declare a deterministic merge for a stale edit. The merge reads
+the current revision and produces a new edit that expects it. That edit passes
+the same check, so a further concurrent change conflicts again. The merged
+revision has the current revision as its predecessor. Without a declared merge,
+the conflict goes back to the caller. No stale edit is published directly.
+
 ### Presentation and placement
 
 A reusable presentation definition has its own stable identifier. A document
@@ -81,10 +87,20 @@ labelled placeholder. Never replace its stored choice with a fallback.
 A duplicate copies the owned closure by default. Duplicate with contents also
 copies explicitly included referenced objects. Compute the closure and allocate
 one fresh identifier per member before copying payloads. Rewrite every edge
-whose target is in that map, preserving cycles and sharing. Retain external
-targets and allocate fresh placement identifiers in copied documents. If an
-opaque payload needs rewriting and the provider cannot do so safely, fail the
-copy before publishing any member.
+whose target is in that map, preserving cycles and sharing, except for the
+pinned bindings described below. Retain external targets and allocate fresh
+placement identifiers in copied documents. If an opaque payload needs rewriting
+and the provider cannot do so safely, fail the copy before publishing any
+member.
+
+Each copied object starts a new history with one revision, holding the content
+that was copied. Earlier revisions stay with the original. A live binding to a
+copied object becomes a live binding to the copy. A binding pinned to the
+revision that was copied names the copy's first revision. A binding pinned to
+any other revision keeps the original object and revision, as an external
+target does, because the copy does not hold that content. For example, a note
+pins an amount at £10 and the amount is now £12. Duplicating both copies the
+£12 amount, and the new note's pin still shows the original £10 revision.
 
 A derivation starts independent history and records a typed relationship to the
 source and originating revision. Any live updates use
@@ -122,15 +138,17 @@ cannot establish them. The task that implements a rule supplies its checks.
 - **Revision history.** Generate sequences of commits, conflicts, aborts and
   undos, and compare them with an independent model. Every token is unique, a
   stale expected revision reports a conflict, and a draft made before an undo
-  stays stale.
+  stays stale. Include a change that arrives during a declared merge: the merge
+  conflicts rather than overwriting it.
 - **Import.** Generate identical, descendant, older and divergent revisions,
   including collisions and tombstones. Different content under a known token is
   rejected, and a rejected import leaves the store unchanged.
 - **Duplication.** Generate directed graphs with cycles, shared targets and
   external targets. Each copied member receives one fresh identifier, internal
   edges keep their structure, external targets are unchanged, and a failed copy
-  publishes nothing. Check the identifier-rewriting function with Kani for
-  every graph within a stated small bound.
+  publishes nothing. Include bindings pinned to the copied revision and to
+  older ones. Check the identifier-rewriting function with Kani for every graph
+  within a stated small bound.
 
 [Roadmap task 2.1.1](../roadmap.md) covers history and import. Task 3.1.4
 covers duplication.

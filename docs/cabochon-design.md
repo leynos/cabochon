@@ -309,8 +309,10 @@ the last successful value with silent corruption.
 Every mutating selector executes inside a transaction. A transaction records
 the target revisions it read, the capabilities it used, its mutation set, and
 the inverse or compensating operation required for undo. Commit succeeds only
-when the target revisions still match or the provider performs a declared,
-deterministic merge.
+when the target revisions still match. A provider may declare a deterministic
+merge, which builds a new edit on the current revisions and passes the same
+check, as
+[ADR 0014](adrs/adr-0014-separate-object-identity-from-presentation.md) defines.
 
 The runtime groups cross-object mutations into one transaction where every
 provider supports prepare and commit. Otherwise it rejects the operation before
@@ -592,7 +594,7 @@ export.
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Tool provider unavailable    | Keep the object and last successful presentation; mark the tool unavailable.                                 |
 | Unknown object type          | Preserve identity, payload, and links; present an opaque-object diagnostic.                                  |
-| Source revision conflict     | Reject commit or perform a provider-declared deterministic merge.                                            |
+| Source revision conflict     | Reject commit, or retry a provider-declared deterministic merge against the current revision.                |
 | Capability denied or expired | Do not invoke the provider; explain the required access at the point of use.                                 |
 | Mutation lacks a transaction | Do not invoke the provider; return a transaction-required diagnostic.                                        |
 | Live source unavailable      | Preserve the last successful value and expose the state required by ADR 0005.                                |
