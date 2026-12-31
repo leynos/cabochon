@@ -33,7 +33,7 @@ fn observe_compilation() -> Result<(), Error> {
     let recorder = DebuggingRecorder::new();
     let sink = recorder.snapshotter();
     let chain = LocaleChain::new(&[])?;
-    let input = DirectorySource::open("tests/fixtures/hello-window")?;
+    let input = DirectorySource::open("../cabochon-hello-window/resources")?;
     let outcomes = metrics::with_local_recorder(&recorder, || {
         describe_compile_metrics();
         (

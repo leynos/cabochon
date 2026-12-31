@@ -65,6 +65,7 @@ impl Surface {
         ];
         for responder in chain.into_iter().flatten() {
             let mut context = CommandContext {
+                document: self.document.clone(),
                 window: self.id,
                 responder: responder.clone(),
                 dirty: Some(Vec::new()),
@@ -99,6 +100,12 @@ impl Surface {
             CommandOutcome::Veto => return Ok(Effect::Continue),
             CommandOutcome::Quit => return Ok(Effect::Quit),
             CommandOutcome::Inspector => self.nav.inspector = !self.nav.inspector,
+            CommandOutcome::Panel(key) => {
+                if !bundle.declarations.dialogs.contains_key(key) {
+                    return Err(SessionError::Unknown);
+                }
+                self.nav.open(Overlay::Dialog(key.to_owned()));
+            }
             CommandOutcome::Dialog(kind) => {
                 let (key, _) = bundle
                     .declarations

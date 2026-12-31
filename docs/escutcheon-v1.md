@@ -1,9 +1,9 @@
 # Escutcheon application resources version 1
 
-The [hello bundle](../crates/cabochon-escutcheon/tests/fixtures/hello-window)
-contains a complete example. One `NAME.escutcheon.kdl` file describes the
-interface. The matching base catalogue is `locales/en-GB/NAME.ftl`. Every
-additional locale has a directory named by its canonical language tag.
+The [hello bundle](../crates/cabochon-hello-window/resources) contains a
+complete example. One `NAME.escutcheon.kdl` file describes the interface. The
+matching base catalogue is `locales/en-GB/NAME.ftl`. Every additional locale
+has a directory named by its canonical language tag.
 
 ## Declarations
 
