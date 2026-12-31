@@ -13,6 +13,8 @@ impl WorkstationKind {
             Self::Thumbnail => "thumbnail",
             Self::Interactive => "interactive",
             Self::Clipboard => "clipboard",
+            Self::Pdf => "pdf",
+            Self::Print => "print",
             Self::Accessibility => "accessibility",
             Self::HitMap => "hit_map",
         }

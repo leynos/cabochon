@@ -41,6 +41,9 @@ with an independent scene oracle. Exercise recovery after each durable write.
 - [x] Establish the in-memory Enfilade graph boundary for 1.1.3. Check
   publication as a batch, retain opaque provider bytes and tombstones, and undo
   with fresh revisions.
+- [x] Render a serialized bilingual scene on all eight workstations and
+  exercise the export example. Validate the print file with Krilla and read the
+  result independently with Hayro.
 - [ ] Complete step 1.0 and establish the remaining workspace boundaries.
   Durable recovery and portal mediation remain open.
 - [x] Validate 1.2.1 selector discovery and invocation authority with linked

@@ -57,6 +57,11 @@ impl InteractiveSurface {
     #[must_use]
     pub fn pixels(&self) -> &[u32] { &self.pixels }
 
+    /// Stream premultiplied RGBA samples, e.g. for a portable frame dump.
+    pub fn rgba(&self) -> impl Iterator<Item = [u8; 4]> + '_ {
+        self.pixels.iter().copied().map(vello::rgba)
+    }
+
     /// Apply a scene edit, for example a colour change with empty additional
     /// damage. A new mapping invalidates the whole surface.
     ///

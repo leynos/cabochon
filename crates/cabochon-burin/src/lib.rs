@@ -18,3 +18,5 @@ mod fallback;
 mod observe;
 pub use fallback::{RenderOutcome, render_with_fallback};
 pub use observe::describe_render_metrics;
+mod vector;
+pub use vector::*;
