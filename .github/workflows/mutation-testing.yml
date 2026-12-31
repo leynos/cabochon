@@ -30,6 +30,7 @@ jobs:
       paths: "crates/cabochon-lapidary/src/,crates/cabochon-substrate-testkit/src/,src/"
       extra-args: "--all-features --workspace"
       install-mold: "true"
+      install-clang-lld: "true"
       shard-count: 4
 
   # Raise an issue when a scheduled run fails, and comment on it while it stays
