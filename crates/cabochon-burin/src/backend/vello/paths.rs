@@ -116,3 +116,31 @@ pub(super) fn draw(ctx: &mut RenderContext, shape: &Shape) {
         ctx.stroke_path(&path);
     }
 }
+
+/// Each integer rectangle winds in the same direction so overlaps are a union.
+pub(super) fn restrict(
+    ctx: &mut RenderContext,
+    regions: &[cabochon_lapidary::PixelRect],
+) -> Result<(), RenderError> {
+    let axis = |value| {
+        u16::try_from(value)
+            .map(f64::from)
+            .map_err(|_| RenderError::ResourceLimit {
+                workstation: crate::WorkstationKind::Interactive,
+                node: None,
+            })
+    };
+    let mut path = BezPath::new();
+    for rect in regions {
+        let (left, top) = (axis(rect.left)?, axis(rect.top)?);
+        let (right, bottom) = (axis(rect.right)?, axis(rect.bottom)?);
+        path.move_to((left, top));
+        path.line_to((right, top));
+        path.line_to((right, bottom));
+        path.line_to((left, bottom));
+        path.close_path();
+    }
+    ctx.set_fill_rule(Fill::NonZero);
+    ctx.push_clip_path(&path);
+    Ok(())
+}

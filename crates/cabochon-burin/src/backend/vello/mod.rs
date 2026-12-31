@@ -56,6 +56,20 @@ pub(crate) struct Frame {
 }
 
 impl Frame {
+    /// Borrow only the completed samples in one checked destination span.
+    pub(crate) fn samples(
+        &self,
+        span: std::ops::Range<usize>,
+    ) -> Option<impl Iterator<Item = u32> + '_> {
+        Some(
+            self.pixels
+                .data()
+                .get(span)?
+                .iter()
+                .map(|sample| sample.to_u32()),
+        )
+    }
+
     /// Encode straight-alpha PNG, e.g. for a clipboard preview.
     pub(crate) fn encode(self) -> Result<Vec<u8>, RenderError> {
         self.pixels.into_png().map_err(|_| RenderError::Backend {
@@ -182,6 +196,17 @@ pub(crate) fn render(
     view: RasterRequest,
     target: WorkstationKind,
 ) -> Result<Frame, RenderError> {
+    paint(scene, view, target, &[])
+}
+
+/// An empty clip list requests the entire target. Interactive no-ops bypass
+/// this function so they never accidentally repaint a full frame.
+pub(crate) fn paint(
+    scene: &ResolvedScene,
+    view: RasterRequest,
+    target: WorkstationKind,
+    clip: &[cabochon_lapidary::PixelRect],
+) -> Result<Frame, RenderError> {
     let count = u32::from(view.width) * u32::from(view.height);
     if !(1..=image::PIXELS).contains(&count) {
         return Err(RenderError::ResourceLimit {
@@ -206,8 +231,14 @@ pub(crate) fn render(
         budget: image::PIXELS,
         target,
     };
+    if !clip.is_empty() {
+        paths::restrict(&mut painter.ctx, clip)?;
+    }
     for item in scene.items() {
         painter.draw(item, view)?;
+    }
+    if !clip.is_empty() {
+        painter.ctx.pop_clip();
     }
     let mut pixels = Pixmap::new(view.width, view.height);
     painter.ctx.flush();
