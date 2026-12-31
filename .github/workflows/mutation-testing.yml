@@ -31,6 +31,10 @@ jobs:
       extra-args: "--all-features --workspace"
       install-mold: "true"
       install-clang-lld: "true"
+      # The public-API tests fail rather than build dependencies inside their
+      # timed run, so warm those builds first, as ci.yml does.
+      setup-commands: |
+        make warm-test-builds
       shard-count: 4
 
   # Raise an issue when a scheduled run fails, and comment on it while it stays
