@@ -26,11 +26,14 @@ const RULES: [(&str, &[Row]); 8] = [
     (
         "cabochon-burin",
         &[
+            ("bytebudget", &["wire"]),
             ("cabochon-lapidary", &[]),
             ("fearless_simd", &["backend/vello"]),
             ("fontique", &["text"]),
             ("parley", &["text"]),
             ("png", &["image"]),
+            ("serde", &["wire"]),
+            ("serde_json", &["wire"]),
             ("skrifa", &["text"]),
             ("thiserror", &[]),
             ("unicode-segmentation", &["text"]),
