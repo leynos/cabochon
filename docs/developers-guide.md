@@ -673,3 +673,10 @@ build uses [its own output directory](#builds-that-tests-start) with
 instrumentation flags cleared and offline Cargo resolution. Nextest runs one
 such check at a time. On a clean machine, let Cargo fetch the locked workspace
 dependencies before running the tests offline.
+
+## Mutation testing
+
+`.github/workflows/mutation-testing.yml` runs cargo-mutants daily over what
+changed, and over everything when started by hand, through the shared
+`shared-actions` workflow. It is informational: a surviving mutant points at a
+test gap and blocks nothing.
