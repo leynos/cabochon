@@ -49,10 +49,13 @@ fn public_api(manifest: &Utf8Path) -> Result<Documented, Error> {
     })
 }
 
-/// Document the production crate.
-pub(crate) fn lapidary() -> Result<Documented, Error> {
+/// Substrate members whose public interface the suite reads.
+pub(crate) const MEMBERS: [&str; 3] = ["cabochon-lapidary", "cabochon-fonts", "cabochon-burin"];
+
+/// Document one workspace member, e.g. `cabochon-lapidary`.
+pub(crate) fn member(package: &str) -> Result<Documented, Error> {
     let root = Utf8Path::new(env!("CARGO_MANIFEST_DIR"));
-    public_api(&root.join("crates/cabochon-lapidary/Cargo.toml"))
+    public_api(&root.join(format!("crates/{package}/Cargo.toml")))
 }
 
 /// Document a crate that deliberately exposes two adapter details.

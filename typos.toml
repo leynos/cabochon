@@ -56,6 +56,7 @@ extend-ignore-re = [
     "`var\\.iamge_id` instead of `var\\.image_id`",
     "clang lld mold",
     "clang-pinned-mold\\.sh",
+    "color::[{]PremulRgba8, palette::css[}]",
     "command -v mold",
     "command_contract_rejects_missing_threads_and_cross_target_mold",
     "currentColor",

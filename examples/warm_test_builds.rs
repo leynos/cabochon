@@ -8,7 +8,10 @@ use std::io::Write as _;
 mod nested_builds;
 
 fn main() -> Result<(), nested_builds::Error> {
-    let builds = [nested_builds::lapidary()?, nested_builds::leaking_probe()?];
+    let mut builds = vec![nested_builds::leaking_probe()?];
+    for package in nested_builds::MEMBERS {
+        builds.push(nested_builds::member(package)?);
+    }
     let mut output = std::io::stdout().lock();
     for build in builds {
         let (items, compiled) = (build.api.items().count(), build.compiled.len());
