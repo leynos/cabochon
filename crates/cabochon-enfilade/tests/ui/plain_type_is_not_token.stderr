@@ -1,0 +1,25 @@
+error[E0599]: no method named `from_bytes` found for struct `PlainType` in the current scope
+ --> tests/ui/plain_type_is_not_token.rs:7:34
+  |
+5 | struct PlainType;
+  | ---------------- associated function or constant `from_bytes` not found for this struct because it doesn't satisfy `PlainType: Token` or `PlainType: the_newtype_core::Newtype`
+6 |
+7 | fn misuse() { let _ = PlainType::from_bytes([1; 16]); }
+  |                                  ^^^^^^^^^^ associated function or constant cannot be called on `PlainType` due to unsatisfied trait bounds
+  |
+  = note: the following trait bounds were not satisfied:
+          `PlainType: the_newtype_core::Newtype`
+          which is required by `PlainType: Token`
+          `&PlainType: the_newtype_core::Newtype`
+          which is required by `&PlainType: Token`
+          `&mut PlainType: the_newtype_core::Newtype`
+          which is required by `&mut PlainType: Token`
+note: the trait `the_newtype_core::Newtype` must be implemented
+ --> $CARGO/the-newtype-core-$VERSION/src/lib.rs
+  |
+  | pub trait Newtype {
+  | ^^^^^^^^^^^^^^^^^
+  = help: items from traits can only be used if the trait is implemented and in scope
+  = note: the following traits define an item `from_bytes`, perhaps you need to implement one of them:
+          candidate #1: `OsStrExt`
+          candidate #2: `Token`

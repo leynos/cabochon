@@ -9,6 +9,10 @@
 use camino::{Utf8Path, Utf8PathBuf};
 use cap_std::{ambient_authority, fs_utf8::Dir};
 
+#[path = "nested_settings.rs"]
+mod nested_settings;
+use nested_settings::{FIXED, compiled};
+
 /// Preserve filesystem, compiler and rustdoc decoding failures.
 pub(crate) type Error = Box<dyn std::error::Error>;
 
@@ -25,20 +29,6 @@ pub(crate) struct Documented {
     pub(crate) compiled: Vec<String>,
 }
 
-/// Settings that would otherwise differ between the warm-up and the suite. A
-/// difference in flags, profile or linker makes Cargo rebuild dependencies.
-/// Coverage tools change several of them, and the CI coverage action removes
-/// the backend selection even when its workflow sets one. Offline mode keeps a
-/// missing dependency from being downloaded.
-const FIXED: [(&str, &str); 6] = [
-    ("CARGO_ENCODED_RUSTFLAGS", ""),
-    ("RUSTDOCFLAGS", ""),
-    ("CARGO_PROFILE_DEV_CODEGEN_BACKEND", "llvm"),
-    ("CARGO_PROFILE_DEV_DEBUG", "0"),
-    ("CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER", "clang"),
-    ("CARGO_NET_OFFLINE", "true"),
-];
-
 /// Read a crate's interface under the fixed settings. Coverage also moves
 /// Cargo's intermediate output, so both directories are given.
 fn public_api(manifest: &Utf8Path) -> Result<Documented, Error> {
@@ -46,7 +36,8 @@ fn public_api(manifest: &Utf8Path) -> Result<Documented, Error> {
     let builder = rustdoc_json::Builder::default()
         .manifest_path(manifest)
         .target_dir(target())
-        .env("CARGO_BUILD_BUILD_DIR", target().as_str());
+        .env("CARGO_BUILD_BUILD_DIR", target().as_str())
+        .env("CARGO_ENCODED_RUSTFLAGS", "");
     let json = FIXED
         .into_iter()
         .fold(builder, |fixed, (key, value)| fixed.env(key, value))
@@ -56,16 +47,6 @@ fn public_api(manifest: &Utf8Path) -> Result<Documented, Error> {
         api: public_api::Builder::from_rustdoc_json(json).build()?,
         compiled: compiled(&String::from_utf8(report)?),
     })
-}
-
-/// Select the lines in which Cargo names a compiled dependency.
-fn compiled(report: &str) -> Vec<String> {
-    report
-        .lines()
-        .map(str::trim)
-        .filter(|line| line.starts_with("Compiling ") || line.starts_with("Checking "))
-        .map(str::to_owned)
-        .collect()
 }
 
 /// Document the production crate.

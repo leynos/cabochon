@@ -12,8 +12,12 @@ const UPPER_LAYERS: [&str; 3] = ["enfilade", "runtime", "portal"];
 
 /// Normal and build dependencies of each workspace member. Every row must
 /// match an actual dependency, so an empty metadata read cannot pass.
-const RULES: [(&str, &[Row]); 3] = [
+const RULES: [(&str, &[Row]); 4] = [
     ("cabochon", &[]),
+    (
+        "cabochon-enfilade",
+        &[("nutype", &[]), ("the-newtype", &[]), ("thiserror", &[])],
+    ),
     (
         "cabochon-lapidary",
         &[
