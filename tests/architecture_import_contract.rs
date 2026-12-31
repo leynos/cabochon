@@ -67,7 +67,8 @@ impl Inspector<'_> {
 
     /// Record forbidden floating-point lint expectations outside adapters.
     fn inspect_float_expectation(&mut self, attr: &Attribute) {
-        if !attr.path().is_ident("expect") {
+        if !attr.path().is_ident("expect") || modules::is_float_boundary(self.package, self.module)
+        {
             return;
         }
         let syn::Meta::List(meta) = &attr.meta else {

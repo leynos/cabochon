@@ -10,7 +10,18 @@ repository.workspace = true
 [lints]
 workspace = true
 
+[dependencies]
+cabochon-lapidary = { path = "../cabochon-lapidary", version = "0.1.0" }
+fontique = { version = "0.12.0", default-features = false, features = ["std"] }
+parley = { version = "0.12.0", default-features = false, features = ["std"] }
+skrifa = "0.44.0"
+thiserror.workspace = true
+unicode-segmentation.workspace = true
+
 [dev-dependencies]
+cabochon-fonts = { path = "../cabochon-fonts", version = "0.1.0" }
+proptest.workspace = true
+unicode-bidi = "0.3.18"
 vello_cpu = "0.3.0"
 fearless_simd = { version = "0.7.0", features = ["force_support_fallback"] }
 

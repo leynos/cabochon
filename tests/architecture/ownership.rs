@@ -23,7 +23,17 @@ const ABOVE_SUBSTRATE: [&str; 3] = [
 /// match an actual dependency, so an empty metadata read cannot pass.
 const RULES: [(&str, &[Row]); 8] = [
     ("cabochon", &[]),
-    ("cabochon-burin", &[]),
+    (
+        "cabochon-burin",
+        &[
+            ("cabochon-lapidary", &[]),
+            ("fontique", &["text"]),
+            ("parley", &["text"]),
+            ("skrifa", &["text"]),
+            ("thiserror", &[]),
+            ("unicode-segmentation", &["text"]),
+        ],
+    ),
     (
         "cabochon-enfilade",
         &[("nutype", &[]), ("the-newtype", &[]), ("thiserror", &[])],

@@ -10,6 +10,15 @@ mod nested_builds;
 
 use nested_builds::{Documented, Error};
 
+/// Workspace crates whose types another member may expose. The standard library
+/// and the member's own types are always allowed.
+fn shares(local: &str, name: &str) -> bool {
+    match local {
+        "cabochon_burin" => name == "cabochon_lapidary",
+        _ => false,
+    }
+}
+
 /// Read fully qualified paths, without interpreting similarly named methods.
 fn leaks(api: &public_api::PublicApi, local: &str) -> BTreeSet<String> {
     api.items()
@@ -21,7 +30,9 @@ fn leaks(api: &public_api::PublicApi, local: &str) -> BTreeSet<String> {
                     word.trim_start_matches(':')
                         .split_once("::")
                         .is_some_and(|(name, _)| {
-                            !matches!(name, "std" | "core" | "alloc" | "Self") && name != local
+                            !matches!(name, "std" | "core" | "alloc" | "Self")
+                                && name != local
+                                && !shares(local, name)
                         })
                 })
                 .then_some(rendered)
