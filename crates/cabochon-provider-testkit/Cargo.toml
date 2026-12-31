@@ -1,0 +1,15 @@
+[package]
+name = "cabochon-provider-testkit"
+version = "0.1.0"
+publish = false
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version = "1.85"
+
+[lints]
+workspace = true
+
+[dependencies]
+cabochon-enfilade = { path = "../cabochon-enfilade" }
+thiserror.workspace = true
