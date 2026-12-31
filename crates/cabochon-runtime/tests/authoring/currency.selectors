@@ -1,0 +1,5 @@
+provider cabochon.currency GBP
+read amount.read
+write amount.replace
+view sterling GBP 1/1
+view euro EUR 6/5

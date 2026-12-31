@@ -55,3 +55,42 @@ authoring syntax, storage encoding, localization and general exchange-rate
 policy open. The fixture consistency tests run with
 `cargo test -p cabochon-provider-testkit --test currency`. Each implementation
 also needs to execute the contract through its own public operations.
+
+## Reproducing the first three authoring routes
+
+Start with the [comparison host](../crates/cabochon-runtime/tests/authoring.rs)
+and an installed development toolchain. Each route has two steps to the first
+text presentation. Supply one source file and run its case. For example:
+
+```sh
+cargo test -p cabochon-runtime --test authoring shared_contract::case_2_compact -- --nocapture
+```
+
+The output starts with `sterling = GBP 12.50` and `euro = EUR 15.00`. The
+second pair shows the edit. The following counts include each non-blank source
+line except full-line comments, with indentation and newline bytes. They
+exclude the supplied host and the fixtures.
+
+| Source under `crates/cabochon-runtime/tests/authoring/` | Case suffix        | Lines | Bytes | Additional concepts                                              |
+| ------------------------------------------------------- | ------------------ | ----: | ----: | ---------------------------------------------------------------- |
+| `direct.rs`                                             | `case_1_rust`      | 13    | 367   | Imports, function, struct construction and vector                |
+| `currency.selectors`                                    | `case_2_compact`   | 5     | 109   | Ordered declarations                                             |
+| `currency.objective`                                    | `case_3_objective` | 6     | 158   | Implementation block, typed method signatures and argument label |
+
+Every author names the provider, base currency, read and write methods, and two
+views with rational rates. The compact form infers the two method signatures.
+Objective Rust spells them out. The Rust author can construct registrations
+directly and call additional Rust libraries. The other two routes expose only
+host operations. All three require broker authority.
+
+The Rust example rejects duplicate bindings during registration with
+`duplicate selector registration`. An incomplete compact header reports an
+invalid declaration at byte 14. An incorrect Objective Rust return type reports
+byte 27. These checks measure diagnostic location and coverage. They do not
+measure how easily an unfamiliar author corrects a mistake.
+
+The comparison runs in a test process with static source files. A document
+transaction publishes the placement in Enfilade history. Reopening decodes the
+stored reference and queries the current source again. The prototype measures
+text presentation and in-memory interoperability. A rendered window, durable
+storage and human usability require separate evidence.
