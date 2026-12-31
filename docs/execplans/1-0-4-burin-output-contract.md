@@ -166,6 +166,10 @@ decision made for the task-level plans.
 - [x] Validate scalar dispatch against an independent rectangle mask on both
   LLVM profiles. Use the tested Lapidary draft stack as the base for
   experiments. Keep merge and outstanding proof criteria open.
+- [x] Shape mixed-script runs, resolve grapheme fallback, and compare clipped
+  raster and thumbnail pixels after PNG decoding. Verify a corrupt image and a
+  mismatch report the failing node. Check both curved segment types and three
+  combinations of cap and join.
 - [ ] EP-M1: fonts, text layout, float boundary, raster, and thumbnail.
 - [ ] EP-M2: interactive surface and invalidation.
 - [ ] EP-M3: hit map, accessibility, clipboard geometry, failure handling,
