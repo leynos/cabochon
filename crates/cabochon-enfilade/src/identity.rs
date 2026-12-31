@@ -72,8 +72,10 @@ where
     fn to_bytes(&self) -> [u8; 16] { self.as_ref().0 }
 }
 
-/// Reject paths, whitespace and non-ASCII lookalikes in routing labels.
-fn provider_name(name: &str) -> bool {
+/// Check a provider or selector name. For example, `example.read` is valid
+/// and `a/b` is a path and fails validation.
+#[must_use]
+pub fn is_registration_key(name: &str) -> bool {
     (1..=96).contains(&name.len())
         && name
             .bytes()
@@ -81,5 +83,5 @@ fn provider_name(name: &str) -> bool {
 }
 
 /// Stable registration key, e.g. `example.currency`.
-#[nutype(validate(predicate=provider_name),derive(Clone, Debug, PartialEq, Eq, Hash, AsRef))]
+#[nutype(validate(predicate=is_registration_key),derive(Clone, Debug, PartialEq, Eq, Hash, AsRef))]
 pub struct ProviderId(String);

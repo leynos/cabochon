@@ -32,6 +32,7 @@ compact and omits build output such as `target/`.
 ├── crates/
 │   ├── cabochon-enfilade/
 │   ├── cabochon-lapidary/
+│   ├── cabochon-runtime/
 │   └── cabochon-substrate-testkit/
 ├── scripts/
 │   ├── check-build-tools.sh
@@ -67,6 +68,10 @@ compact and omits build output such as `target/`.
   authors and output adapters, including the text layout port and resolved face
   data. The resolver owns clipping, hit geometry, paint order, accessibility
   and damage. It cannot depend on a provider or host.
+- `crates/cabochon-runtime/` owns the trusted session broker, linked selector
+  registry and pre-dispatch transaction checks. Application adapters supply the
+  authenticated subject and target binding. Providers contribute static
+  declarations and receive only checked invocations.
 - `crates/cabochon-substrate-testkit/` owns cross-crate fixtures for integration
   tests only. Its monospace adapter supplies synthetic glyph geometry.
   Production, build and unit-test code cannot import it.

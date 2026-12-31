@@ -7,7 +7,16 @@ use std::{
 };
 
 mod identity;
-pub use identity::{ObjectId, ProviderId, ProviderIdError, Revision, Token, TokenBytes, ZeroToken};
+pub use identity::{
+    ObjectId,
+    ProviderId,
+    ProviderIdError,
+    Revision,
+    Token,
+    TokenBytes,
+    ZeroToken,
+    is_registration_key,
+};
 
 /// Uninterpreted content, including fields introduced by newer providers.
 #[derive(Clone, Eq, PartialEq)]

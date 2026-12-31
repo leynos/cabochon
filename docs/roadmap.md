@@ -75,8 +75,8 @@ hosted runtime from becoming disposable scaffolding. See `cabochon-design.md`
   - Requires 1.1.1 and 1.1.2.
   - Document every new abstraction's ownership and reuse policy in
     `cabochon-design.md` and `repository-layout.md` before implementation.
-  - The Enfilade graph checks publication and undo in memory. Runtime
-    authorization, durable recovery and portal mediation remain open.
+  - The Enfilade graph checks publication and undo in memory. Durable
+    recovery and portal mediation remain open.
   - Success: `make check-fmt`, `make lint`, and `make test` exercise the same
     workspace structure used by later slices.
 
@@ -87,15 +87,17 @@ authority and whether cross-object mutations can recover from provider failure.
 Its outcome gates every tool-aware workflow. See `cabochon-design.md` §§5, 7.2,
 7.4, 8.6-8.8, and 12-13.
 
-- [ ] 1.2.1. Validate selector discovery and capability grants.
+- [x] 1.2.1. Validate selector discovery and capability grants.
   - Requires 1.1.1.
   - Define grant scope, expiry, delegation, denial, and audit fields.
   - Start from
     [ADR 0003](adrs/adr-0003-separate-discovery-authority-and-mutation.md),
     which defines grant, denial, transaction, audit, portal, and export
     invariants.
-  - Success: generated capability cases demonstrate that invocation authority
-    never exceeds the presented grant.
+  - Complete:
+    [generated dispatch cases](../crates/cabochon-runtime/tests/broker/scopes.rs)
+    check that invocation authority never exceeds the presented grant,
+    including revocation and expiry of delegated grants.
 - [ ] 1.2.2. Specify the transaction state machine and recovery contract.
   - Requires 1.1.1.
   - Model prepare, commit, abort, provider crash, and runtime restart.

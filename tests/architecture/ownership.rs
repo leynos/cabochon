@@ -10,9 +10,13 @@ type Row = (&'static str, &'static [&'static str]);
 /// edit adds one to the table by mistake.
 const UPPER_LAYERS: [&str; 3] = ["enfilade", "runtime", "portal"];
 
+/// Members above the substrate, which may use upper-layer packages that their
+/// table rows permit. Every other member, including a new one, is refused.
+const ABOVE_SUBSTRATE: [&str; 2] = ["cabochon-enfilade", "cabochon-runtime"];
+
 /// Normal and build dependencies of each workspace member. Every row must
 /// match an actual dependency, so an empty metadata read cannot pass.
-const RULES: [(&str, &[Row]); 4] = [
+const RULES: [(&str, &[Row]); 5] = [
     ("cabochon", &[]),
     (
         "cabochon-enfilade",
@@ -26,6 +30,18 @@ const RULES: [(&str, &[Row]); 4] = [
             ("serde_json", &["document"]),
             ("thiserror", &[]),
             ("vstd", &["kernel"]),
+        ],
+    ),
+    (
+        "cabochon-runtime",
+        &[
+            ("cabochon-enfilade", &[]),
+            ("inventory", &[]),
+            ("monotony", &[]),
+            ("newt-hype", &[]),
+            ("nutype", &[]),
+            ("thiserror", &[]),
+            ("tracing", &[]),
         ],
     ),
     (
@@ -48,9 +64,12 @@ pub(crate) fn permitted(package: &str) -> Result<&'static [Row], String> {
         .ok_or_else(|| format!("add a dependency policy for {package}"))
 }
 
-/// Name the upper layer that a dependency belongs to, if any.
-pub(crate) fn upper_layer(dependency: &str) -> Option<&'static str> {
+/// Whether a member belongs to the substrate, the default for a new member.
+pub(crate) fn is_substrate(package: &str) -> bool { !ABOVE_SUBSTRATE.contains(&package) }
+
+/// Name the upper layer that a substrate member's dependency belongs to.
+pub(crate) fn upper_layer(package: &str, dependency: &str) -> Option<&'static str> {
     UPPER_LAYERS
         .into_iter()
-        .find(|layer| dependency.contains(layer))
+        .find(|layer| is_substrate(package) && dependency.contains(layer))
 }

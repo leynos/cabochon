@@ -670,7 +670,9 @@ Both tests read [one ownership table](../tests/architecture/ownership.rs). To
 admit a dependency, add one row with the package name and the top-level modules
 that may import it. An empty module list allows every module. Add a row for a
 new workspace member as well. Packages whose names contain `enfilade`,
-`runtime` or `portal` stay forbidden even if a row lists them.
+`runtime` or `portal` stay forbidden to substrate members even if a row lists
+them. A new member counts as substrate until `ABOVE_SUBSTRATE` in the same file
+names it, and its row must still list each such package.
 
 The [public interface test](../tests/public_api_contract.rs) uses
 `rustdoc-json` with the repository nightly and `public-api` to inspect
@@ -698,3 +700,20 @@ Run `make warm-test-builds`, then
 `cargo test -p cabochon-enfilade --test compile`, to check the token types with
 `trybuild`. Review the diagnostics before updating fixtures. A missing import
 or a dependency error cannot establish that two token types remain distinct.
+
+## Registering and invoking selectors
+
+Contribute a static `Registration` with `inventory::submit!`. The runtime
+indexes provider and selector names after checking them against the same
+bounded key grammar as Enfilade. Treat the broker as session-private. Its
+`bind`, `issue`, `begin` and `finish` operations belong on trusted host and
+coordinator paths. Retire transaction identifiers after use. A session retains
+the retired identifiers until shutdown to prevent accidental reactivation.
+
+Pass a `monotony` clock to the broker. Use `StdMonotonicClock` at the
+composition root and `SharedManualMonotonicClock` in deterministic tests. Keep
+the subject and transaction types distinct with separate `newt-hype` bases.
+`Broker::dispatch` fills a caller-owned audit slot on success and denial.
+Consume it before reusing the slot. Discovery and dispatch emit `tracing` spans
+without request arguments. The session service owns subscriber installation. Run
+`cargo test -p cabochon-runtime` for examples.
