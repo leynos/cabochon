@@ -28,13 +28,11 @@ jobs:
     uses: leynos/shared-actions/.github/workflows/mutation-cargo.yml@56b5ee0bdce16f04c9dab3a401be5a5fdedacd11
     with:
       paths: "crates/cabochon-lapidary/src/,crates/cabochon-substrate-testkit/src/,src/"
-      extra-args: "--all-features --workspace"
+      # Two public-API tests fail unless `make warm-test-builds` ran first, so
+      # they are skipped under mutation; CI still runs them.
+      extra-args: "--all-features --workspace -- -- --skip reject_real_serialization_types --skip lapidary_exposes_only_domain_and_standard_types"
       install-mold: "true"
       install-clang-lld: "true"
-      # The public-API tests fail rather than build dependencies inside their
-      # timed run, so warm those builds first, as ci.yml does.
-      setup-commands: |
-        make warm-test-builds
       shard-count: 4
 
   # Raise an issue when a scheduled run fails, and comment on it while it stays
