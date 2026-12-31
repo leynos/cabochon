@@ -5,6 +5,7 @@ use super::{Definition, Presentation};
 /// Two methods over the same base amount and two ways to display it.
 pub(super) fn currency() -> Definition {
     Definition {
+        dynamic: None,
         provider: "cabochon.currency",
         base: "GBP",
         read: "amount.read",
