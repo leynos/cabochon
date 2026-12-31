@@ -139,6 +139,8 @@ pub struct Window {
 /// Checked application structure, prior to loading messages and vector data.
 #[derive(Debug, Clone, Default, Eq, PartialEq)]
 pub struct Declarations {
+    /// Locations of message references for validation against the base locale.
+    pub(crate) messages: Vec<(StringKey, crate::SourceSpan)>,
     /// App commands, excluding standard actions.
     pub commands: BTreeMap<CommandId, CommandSpec>,
     /// Named menu bars.
