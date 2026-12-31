@@ -69,6 +69,9 @@ compact and omits build output such as `target/`.
   authors and output adapters, including the text layout port and resolved face
   data. The resolver owns clipping, hit geometry, paint order, accessibility
   and damage. It cannot depend on a provider or host.
+- `tests/fixtures/currency-v1.json` belongs to the provider contract tests.
+  Authoring candidates share this independent example. Production providers
+  cannot use its expected answers to implement a selector or presentation.
 - `crates/cabochon-provider-testkit/` checks public provider behaviour.
   Provider integration tests may depend on the kit for development only.
 - `crates/cabochon-runtime/` owns the trusted session broker, linked selector
