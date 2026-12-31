@@ -319,7 +319,7 @@ fn print_boxes_survive_exchange_with_strict_nesting() {
 #[rstest]
 fn independent_layer_policies_survive_exchange() {
     let mut scene = sample(1, 1, "visibility").expect("fixture");
-    let first = scene.layers.get_mut(0).expect("default layer");
+    let first = scene.layers.first_mut().expect("default layer");
     first.visible = false;
     first.printable = false;
     let second = scene.layers.get_mut(1).expect("ink layer");
