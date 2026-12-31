@@ -1,0 +1,4 @@
+escutcheon version=1
+menu-bar { menu label=file {
+    item command="file.frobnicate"
+} }
