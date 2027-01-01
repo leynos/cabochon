@@ -593,6 +593,10 @@ build scripts. The verification toolchains control the checked code.
   path. Cargo compiles the same files, because `verus!` erases specifications.
   No second copy exists to drift.
 
+A scheduled run of `formal.yml` that fails or is cancelled opens an issue, or
+comments on the one already open, through the `report-scheduled-failure` action
+from `leynos/shared-actions`.
+
 ### Working on a verified kernel
 
 Put a function in `kernel` only if its correctness must hold for inputs of any
