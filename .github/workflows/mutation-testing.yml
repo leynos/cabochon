@@ -23,7 +23,7 @@ jobs:
     permissions:
       contents: read
       id-token: write  # OIDC workflow-source resolution
-    uses: leynos/shared-actions/.github/workflows/mutation-cargo.yml@56b5ee0bdce16f04c9dab3a401be5a5fdedacd11
+    uses: leynos/shared-actions/.github/workflows/mutation-cargo.yml@66f936f1cafbddc24cb19587aebdc7f4c8dbd555
     with:
       paths: "crates/cabochon-lapidary/src/,crates/cabochon-substrate-testkit/src/,src/"
       # Two public-API tests fail unless `make warm-test-builds` ran first, so
@@ -49,7 +49,7 @@ jobs:
       group: report-failure-mutation-testing
       cancel-in-progress: false
     steps:
-      - uses: leynos/shared-actions/.github/actions/report-scheduled-failure@56b5ee0bdce16f04c9dab3a401be5a5fdedacd11
+      - uses: leynos/shared-actions/.github/actions/report-scheduled-failure@66f936f1cafbddc24cb19587aebdc7f4c8dbd555
         with:
           lane: mutation-testing
           needs: ${{ toJSON(needs) }}
